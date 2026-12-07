@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useCartStore } from '@/lib/cart-store';
 import Price from '@/components/price';
 import type { Order, OrderLineItem } from '@/lib/customer-orders';
+import { ORDERS_OPEN } from '@/lib/orders-open';
 
 function formatDate(dateString: string): string {
   return new Date(dateString).toLocaleDateString('en-US', {
@@ -84,7 +85,7 @@ function OrderItem({ item, onReorder }: OrderItemProps) {
             <Price amount={item.price.amount} currencyCode={item.price.currencyCode} />
           </p>
         )}
-        {productHandle && item.productId && (
+        {ORDERS_OPEN && productHandle && item.productId && (
           <button
             onClick={() => onReorder(item.productId!)}
             className="text-sm text-primary-600 hover:text-primary-700 font-medium"
