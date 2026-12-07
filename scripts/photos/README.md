@@ -25,6 +25,9 @@ npm run catalog:sync                                                     # dry r
 npm run catalog:sync -- --apply --confirm-store bgh9hd-rq.myshopify.com  # creates DRAFTs
 ```
 
+- Shots out of order (e.g. a back taken later, or on a second phone — `PXL_…` names sort after `2026…`)? Pass
+  `--order` to `process` with the 1-based positions in front,back order: `--order 1,2,3,19,4,20,5,6,…`.
+  Check a contact sheet of `raw/<folder>` first.
 - `catalog` numbers on from the highest existing handle for that size
   (`tie-dye-tee-adult-small-14`, …), so run it **once per batch** — running it
   twice adds the shirts twice. Alt text it writes is generic; edit `catalog/alt.csv`
