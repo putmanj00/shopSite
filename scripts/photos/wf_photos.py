@@ -132,8 +132,13 @@ def closeup(shirt):
     return c
 
 
-def process(folder, per_shirt=2):
+def process(folder, per_shirt=2, order=None):
     fs = photos(folder)
+    if order:  # 1-based positions in name-sorted order, regrouped front,back,front,back...
+        idx = [int(x) for x in order.split(',')]
+        if sorted(idx) != list(range(1, len(fs) + 1)):
+            sys.exit(f'--order must list each of 1..{len(fs)} exactly once')
+        fs = [fs[i - 1] for i in idx]
     if not fs:
         sys.exit(f'no photos in {raw_dir(folder)} (run pull first)')
     if len(fs) % per_shirt:
@@ -212,12 +217,13 @@ def main():
     p.add_argument('--weight-oz', type=float, default=8, help='packed shipping weight')
     p.add_argument('--collections', default='tie-dye')
     p.add_argument('--per-shirt', type=int, default=2, help='photos shot per shirt (front, back)')
+    p.add_argument('--order', help='photo positions (1-based, name-sorted) in front,back order when shots are out of order, e.g. 1,2,3,19,...')
     a = p.parse_args()
     price = int(a.price) if a.price == int(a.price) else a.price
     if a.step in ('pull', 'all'):
         pull(a.folder)
     if a.step in ('process', 'all'):
-        process(a.folder, a.per_shirt)
+        process(a.folder, a.per_shirt, a.order)
     if a.step in ('upload', 'all'):
         upload(a.folder)
     if a.step in ('catalog', 'all'):
