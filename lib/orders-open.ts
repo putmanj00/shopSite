@@ -3,6 +3,10 @@
 // Launch: set NEXT_PUBLIC_ORDERS_OPEN=true in Vercel (Production) and redeploy
 // (NEXT_PUBLIC_* is inlined at build time). Pair it with turning Shopify
 // payment test mode OFF — see AI/handoffs/wildenflower-launch-plan.md.
-export const ORDERS_OPEN = process.env.NEXT_PUBLIC_ORDERS_OPEN === 'true';
+export function parseOrdersOpen(value: string | undefined): boolean {
+  return value === 'true';
+}
+
+export const ORDERS_OPEN = parseOrdersOpen(process.env.NEXT_PUBLIC_ORDERS_OPEN);
 
 export const ORDERS_CLOSED_LABEL = 'Orders open soon';
