@@ -93,6 +93,8 @@ jobs:
       SHOPIFY_SHOP_ID: e2e-placeholder-shop-id
       SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID: e2e-placeholder-client-id
       NEXT_PUBLIC_BASE_URL: http://localhost:3000
+      # e2e drives add-to-cart/checkout, so build with ordering on (lib/orders-open.ts).
+      NEXT_PUBLIC_ORDERS_OPEN: 'true'
     steps:
       - uses: actions/checkout@v7
 

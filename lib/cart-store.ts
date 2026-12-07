@@ -9,6 +9,7 @@ import {
   GET_CART_QUERY,
 } from './shopify-queries';
 import { getShopifyClient } from './shopify';
+import { ORDERS_OPEN } from '@/lib/orders-open';
 
 // @shopify/graphql-client reports request failures as one ResponseErrors
 // object ({ message, networkStatusCode, graphQLErrors }), never an array;
@@ -66,6 +67,7 @@ export const useCartStore = create<CartStore>()(
       closeCart: () => set({ isOpen: false }),
 
       addToCart: async (variantId: string, quantity: number = 1) => {
+        if (!ORDERS_OPEN) throw new Error('Orders are not open yet');
         set({ isLoading: true });
         try {
           const client = getShopifyClient();

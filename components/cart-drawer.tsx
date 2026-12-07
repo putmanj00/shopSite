@@ -14,6 +14,7 @@ import { TrustBadgesCompact } from './checkout/trust-badges';
 import GiftMessageInput from './checkout/gift-message-input';
 import { Button } from '@/components/ui/button';
 import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping';
+import { ORDERS_OPEN, ORDERS_CLOSED_LABEL } from '@/lib/orders-open';
 
 export default function CartDrawer() {
   const { cart, isOpen, closeCart } = useCartStore();
@@ -202,7 +203,7 @@ export default function CartDrawer() {
                   />
 
                   {/* Express Checkout Buttons */}
-                  <ExpressCheckoutButtons />
+                  {ORDERS_OPEN && <ExpressCheckoutButtons />}
                 </div>
               </div>
 
@@ -230,7 +231,7 @@ export default function CartDrawer() {
                 {/* Checkout Button */}
                 <Button
                   onClick={() => {
-                    if (cart?.checkoutUrl) {
+                    if (ORDERS_OPEN && cart?.checkoutUrl) {
                       setIsRedirecting(true);
                       const checkoutUrl = isAuthenticated
                         ? `${cart.checkoutUrl}${cart.checkoutUrl.includes('?') ? '&' : '?'}logged_in=true`
@@ -238,7 +239,7 @@ export default function CartDrawer() {
                       window.location.href = checkoutUrl;
                     }
                   }}
-                  disabled={!cart?.checkoutUrl || isRedirecting}
+                  disabled={!ORDERS_OPEN || !cart?.checkoutUrl || isRedirecting}
                   fullWidth
                   size="lg"
                   className="disabled:cursor-not-allowed"
@@ -251,6 +252,8 @@ export default function CartDrawer() {
                       </svg>
                       Redirecting...
                     </>
+                  ) : !ORDERS_OPEN ? (
+                    ORDERS_CLOSED_LABEL
                   ) : (
                     'Proceed to Checkout'
                   )}

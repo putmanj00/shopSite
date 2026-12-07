@@ -8,6 +8,7 @@ import QuickViewModal from "@/components/quick-view-modal";
 import SkipLink from "@/components/ui/skip-link";
 import MobileBottomNav from "@/components/mobile-bottom-nav";
 import MarketRibbon from "@/components/market-ribbon";
+import OrdersPausedBanner from "@/components/orders-paused-banner";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import ServiceWorkerRegister from "@/components/service-worker-register";
@@ -128,6 +129,7 @@ export default async function RootLayout({
         <CurrencyProvider>
           <GeolocationHandler />
           <SkipLink />
+          <OrdersPausedBanner />
           <MarketRibbon />
           <Header navItems={navItems} />
           <CartDrawer />
