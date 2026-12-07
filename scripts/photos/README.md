@@ -1,0 +1,42 @@
+# Product photos → store
+
+Phone → Drive → Brain → wood-backdrop photos → `catalog/` → Shopify.
+
+## Shooting (send this to whoever is taking photos)
+
+- Same table, overhead, shirt flat and smoothed. Outlet/feet in frame are fine — the tool removes them.
+- **Two photos per shirt, in order: front, then back.** No extra shots in between (pairing is by order).
+- Upload to the shared Drive folder, one subfolder per size: `ADULT SMALL`, `ADULT MEDIUM`, …
+
+## Running it (on Brain)
+
+```sh
+wf-photos pull    "ADULT SMALL"     # Drive → ~/wildenflower-photos/raw/ADULT SMALL/
+wf-photos process "ADULT SMALL"     # cutout + upright + wood backdrop + close-up → ~/wildenflower-photos/edited/ADULT SMALL/
+wf-photos upload  "ADULT SMALL"     # → Drive "Edited - ADULT SMALL" for review
+wf-photos catalog "ADULT SMALL" --size S --price 35   # → catalog/images/<handle>/01-03.jpg + CSV rows
+```
+
+Then, from `~/shopSite`:
+
+```sh
+set -a; . ~/.config/wildenflower-admin.env; set +a
+npm run catalog:sync                                                     # dry run
+npm run catalog:sync -- --apply --confirm-store bgh9hd-rq.myshopify.com  # creates DRAFTs
+```
+
+- `catalog` numbers on from the highest existing handle for that size
+  (`tie-dye-tee-adult-small-14`, …), so run it **once per batch** — running it
+  twice adds the shirts twice. Alt text it writes is generic; edit `catalog/alt.csv`
+  to describe each design.
+- Defaults: `--weight-oz 8` (packed tee, unverified), `--collections tie-dye`, one of one, inventory 1.
+- Photo 1 = front on wood, 2 = back on wood, 3 = close-up of the front design.
+
+## Pieces
+
+- `wf_photos.py` — the tool. Runs in `~/wildenflower-photos/.venv` (numpy, pillow, rembg; model in `~/.rembg/`).
+- Backdrop: `~/wildenflower-photos/assets/wood_backdrop.jpg` (built from her table; a photo of the empty table would be a cleaner swap-in — same 4:5 crop).
+- Drive: rclone remote `gdrive:` (scope `drive`), root = business photo folder ID in `wf_photos.py`.
+- `check_rotation.py` — regression check for auto-upright on the first batch (needs that batch pulled).
+
+# simple: rotation guesses collar end from sleeve width; upgrade to a pose/keypoint model if a non-tee item (hoodie spread, folded) comes out wrong
