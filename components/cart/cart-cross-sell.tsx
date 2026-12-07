@@ -7,6 +7,7 @@ import type { ShopifyProduct } from '@/types/shopify';
 
 import Price from '@/components/price';
 import { useCartStore } from '@/lib/cart-store';
+import { ORDERS_OPEN } from '@/lib/orders-open';
 
 interface CartCrossSellProps {
   cartProductTypes: string[];
@@ -80,6 +81,8 @@ export default function CartCrossSell({
       setAddingId(null);
     }
   };
+
+  if (!ORDERS_OPEN) return null;
 
   if (isLoading) {
     return (

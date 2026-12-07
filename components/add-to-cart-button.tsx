@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from 'react';
 import type { ShopifyProductVariant } from '@/types/shopify';
 import { useCartStore } from '@/lib/cart-store';
 import { Button } from '@/components/ui/button';
+import { ORDERS_OPEN, ORDERS_CLOSED_LABEL } from '@/lib/orders-open';
 
 interface AddToCartButtonProps {
   variant: ShopifyProductVariant;
@@ -48,11 +49,11 @@ export default function AddToCartButton({
       <Button
         id={id}
         onClick={handleAddToCart}
-        disabled={!mounted || !variant.availableForSale || isLoading}
+        disabled={!ORDERS_OPEN || !mounted || !variant.availableForSale || isLoading}
         fullWidth
         size="lg"
         className={
-          !variant.availableForSale
+          !ORDERS_OPEN || !variant.availableForSale
             ? '!bg-neutral-300 !text-neutral-600 cursor-not-allowed'
             : isLoading
               ? 'cursor-wait'
@@ -85,6 +86,8 @@ export default function AddToCartButton({
           </span>
         ) : !variant.availableForSale ? (
           'Out of Stock'
+        ) : !ORDERS_OPEN ? (
+          ORDERS_CLOSED_LABEL
         ) : (
           'Add to Cart'
         )}

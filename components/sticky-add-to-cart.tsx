@@ -5,6 +5,7 @@ import type { ShopifyProduct, ShopifyProductVariant } from '@/types/shopify';
 
 import Price from '@/components/price';
 import { useCartStore } from '@/lib/cart-store';
+import { ORDERS_OPEN } from '@/lib/orders-open';
 
 interface StickyAddToCartProps {
   product: ShopifyProduct;
@@ -56,6 +57,8 @@ export default function StickyAddToCart({
       setIsAdding(false);
     }
   };
+
+  if (!ORDERS_OPEN) return null;
 
   const price = selectedVariant.price;
   const compareAtPrice = selectedVariant.compareAtPrice;
