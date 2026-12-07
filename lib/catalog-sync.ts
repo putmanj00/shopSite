@@ -781,6 +781,16 @@ export async function applyPlan(
   if (!productId) throw new Error(`${plan.handle}: no product id`);
 
   const map = { ...plan.mediaMap };
+  // productSet on an existing product drops metafields its input doesn't list,
+  // including our sha→media map; without it the next run re-uploads every photo.
+  // Seen 2026-12-07: --activate flipped 23 tees and the next dry run planned 69 uploads.
+  if (plan.productSet && liveId && Object.keys(map).length) {
+    const w = await fetch<{ metafieldsSet: UserErrors }>({
+      query: METAFIELDS_SET_MUTATION,
+      variables: { metafields: [mediaMapMetafield(productId, map)] },
+    });
+    check('metafieldsSet media map (after productSet)', w.metafieldsSet);
+  }
   const seen = new Set(plan.liveMediaIds);
   for (const { file, alt } of plan.uploads) {
     const s = await fetch<{ stagedUploadsCreate: UserErrors & { stagedTargets: StagedTarget[] } }>({

@@ -722,6 +722,26 @@ const OK = { userErrors: [] };
     });
   });
 
+  await test('apply update via productSet re-writes the media map (productSet drops it)', async () => {
+    const live = liveMatching();
+    live.status = 'DRAFT';
+    const plan = planProduct(row(), IMAGES, ALTS, live, CTX, { activate: true });
+    assert.ok(plan.productSet, 'activation goes through productSet');
+    assert.equal(plan.uploads.length, 0);
+    const { fetch, calls } = fakeAdmin([
+      { productSet: { product: { id: live.id }, ...OK } },
+      { metafieldsSet: OK },
+      { publishablePublish: OK },
+    ]);
+    await applyPlan(fetch, plan, CTX, live.id, async () => {});
+    const set = calls.find(c => String(c.query).includes('metafieldsSet'));
+    assert.ok(set, 'media map must be re-written after productSet on update');
+    assert.deepEqual(
+      JSON.parse((set!.variables as any).metafields[0].value),
+      JSON.parse(live.syncMedia!.value)
+    );
+  });
+
   await test('apply: userErrors stop the product with the message', async () => {
     const plan = planProduct(row(), IMAGES, ALTS, null, CTX, { activate: false });
     const { fetch } = fakeAdmin([
