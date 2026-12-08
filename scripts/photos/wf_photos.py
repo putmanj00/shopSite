@@ -59,17 +59,47 @@ def upload(folder):
 
 
 # ---------- processing ----------
+# BiRefNet traces light/white fabric far better than u2net (which lost half a white
+# tee and grabbed a shoe on the XL batch, 2026-12-08) but is ~10x slower on Brain's
+# CPU and picks up stray bits (cable, shoe, outlet tip) — clean_mask removes those.
+MASK_MODEL = os.environ.get('WF_MASK_MODEL', 'birefnet-general-lite')
 _session = None
 
 
-def mask_for(im):
+def clean_mask(m):
+    """Keep only the shirt: largest blob, thin spikes (outlet tip, cable) trimmed, holes filled."""
+    from scipy import ndimage
+    a = np.array(m)
+    b = a > 128
+    k = max(3, int(min(b.shape) * 0.02))
+    disk = np.hypot(*np.ogrid[-k:k + 1, -k:k + 1]) <= k
+    # Opening cuts thin links (cable, outlet tip) so feet/shoes become separate blobs;
+    # keep the biggest (the shirt), then grow back to the real edge without the rest.
+    core = ndimage.binary_opening(b, structure=disk)
+    lab, n = ndimage.label(core)
+    if n > 1:
+        sizes = ndimage.sum(core, lab, range(1, n + 1))
+        core = lab == (int(np.argmax(sizes)) + 1)
+    b = b & ndimage.binary_dilation(core, structure=disk)
+    b = ndimage.binary_fill_holes(b)
+    return Image.fromarray(np.where(b, np.maximum(a, 1), 0).astype('uint8'))
+
+
+def mask_for(im, cache=None):
+    """Shirt mask at im's size. cache: optional PNG path reused across runs."""
     global _session
+    if cache and os.path.exists(cache):  # cache holds the model's mask; cleaning is cheap, redo it
+        return clean_mask(Image.open(cache).convert('L')).resize(im.size, Image.LANCZOS)
     from rembg import new_session, remove
     if _session is None:
-        _session = new_session('u2net')
+        _session = new_session(MASK_MODEL)
     sm = im.copy()
     sm.thumbnail((1024, 1024))
-    return remove(sm, session=_session, only_mask=True).resize(im.size, Image.LANCZOS)
+    raw = remove(sm, session=_session, only_mask=True)
+    if cache:
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        raw.save(cache)
+    return clean_mask(raw).resize(im.size, Image.LANCZOS)
 
 
 def neck_up_rotation(m):
@@ -92,12 +122,32 @@ def neck_up_rotation(m):
     return 0 if w[:third].max() >= w[-third:].max() else 180
 
 
-def cutout(path):
+def trim_tails(m, below=0.3, above=0.12):
+    """Cut off things touching the top/bottom of an upright tee (a shoe or knee at the
+    hem, an outlet at the collar). From the widest row (sleeves), scan down to the first
+    row narrower than below x that width (the gap under the hem) and drop all rows past
+    it; likewise up, with a lower bar so sloped shoulder tips are kept."""
+    a = np.array(m)
+    w = (a > 128).sum(1)
+    if not w.any():
+        return m
+    peak = int(np.argmax(w))
+    down = np.where(w[peak:] < below * w[peak])[0]
+    if len(down):
+        a[peak + down[0]:] = 0
+    up = np.where(w[:peak][::-1] < above * w[peak])[0]
+    if len(up):
+        a[:peak - up[0]] = 0
+    return Image.fromarray(a)
+
+
+def cutout(path, cache=None):
     im = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
-    m = mask_for(im)
+    m = mask_for(im, cache)
     r = neck_up_rotation(m)
     if r:
         im, m = im.rotate(r, expand=True), m.rotate(r, expand=True)
+    m = trim_tails(m)
     im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.08)).enhance(1.05)
     a = np.array(m) > 128
     ys, xs = np.where(a.any(1))[0], np.where(a.any(0))[0]
@@ -149,7 +199,8 @@ def process(folder, per_shirt=2, order=None):
     for i, f in enumerate(fs):
         shirt_no, view = i // per_shirt + 1, i % per_shirt + 1
         base = f'{shirt_no:02d}-{view}'
-        shirt, smask, rot = cutout(f)
+        cache = os.path.join(out, '.masks', MASK_MODEL, os.path.basename(f).rsplit('.', 1)[0] + '.png')
+        shirt, smask, rot = cutout(f, cache)
         on_wood(shirt, smask, bd).save(os.path.join(out, f'{base}.jpg'), quality=90)
         if view == 1:
             closeup(shirt).save(os.path.join(out, f'{shirt_no:02d}-{per_shirt + 1}.jpg'), quality=90)
