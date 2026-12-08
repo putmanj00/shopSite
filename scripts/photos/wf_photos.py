@@ -246,7 +246,7 @@ def catalog(folder, size, price, weight_oz, collections, per_shirt=2):
         rows.append({k: '' for k in fields} | {
             'handle': handle, 'title': title,
             'description': (f'One-of-a-kind hand-dyed tee, adult {word.lower()}. Every shirt is folded, tied and dyed '
-                            'by hand, so no two come out alike. This is the only one.'),
+                            'by hand, so no two come out alike.'),
             'price': str(price), 'weight_oz': str(weight_oz), 'inventory': '1', 'sizes': size,
             'tags': f'size:{size.lower()}',  # add design:/color: tags by hand (see catalog/README.md)
             'collections': collections, 'edition': 'one_of_one', 'technique': 'Hand-dyed',
