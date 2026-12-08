@@ -4,7 +4,8 @@ Phone → Drive → Brain → wood-backdrop photos → `catalog/` → Shopify.
 
 ## Shooting (send this to whoever is taking photos)
 
-- Same table, overhead, shirt flat and smoothed. Outlet/feet in frame are fine — the tool removes them.
+- Same table, overhead, shirt flat and smoothed. Outlet/feet in frame are fine — the tool removes them —
+  but keep feet and the charging cable from **touching** the shirt.
 - **Two photos per shirt, in order: front, then back.** No extra shots in between (pairing is by order).
 - Upload to the shared Drive folder, one subfolder per size: `ADULT SMALL`, `ADULT MEDIUM`, …
 
@@ -37,7 +38,10 @@ npm run catalog:sync -- --apply --confirm-store bgh9hd-rq.myshopify.com  # creat
 
 ## Pieces
 
-- `wf_photos.py` — the tool. Runs in `~/wildenflower-photos/.venv` (numpy, pillow, rembg; model in `~/.rembg/`).
+- `wf_photos.py` — the tool. Runs in `~/wildenflower-photos/.venv` (numpy, pillow, scipy, rembg; models in `~/.rembg/`).
+  Mask model: BiRefNet (`WF_MASK_MODEL`, default `birefnet-general-lite`), ~15–70 s/photo on Brain;
+  masks cached in `edited/<folder>/.masks/` so re-runs are fast. Cleanup keeps only the shirt
+  (largest blob, thin links cut) and trims shoes/outlets touching the hem/collar.
 - Backdrop: `~/wildenflower-photos/assets/wood_backdrop.jpg` (built from her table; a photo of the empty table would be a cleaner swap-in — same 4:5 crop).
 - Drive: rclone remote `gdrive:` (scope `drive`), root = business photo folder ID in `wf_photos.py`.
 - `check_rotation.py` — regression check for auto-upright on the first batch (needs that batch pulled).
