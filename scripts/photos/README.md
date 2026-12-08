@@ -40,7 +40,8 @@ npm run catalog:sync -- --apply --confirm-store bgh9hd-rq.myshopify.com  # creat
 ## Pieces
 
 - `wf_photos.py` — the tool. Runs in `~/wildenflower-photos/.venv` (numpy, pillow, scipy, rembg; models in `~/.rembg/`).
-  Mask model: BiRefNet (`WF_MASK_MODEL`, default `birefnet-general-lite`), ~15–70 s/photo on Brain;
+  Mask model: BiRefNet (`WF_MASK_MODEL`, default `birefnet-general-lite`), ~15–20 s/photo on Brain, peak ~7 GB RAM
+  (onnxruntime CPU arena off, so memory no longer climbs per photo; still never run two image jobs at once);
   masks cached in `edited/<folder>/.masks/` so re-runs are fast. Cleanup keeps only the shirt
   (largest blob, thin links cut) and trims shoes/outlets touching the hem/collar.
 - Backdrop: `~/wildenflower-photos/assets/wood_backdrop.jpg` (built from her table; a photo of the empty table would be a cleaner swap-in — same 4:5 crop).
