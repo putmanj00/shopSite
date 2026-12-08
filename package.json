@@ -15,6 +15,7 @@
     "contrast:check": "npx tsx scripts/color-contrast-checker.ts",
     "test:button": "npx tsx scripts/button-variants.test.ts",
     "test:entry": "npx tsx scripts/product-entry.test.ts",
+    "test:swipe": "npx tsx scripts/swipe.test.ts",
     "test:care": "npx tsx scripts/care-guides.test.ts",
     "test:return-to": "npx tsx scripts/safe-return-to.test.ts",
     "test:auth-errors": "npx tsx scripts/auth-errors.test.ts",
