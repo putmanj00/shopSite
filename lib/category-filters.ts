@@ -207,6 +207,7 @@ const jewelryFilters: CategoryFilterConfig = {
         { value: 'rose-quartz', label: 'Rose Quartz' },
         { value: 'ruby-zoisite', label: 'Ruby Zoisite' },
         { value: 'selenite', label: 'Selenite' },
+        { value: 'seraphinite', label: 'Seraphinite' },
         { value: 'none', label: 'No Stone' },
       ],
     },
