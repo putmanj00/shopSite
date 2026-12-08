@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useWishlistStore } from '@/lib/wishlist-store';
 import { useCartStore } from '@/lib/cart-store';
 import Price from '@/components/price';
+import { ORDERS_OPEN } from '@/lib/orders-open';
 
 export default function WishlistPreview() {
   const [isMounted, setIsMounted] = useState(false);
@@ -110,12 +111,14 @@ export default function WishlistPreview() {
                   {/* Action buttons overlay */}
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-end justify-center pb-2 opacity-0 group-hover:opacity-100">
                     <div className="flex gap-1">
-                      <button
-                        onClick={(e) => handleAddToCart(product.id, e)}
-                        className="px-3 py-1.5 bg-white text-gray-900 text-xs font-medium rounded-lg shadow hover:bg-gray-50 transition-colors"
-                      >
-                        Add to Cart
-                      </button>
+                      {ORDERS_OPEN && (
+                        <button
+                          onClick={(e) => handleAddToCart(product.id, e)}
+                          className="px-3 py-1.5 bg-white text-gray-900 text-xs font-medium rounded-lg shadow hover:bg-gray-50 transition-colors"
+                        >
+                          Add to Cart
+                        </button>
+                      )}
                       <button
                         onClick={(e) => handleRemove(product.id, e)}
                         className="p-1.5 bg-white text-red-500 rounded-lg shadow hover:bg-red-50 transition-colors"
