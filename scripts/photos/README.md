@@ -7,7 +7,8 @@ Phone → Drive → Brain → wood-backdrop photos → `catalog/` → Shopify.
 - Same table, overhead, shirt flat and smoothed. Outlet/feet in frame are fine — the tool removes them —
   but keep feet and the charging cable from **touching** the shirt.
 - **Two photos per shirt, in order: front, then back.** No extra shots in between (pairing is by order).
-- Upload to the shared Drive folder, one subfolder per size: `ADULT SMALL`, `ADULT MEDIUM`, …
+- Upload to the shared Drive folder, by type then size: `ADULT T-SHIRTS/ADULT SMALL`, `ONESIES/0-3 MONTHS`, …
+  (pass that path to `pull`, e.g. `wf-photos pull "ADULT T-SHIRTS/ADULT LARGE"`).
 
 ## Running it (on Brain)
 

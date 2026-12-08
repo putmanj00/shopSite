@@ -44,6 +44,7 @@ const tieDyeFilters: CategoryFilterConfig = {
       label: 'Size',
       type: 'checkbox',
       options: [
+        { value: '0-3m', label: '0-3 Months' },
         { value: 'xs', label: 'XS' },
         { value: 's', label: 'Small' },
         { value: 'm', label: 'Medium' },
