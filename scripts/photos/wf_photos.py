@@ -85,6 +85,16 @@ def clean_mask(m):
     return Image.fromarray(np.where(b, np.maximum(a, 1), 0).astype('uint8'))
 
 
+def mask_cache_path(out, path):
+    """Cache file for path's raw mask. Keyed by model + the photo's content hash, so a
+    re-shot or edited photo under the same name gets a fresh mask, never a stale one."""
+    import hashlib
+    with open(path, 'rb') as fh:
+        digest = hashlib.sha1(fh.read()).hexdigest()[:12]
+    stem = os.path.basename(path).rsplit('.', 1)[0]
+    return os.path.join(out, '.masks', MASK_MODEL, f'{stem}-{digest}.png')
+
+
 def mask_for(im, cache=None):
     """Shirt mask at im's size. cache: optional PNG path reused across runs."""
     global _session
@@ -199,7 +209,7 @@ def process(folder, per_shirt=2, order=None):
     for i, f in enumerate(fs):
         shirt_no, view = i // per_shirt + 1, i % per_shirt + 1
         base = f'{shirt_no:02d}-{view}'
-        cache = os.path.join(out, '.masks', MASK_MODEL, os.path.basename(f).rsplit('.', 1)[0] + '.png')
+        cache = mask_cache_path(out, f)
         shirt, smask, rot = cutout(f, cache)
         on_wood(shirt, smask, bd).save(os.path.join(out, f'{base}.jpg'), quality=90)
         if view == 1:
