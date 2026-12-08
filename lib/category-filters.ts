@@ -196,6 +196,7 @@ const jewelryFilters: CategoryFilterConfig = {
         { value: 'bronzite', label: 'Bronzite' },
         { value: 'citrine', label: 'Citrine' },
         { value: 'crazy-lace-agate', label: 'Crazy Lace Agate' },
+        { value: 'fire-agate', label: 'Fire Agate' },
         { value: 'fluorite', label: 'Fluorite' },
         { value: 'garnet', label: 'Garnet' },
         { value: 'gobi-desert-agate', label: 'Gobi Desert Agate' },
