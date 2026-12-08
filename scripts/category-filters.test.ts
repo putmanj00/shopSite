@@ -59,18 +59,35 @@ function parseCsv(text: string): Record<string, string>[] {
   const [head, ...body] = rows.filter((r) => r.some(Boolean));
   return body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
 }
-const groups = new Map(tieDye.filters.map((f) => [f.id, new Set(f.options?.map((o) => o.value))]));
+// Every collection with a filter config is checked (tie-dye sizes, jewelry stone/metal/type, …).
+const groupsFor = (collection: string) => {
+  const cfg = getCategoryFilters(collection);
+  return cfg && new Map(cfg.filters.map((f) => [f.id, new Set(f.options?.map((o) => o.value))]));
+};
 const unknown: string[] = [];
-let tagged = 0;
+const tagged: Record<string, number> = {};
 for (const rec of parseCsv(readFileSync('catalog/products.csv', 'utf8'))) {
   const { row } = toCatalogRow(rec);
-  if (!row.collections.includes('tie-dye')) continue;
-  if (row.tags.length) tagged++;
-  for (const t of row.tags) {
-    const [g, v] = t.split(':');
-    if (groups.has(g) && !groups.get(g)!.has(v)) unknown.push(`${row.handle}: ${t}`);
+  for (const c of row.collections) {
+    const groups = groupsFor(c);
+    if (!groups) continue;
+    if (row.tags.length) tagged[c] = (tagged[c] ?? 0) + 1;
+    for (const t of row.tags) {
+      const [g, v] = t.split(':');
+      if (groups.has(g) && !groups.get(g)!.has(v)) unknown.push(`${row.handle} (${c}): ${t}`);
+    }
   }
 }
 assert.deepEqual(unknown, [], 'catalog tags with no matching filter option');
+assert.ok(tagged['tie-dye'] && tagged['jewelry'], 'tie-dye and jewelry catalog rows are both checked');
 
-console.log(`PASS — exact tag filters; ${tagged} tie-dye products tagged, all tags known`);
+// 5. Jewelry offers the stones the catalog uses (fire agate pendant, bracelets).
+const jewelry = getCategoryFilters('jewelry')!;
+assert.ok(productMatchesFilters(['jewelry-type:pendant', 'stone:fire-agate'], { stone: ['fire-agate'] }));
+assert.deepEqual(
+  availableFilterConfig(jewelry, [['jewelry-type:pendant', 'stone:fire-agate', 'metal:sterling-silver']])
+    .filters.find((f) => f.id === 'stone')?.options?.map((o) => o.value),
+  ['fire-agate'],
+);
+
+console.log(`PASS — exact tag filters; tagged rows checked: ${JSON.stringify(tagged)}, all tags known`);
