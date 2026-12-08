@@ -31,64 +31,60 @@ export interface CategoryFilterConfig {
 }
 
 // Tie-Dye Collection Filters
+// Values match product tags written as `group:value` (catalog/products.csv `tags`),
+// e.g. size:s, design:guitar, color:rainbow. Options with no products are hidden
+// (availableFilterConfig), so listing future values here is harmless.
 const tieDyeFilters: CategoryFilterConfig = {
   handle: 'tie-dye',
   name: 'Tie-Dye',
   description: 'Handcrafted tie-dye apparel with unique patterns and vibrant colors.',
   filters: [
     {
-      id: 'color',
-      label: 'Color Palette',
-      type: 'checkbox',
-      options: [
-        { value: 'rainbow', label: 'Rainbow' },
-        { value: 'ocean', label: 'Ocean Blues' },
-        { value: 'sunset', label: 'Sunset Warm' },
-        { value: 'earth', label: 'Earth Tones' },
-        { value: 'pastel', label: 'Pastel' },
-        { value: 'neon', label: 'Neon/Bright' },
-        { value: 'monochrome', label: 'Monochrome' },
-      ],
-    },
-    {
-      id: 'pattern',
-      label: 'Pattern Style',
-      type: 'checkbox',
-      options: [
-        { value: 'spiral', label: 'Spiral' },
-        { value: 'bullseye', label: 'Bullseye' },
-        { value: 'crumple', label: 'Crumple' },
-        { value: 'stripe', label: 'Stripe' },
-        { value: 'sunburst', label: 'Sunburst' },
-        { value: 'geode', label: 'Geode' },
-        { value: 'ice-dye', label: 'Ice Dye' },
-      ],
-    },
-    {
       id: 'size',
       label: 'Size',
       type: 'checkbox',
       options: [
         { value: 'xs', label: 'XS' },
-        { value: 's', label: 'S' },
-        { value: 'm', label: 'M' },
-        { value: 'l', label: 'L' },
+        { value: 's', label: 'Small' },
+        { value: 'm', label: 'Medium' },
+        { value: 'l', label: 'Large' },
         { value: 'xl', label: 'XL' },
         { value: '2xl', label: '2XL' },
         { value: '3xl', label: '3XL' },
       ],
     },
     {
-      id: 'garment',
-      label: 'Garment Type',
+      id: 'design',
+      label: 'Design',
       type: 'checkbox',
       options: [
-        { value: 't-shirt', label: 'T-Shirt' },
-        { value: 'hoodie', label: 'Hoodie' },
-        { value: 'tank-top', label: 'Tank Top' },
-        { value: 'dress', label: 'Dress' },
-        { value: 'shorts', label: 'Shorts' },
-        { value: 'socks', label: 'Socks' },
+        { value: 'heart', label: 'Heart' },
+        { value: 'yin-yang', label: 'Yin-Yang' },
+        { value: 'guitar', label: 'Guitar' },
+        { value: 'mushroom', label: 'Mushroom' },
+        { value: 'alien', label: 'Alien' },
+        { value: 'eye', label: 'Eye' },
+        { value: 'spiral', label: 'Spiral' },
+        { value: 'stripes', label: 'Stripes' },
+        { value: 'mirrored', label: 'Mirrored / Symmetric' },
+      ],
+    },
+    {
+      id: 'color',
+      label: 'Color',
+      type: 'checkbox',
+      options: [
+        { value: 'rainbow', label: 'Rainbow' },
+        { value: 'red', label: 'Red' },
+        { value: 'orange', label: 'Orange' },
+        { value: 'yellow', label: 'Yellow' },
+        { value: 'green', label: 'Green' },
+        { value: 'blue', label: 'Blue' },
+        { value: 'purple', label: 'Purple' },
+        { value: 'pink', label: 'Pink' },
+        { value: 'brown', label: 'Brown' },
+        { value: 'black', label: 'Black' },
+        { value: 'white', label: 'White' },
       ],
     },
   ],
@@ -317,4 +313,42 @@ export function getCategoryFilters(handle: string): CategoryFilterConfig | undef
  */
 export function hasCategoryFilters(handle: string): boolean {
   return handle.toLowerCase() in categoryFilterConfigs;
+}
+
+/**
+ * Does a product (by its tags) match one filter group? A tag matches value `v` of
+ * group `g` when it is exactly `g:v` (current convention) or exactly `v` (older
+ * plain tags). Exact only: a substring match made size "s" hit "spiral", "stripes"…
+ */
+export function tagMatches(tags: string[], groupId: string, value: string): boolean {
+  const v = value.toLowerCase();
+  const want = `${groupId.toLowerCase()}:${v}`;
+  return tags.some((t) => {
+    const tag = t.toLowerCase().trim();
+    return tag === want || tag === v;
+  });
+}
+
+/** Product passes every active group: OR within a group, AND across groups. */
+export function productMatchesFilters(tags: string[], active: Record<string, string[]>): boolean {
+  return Object.entries(active).every(
+    ([groupId, values]) => values.length === 0 || values.some((v) => tagMatches(tags, groupId, v))
+  );
+}
+
+/** Config with only the options at least one product has; empty groups dropped. */
+export function availableFilterConfig(
+  config: CategoryFilterConfig,
+  productTags: string[][]
+): CategoryFilterConfig {
+  return {
+    ...config,
+    filters: config.filters
+      .map((f) =>
+        f.type === 'range' || !f.options
+          ? f
+          : { ...f, options: f.options.filter((o) => productTags.some((tags) => tagMatches(tags, f.id, o.value))) }
+      )
+      .filter((f) => f.type === 'range' || (f.options?.length ?? 0) > 0),
+  };
 }

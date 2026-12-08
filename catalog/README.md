@@ -26,6 +26,7 @@ catalog/
 | `maker`, `gathered`, `technique` | no | Shown on the product page. |
 | `edition` | yes | `one_of_one` or `small_run`. |
 | `vendor` | no | Defaults to `Wildenflower`. |
+| `tags` | no | `size:s\|design:guitar\|color:rainbow`. Drive the collection filters (Size / Design / Color) and search. Lower-case `group:value`; sync only adds tags, never removes. Values the site knows: `lib/category-filters.ts`. |
 
 Example row:
 
