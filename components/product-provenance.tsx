@@ -21,7 +21,7 @@ interface Row {
 /**
  * The provenance block — the journal entry itself as the buy-box trust device
  * (concept note 10). Maker, gathered, technique, edition. For a one-of-one the
- * size is a fixed fact of the piece ("M — the only one"), stated here instead of
+ * size is a fixed fact of the piece ("M"), stated here instead of
  * shown as a picker. Renders nothing when the product has no entry facts at all
  * (zero-metafield fallback).
  */
@@ -36,7 +36,7 @@ export default function ProductProvenance({
   if (oneOfOne) {
     const sizeOption = variant.selectedOptions.find((o) => /size/i.test(o.name));
     if (sizeOption?.value) {
-      rows.push({ key: 'Size', value: `${sizeOption.value} — the only one` });
+      rows.push({ key: 'Size', value: sizeOption.value });
     }
   }
 
