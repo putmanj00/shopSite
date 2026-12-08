@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import type { ShopifyProduct } from '@/types/shopify';
+import { swipeTarget } from '@/lib/swipe';
 
 interface ImageGalleryProps {
   product: ShopifyProduct;
@@ -12,6 +13,9 @@ export default function ImageGallery({ product }: ImageGalleryProps) {
   const images = product.images.edges.map((edge) => edge.node);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  // A swipe ends with a synthetic click on mobile; skip that click so a swipe doesn't also toggle zoom.
+  const suppressClick = useRef(false);
 
   if (images.length === 0) {
     return (
@@ -28,7 +32,30 @@ export default function ImageGallery({ product }: ImageGalleryProps) {
       {/* Main Image */}
       <div
         className="relative aspect-square bg-cream border border-gold/25 rounded-lg overflow-hidden cursor-zoom-in group"
-        onClick={() => setIsZoomed(!isZoomed)}
+        style={{ touchAction: 'pan-y' }}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          touchStart.current = { x: t.clientX, y: t.clientY };
+          suppressClick.current = false; // a swipe doesn't always fire a click; never swallow the next real tap
+        }}
+        onTouchEnd={(e) => {
+          const start = touchStart.current;
+          touchStart.current = null;
+          if (!start) return;
+          const t = e.changedTouches[0];
+          const next = swipeTarget(t.clientX - start.x, t.clientY - start.y, selectedImageIndex, images.length);
+          if (next === null) return;
+          suppressClick.current = true;
+          setSelectedImageIndex(next);
+          setIsZoomed(false);
+        }}
+        onClick={() => {
+          if (suppressClick.current) {
+            suppressClick.current = false;
+            return;
+          }
+          setIsZoomed(!isZoomed);
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();

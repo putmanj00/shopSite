@@ -9,7 +9,7 @@ interface ProductProvenanceProps {
 }
 
 const EDITION_COPY: Record<NonNullable<ProductEntry['edition']>, string> = {
-  one_of_one: 'one of one — never re-run',
+  one_of_one: 'one of one',
   small_run: 'small run — returns to the field',
 };
 
