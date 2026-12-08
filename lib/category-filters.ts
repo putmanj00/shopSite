@@ -46,6 +46,8 @@ const tieDyeFilters: CategoryFilterConfig = {
       options: [
         { value: '0-3m', label: '0-3 Months' },
         { value: '3-6m', label: '3-6 Months' },
+        { value: '6-9m', label: '6-9 Months' },
+        { value: '12m', label: '12 Months' },
         { value: '18m', label: '18 Months' },
         { value: '24m', label: '24 Months' },
         { value: 'xs', label: 'XS' },
