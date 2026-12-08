@@ -32,7 +32,7 @@ RCLONE = ['rclone', '--drive-root-folder-id', DRIVE_FOLDER_ID]
 BACKDROP = os.path.join(HOME, 'assets', 'wood_backdrop.jpg')
 TW, TH = 2000, 2500  # 4:5, matches product cards
 SHIRT_FILL = 0.86
-SIZE_WORDS = {'XS': 'X-Small', 'S': 'Small', 'M': 'Medium', 'L': 'Large', 'XL': 'X-Large', '2XL': '2X-Large'}
+SIZE_WORDS = {'XS': 'X-Small', 'S': 'Small', 'M': 'Medium', 'L': 'Large', 'XL': 'X-Large', '2XL': '2X-Large', '3XL': '3X-Large'}
 
 
 def raw_dir(folder): return os.path.join(HOME, 'raw', folder)
