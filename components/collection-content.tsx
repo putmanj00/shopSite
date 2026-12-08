@@ -10,7 +10,12 @@ import CategoryFilterPanel from '@/components/category-filter-panel';
 import SortDropdown from '@/components/sort-dropdown';
 import MobileFilterDrawer from '@/components/mobile-filter-drawer';
 import CollectionBreadcrumbs from '@/components/collection-breadcrumbs';
-import { getCategoryFilters, hasCategoryFilters } from '@/lib/category-filters';
+import {
+  availableFilterConfig,
+  getCategoryFilters,
+  hasCategoryFilters,
+  productMatchesFilters,
+} from '@/lib/category-filters';
 import { isShowableProduct } from '@/lib/product-filters';
 import type { ShopifyCollection } from '@/types/shopify';
 
@@ -44,7 +49,13 @@ export default function CollectionContent({
   const [announcement, setAnnouncement] = useState('');
 
   // Check if this collection has category-specific filters
-  const categoryConfig = getCategoryFilters(collection.handle);
+  // Only offer options some product in this collection actually has (no dead-end filters).
+  const categoryConfig = useMemo(() => {
+    const base = getCategoryFilters(collection.handle);
+    return base
+      ? availableFilterConfig(base, collection.products.edges.map(({ node }) => node.tags))
+      : undefined;
+  }, [collection]);
   const hasSpecificFilters = hasCategoryFilters(collection.handle);
 
   // Parse category-specific filters from URL
@@ -128,19 +139,7 @@ export default function CollectionContent({
 
     // Apply category-specific filters (filter by tags that match filter values)
     if (hasSpecificFilters && categoryConfig) {
-      Object.entries(categoryFilters).forEach(([, values]) => {
-        if (values.length > 0) {
-          products = products.filter((product) =>
-            values.some((value) =>
-              product.tags.some(
-                (tag) =>
-                  tag.toLowerCase() === value.toLowerCase() ||
-                  tag.toLowerCase().includes(value.toLowerCase())
-              )
-            )
-          );
-        }
-      });
+      products = products.filter((product) => productMatchesFilters(product.tags, categoryFilters));
     }
 
     // Apply sorting
@@ -555,6 +554,17 @@ export default function CollectionContent({
         }}
         onClearFilters={clearFilters}
         hasActiveFilters={hasActiveFilters}
+        categoryPanel={
+          hasSpecificFilters && categoryConfig ? (
+            <CategoryFilterPanel
+              config={categoryConfig}
+              selectedFilters={categoryFilters}
+              onFilterChange={handleCategoryFilterChange}
+              onClearFilters={clearFilters}
+              hasActiveFilters={hasActiveFilters}
+            />
+          ) : undefined
+        }
       />
     </div>
   );

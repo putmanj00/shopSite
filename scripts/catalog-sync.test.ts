@@ -167,6 +167,7 @@ function liveMatching(): LiveProduct {
     status: 'DRAFT',
     publishedOnPublication: true,
     options: [{ name: 'Size' }],
+    tags: [],
     variants: { nodes: [v(1, 'S'), v(2, 'M'), v(3, 'L')] },
     collections: { nodes: [{ id: 'gid://shopify/Collection/10', handle: 'tie-dye' }] },
     media: {
@@ -479,6 +480,27 @@ const OK = { userErrors: [] };
     const { fetch, calls } = fakeAdmin([]);
     await applyPlan(fetch, p, CTX, 'gid://shopify/Product/5');
     assert.equal(calls.length, 0);
+  });
+
+  await test('tags: CSV pipe list is parsed lower-case; sync adds, never removes', () => {
+    assert.deepEqual(row({ tags: 'Size:S| design:guitar |color:rainbow' }).tags, [
+      'size:s',
+      'design:guitar',
+      'color:rainbow',
+    ]);
+    const live = liveMatching();
+    live.tags = ['color:rainbow', 'hand-added'];
+    const p = planProduct(row({ tags: 'size:s|color:rainbow' }), IMAGES, ALTS, live, CTX, {
+      activate: false,
+    });
+    assert.equal(p.action, 'update');
+    assert.deepEqual(p.changes, ['add tag(s) size:s']);
+    assert.deepEqual((p.productSet!.input as any).tags, ['color:rainbow', 'hand-added', 'size:s']);
+    live.tags = ['size:s', 'color:rainbow'];
+    const same = planProduct(row({ tags: 'size:s|color:rainbow' }), IMAGES, ALTS, live, CTX, {
+      activate: false,
+    });
+    assert.equal(same.action, 'unchanged');
   });
 
   await test('plan update: diffs, keeps CSV-removed size, never re-sets stock or status', () => {

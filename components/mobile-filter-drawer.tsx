@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 
 interface MobileFilterDrawerProps {
@@ -17,6 +17,8 @@ interface MobileFilterDrawerProps {
   onPriceChange: (min: string, max: string) => void;
   onClearFilters: () => void;
   hasActiveFilters: boolean;
+  /** Collection-specific filters (e.g. Tie-Dye Size/Design/Color); replaces the generic sections. */
+  categoryPanel?: ReactNode;
 }
 
 export default function MobileFilterDrawer({
@@ -33,6 +35,7 @@ export default function MobileFilterDrawer({
   onPriceChange,
   onClearFilters,
   hasActiveFilters,
+  categoryPanel,
 }: MobileFilterDrawerProps) {
   // Local state for price inputs
   const [localPriceMin, setLocalPriceMin] = useState(minPrice || '');
@@ -131,6 +134,7 @@ export default function MobileFilterDrawer({
 
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-4 space-y-6">
+          {categoryPanel ?? (<>
           {/* Price Range Filter */}
           <div>
             <button
@@ -276,6 +280,7 @@ export default function MobileFilterDrawer({
               )}
             </div>
           )}
+          </>)}
         </div>
 
         {/* Footer */}

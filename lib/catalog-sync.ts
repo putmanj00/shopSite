@@ -107,6 +107,8 @@ export interface CatalogRow {
   /** One per variant; used only when the variant is first created. */
   inventory: number[];
   metafields: Partial<Record<MetaKey, string>>;
+  /** Shopify tags (pipe-separated in CSV), e.g. size:s|design:guitar. Sync only adds. */
+  tags: string[];
 }
 
 export interface RowParse {
@@ -162,6 +164,7 @@ export function toCatalogRow(rec: Record<string, string>): RowParse {
       sizes,
       inventory,
       metafields,
+      tags: list(rec.tags).map(t => t.toLowerCase()),
     },
     errors,
   };
@@ -375,6 +378,7 @@ export const LIVE_PRODUCT_QUERY = `
           inventoryItem { measurement { weight { value unit } } }
         }
       }
+      tags
       collections(first: 50) { nodes { id handle } }
       media(first: 100) { nodes { id ... on MediaImage { alt } } }
       syncMedia: metafield(namespace: "${SYNC_NAMESPACE}", key: "${SYNC_MEDIA_KEY}") { value }
@@ -396,6 +400,7 @@ export interface LiveProduct {
    */
   publishedOnPublication: boolean;
   options: { name: string }[];
+  tags: string[];
   variants: {
     nodes: {
       id: string;
@@ -585,6 +590,8 @@ export function planProduct(
     variants,
     metafields,
     collections: [...new Set([...liveColIds, ...csvColIds])],
+    // Never removes a tag (same rule as collections): CSV tags are added to live ones.
+    tags: [...new Set([...(live?.tags ?? []), ...row.tags])],
   };
 
   if (!live) {
@@ -618,6 +625,8 @@ export function planProduct(
     }
     for (const h of row.collections)
       if (!live.collections.nodes.some(x => x.handle === h)) c.push(`add to collection ${h}`);
+    const newTags = row.tags.filter(t => !live.tags.includes(t));
+    if (newTags.length) c.push(`add tag(s) ${newTags.join(', ')}`);
     if (opts.activate && live.status !== 'ACTIVE') {
       input.status = 'ACTIVE';
       c.push(`status ${live.status} → ACTIVE`);
