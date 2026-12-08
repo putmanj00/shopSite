@@ -45,6 +45,7 @@ jobs:
         run: |
           npm run test:button
           npm run test:entry
+          npm run test:swipe
           npm run test:care
           npm run test:return-to
           npm run test:auth-errors
