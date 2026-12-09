@@ -89,7 +89,7 @@ function CategoryPlate({ category, index }: { category: Category; index: number 
 
 export default function CategoryCards() {
   return (
-    <section className="bg-parchment pt-4 pb-16 lg:pb-24">
+    <section className="bg-parchment pt-16 pb-8 lg:pt-24 lg:pb-12">
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-10">
