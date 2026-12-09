@@ -250,6 +250,16 @@ h6,
   font-synthesis-weight: none;
 }
 
+/* Literata italic is a separate, non-preloaded next/font instance (layout.tsx).
+   In @layer base so font-family utilities still win. */
+@layer base {
+  em,
+  i,
+  .italic {
+    font-family: var(--font-literata-italic), var(--font-literata), Georgia, serif;
+  }
+}
+
 /* Long-form copy: avoid single-word last lines. */
 p {
   text-wrap: pretty;

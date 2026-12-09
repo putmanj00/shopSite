@@ -28,14 +28,23 @@ const fell = IM_Fell_English({
   display: "swap",
 });
 
-// Body/UI font: Literata, a variable reading serif (wght + opsz). Weight omitted so
-// next/font ships one variable file per style instead of one file per weight.
+// Body/UI font: Literata (variable wght). Weight omitted so next/font ships one
+// variable file. No opsz axis: it doubles the file (52 -> 110 KB) for little gain.
 const literata = Literata({
   variable: "--font-literata",
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
+  style: "normal",
   display: "swap",
+});
+
+// Italic is used in a handful of body spots only, so it is not preloaded and does
+// not compete with the LCP image. Wired up via em/i/.italic in globals.css.
+const literataItalic = Literata({
+  variable: "--font-literata-italic",
+  subsets: ["latin"],
+  style: "italic",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -127,7 +136,7 @@ export default async function RootLayout({
 }>) {
   const navItems = await getNavMenu('main-menu');
   return (
-    <html lang="en" className={`${fell.variable} ${literata.variable} antialiased`}>
+    <html lang="en" className={`${fell.variable} ${literata.variable} ${literataItalic.variable} antialiased`}>
       <body>
         <CurrencyProvider>
           <GeolocationHandler />
