@@ -1,11 +1,12 @@
+// Mirrors ProductCard: a 4:5 photo plate on the page (no card box), then
+// entry text. Tones are parchment-deep on parchment, never zinc/black.
 export default function ProductCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-lg bg-cream border border-gold/25">
-      <div className="relative aspect-square animate-pulse bg-parchment"></div>
-      <div className="p-4">
-        <div className="mb-2 h-6 w-3/4 animate-pulse rounded bg-parchment"></div>
-        <div className="h-7 w-1/3 animate-pulse rounded bg-parchment"></div>
-        <div className="mt-1 h-4 w-1/2 animate-pulse rounded bg-parchment"></div>
+    <div className="flex flex-col" aria-hidden="true">
+      <div className="aspect-[4/5] animate-pulse rounded-md bg-parchment-deep motion-reduce:animate-none" />
+      <div className="flex flex-col gap-2 px-1 pt-3">
+        <div className="h-6 w-3/4 animate-pulse rounded bg-parchment-deep motion-reduce:animate-none" />
+        <div className="h-6 w-1/4 animate-pulse rounded bg-parchment-deep motion-reduce:animate-none" />
       </div>
     </div>
   );

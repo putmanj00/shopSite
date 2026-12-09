@@ -49,6 +49,22 @@ test.describe('Product detail page', { tag: '@smoke' }, () => {
     await expect(page.getByRole('button', { name: `Enlarge photo 2 of ${total}` })).toBeVisible();
   });
 
+  // Facets replace the old "Category:" / "Tags:" rows: shoppers see catalog
+  // labels ("Rainbow · Yin-Yang"), never raw Shopify tags like garment:tee.
+  test('no raw tags; facets link to the filtered category', async ({ page }) => {
+    const main = page.getByRole('main');
+    await expect(main.getByText(/^Tags:$/)).toHaveCount(0);
+    const text = await main.innerText();
+    expect(text).not.toMatch(/\b(color|design|garment|size|material|stone|style):[a-z0-9-]+\b/);
+    const facets = page.getByRole('list', { name: 'Catalogued under' }).getByRole('link');
+    if ((await facets.count()) === 0) return; // fixture without catalog tags
+    const href = await facets.first().getAttribute('href');
+    expect(href).toMatch(/^\/collections\/[a-z-]+\?[a-z]+=/);
+    await facets.first().click();
+    await expect(page).toHaveURL(new RegExp(href!.replace(/[?]/g, '\\?')));
+    await expect(page.getByRole('heading', { name: TEST_PRODUCT_TITLE })).toBeVisible();
+  });
+
   test('add to cart button is visible and enabled', async ({ page }) => {
     const addToCartButton = page.getByRole('button', { name: 'Add to Cart' });
     await expect(addToCartButton).toBeVisible();

@@ -168,6 +168,7 @@ export default function MobileFilterDrawer({
                   <input
                     type="number"
                     placeholder="Min"
+                    aria-label="Minimum price"
                     value={localPriceMin}
                     onChange={(e) => setLocalPriceMin(e.target.value)}
                     className="w-full px-3 py-2 border border-gold/30 rounded-lg text-sm focus:ring-2 focus:ring-terracotta focus:border-transparent"
@@ -176,6 +177,7 @@ export default function MobileFilterDrawer({
                   <input
                     type="number"
                     placeholder="Max"
+                    aria-label="Maximum price"
                     value={localPriceMax}
                     onChange={(e) => setLocalPriceMax(e.target.value)}
                     className="w-full px-3 py-2 border border-gold/30 rounded-lg text-sm focus:ring-2 focus:ring-terracotta focus:border-transparent"

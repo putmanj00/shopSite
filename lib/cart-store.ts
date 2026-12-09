@@ -277,3 +277,14 @@ export const useCartStore = create<CartStore>()(
     }
   )
 );
+
+/**
+ * Is this variant already a line in the cart? Used to stop a one-of-one piece
+ * being added twice. The cart is persisted to localStorage, so callers must
+ * gate the result on hydration to keep server and client markup equal.
+ */
+export function useVariantInCart(variantId: string): boolean {
+  return useCartStore(
+    (state) => !!state.cart?.lines.edges.some((edge) => edge.node.merchandise.id === variantId)
+  );
+}

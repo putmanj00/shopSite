@@ -8,6 +8,7 @@ import { test, expect } from './support/test';
 const SIMPLE = '/products/ci-simple-product'; // $20, single variant
 const VARIANT = '/products/ci-variant-product'; // S / M / L, $30 each
 const SOLD_OUT = '/products/ci-sold-out-product'; // $25, not for sale
+const ONE_OF_ONE = '/products/ci-one-of-one'; // $120, edition one_of_one
 
 const CART_STORAGE_KEY = 'shopsite-cart'; // lib/cart-store.ts persist name
 
@@ -23,10 +24,11 @@ async function addFromPdp(page: Page, path: string, size?: string) {
 }
 
 // The drawer is always mounted off-canvas, so its heading is "visible" before
-// any add finishes. Wait for the add's own success signal instead; returning
-// early lets the next page.goto abort the in-flight Storefront request.
+// any add finishes. Wait for the add's own success signal instead (the
+// screen-reader status line); returning early lets the next page.goto abort
+// the in-flight Storefront request.
 async function waitForAdded(page: Page) {
-  await expect(page.getByText('Added to cart!')).toBeVisible();
+  await expect(page.locator('#main-add-to-cart ~ [role="status"]')).toHaveText(/is in your gathering/);
   await expect(page.getByTestId('cart-drawer')).toHaveAttribute('data-state', 'open');
 }
 
@@ -151,11 +153,37 @@ test.describe('Cart journeys', { tag: '@full' }, () => {
     await expect(page.getByTestId('cart-count')).toHaveCount(0);
   });
 
+  // The drawer offers one way to pay: Shopify's hosted checkout, which already
+  // presents Shop Pay / Apple Pay / Google Pay. Decorative wallet buttons with
+  // no handler were removed; none may come back.
+  test('drawer has a single checkout action and no dead wallet buttons', async ({ page }) => {
+    await addFromPdp(page, SIMPLE);
+    const drawer = page.getByTestId('cart-drawer');
+    await expect(drawer.getByRole('button', { name: 'Proceed to Checkout' })).toBeEnabled();
+    await expect(
+      drawer.getByRole('button', { name: /Shop Pay|Apple Pay|Google Pay/ }),
+    ).toHaveCount(0);
+  });
+
   test('edge: sold-out product cannot be added', async ({ page }) => {
     await page.goto(SOLD_OUT);
     const button = page.locator('#main-add-to-cart');
     await expect(button).toBeDisabled();
-    await expect(button).toHaveText(/Out of Stock/i);
+    // Entry voice from soldStateLabel (lib/product-entry), not "Out of Stock".
+    await expect(button).toHaveText(/^(Sold|Returns to the field)/);
+  });
+
+  // A one-of-one exists once: after it is gathered, the CTA opens the cart
+  // instead of adding a second unit.
+  test('edge: one-of-one already in the cart opens it instead of adding again', async ({ page, request }) => {
+    await addFromPdp(page, ONE_OF_ONE);
+    await closeDrawer(page);
+    const button = page.locator('#main-add-to-cart');
+    await expect(button).toHaveText('In your gathering · view');
+    await button.click();
+    await expect(page.getByTestId('cart-drawer')).toHaveAttribute('data-state', 'open');
+    const lines = await fetchCartLines(request, await storedCartId(page));
+    expect(lines.map((l: { quantity: number }) => l.quantity)).toEqual([1]);
   });
 
   test('edge: first variant is preselected, so add never lacks a size', async ({ page }) => {
