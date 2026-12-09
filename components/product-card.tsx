@@ -13,11 +13,11 @@ import WishlistButton from './wishlist-button';
 interface ProductCardProps {
   product: ShopifyProduct;
   /**
-   * Above-the-fold hint for grid pages. 'lcp' = likely LCP image (preload +
-   * fetchpriority=high; use on at most one card). 'eager' = visible on first
-   * paint but not the LCP, so skip lazy-loading without boosting priority.
+   * 'lcp' = likely LCP image (preload + fetchpriority=high; use on at most one
+   * card). Other cards stay lazy: an eager card that is offscreen on a 1-col
+   * phone grid splits Slow-4G bandwidth with the LCP image.
    */
-  loadHint?: 'lcp' | 'eager';
+  loadHint?: 'lcp';
 }
 
 export default function ProductCard({ product, loadHint }: ProductCardProps) {
@@ -61,7 +61,6 @@ export default function ProductCard({ product, loadHint }: ProductCardProps) {
             sizes="(max-width: 640px) and (min-resolution: 2.5dppx) calc((100vw - 2rem) * 0.66), (max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) 50vw, 33vw"
             preload={loadHint === 'lcp'}
             fetchPriority={loadHint === 'lcp' ? 'high' : undefined}
-            loading={loadHint === 'eager' ? 'eager' : undefined}
           />
         )}
 

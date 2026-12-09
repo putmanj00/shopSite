@@ -26,3 +26,20 @@ test.describe('product card image on a high-DPR phone', () => {
       .toBeLessThanOrEqual(828);
   });
 });
+
+// The closed cart drawer is translated offscreen, not hidden, so its
+// decorative images used to download on first visit and compete with the LCP
+// image. They must only mount once the drawer opens. (/collections/all also
+// shows the botanical header in the page itself, so only the drawer's own
+// images are checked.)
+test('closed cart drawer images are not fetched on page load', async ({ page }) => {
+  const emptyCartRequests: string[] = [];
+  page.on('request', (req) => {
+    if (req.url().includes('empty-cart')) emptyCartRequests.push(req.url());
+  });
+  await page.goto('/collections/all');
+  await expect(page.getByRole('heading', { level: 3 }).first()).toBeVisible();
+  await page.waitForLoadState('load');
+  await expect(page.getByTestId('cart-drawer').locator('img')).toHaveCount(0);
+  expect(emptyCartRequests).toEqual([]);
+});
