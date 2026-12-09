@@ -438,3 +438,71 @@ label {
 .wf-judgeme .jdgm-star.jdgm--off {
   color: rgba(123, 139, 111, 0.45) !important; /* sage, muted */
 }
+
+/* ============================================
+   HEADER — hide on scroll down, show on scroll up
+   Modern Web Guidance: content-first-noise-reduction. The root scroller
+   remembers the last scroll direction; the sticky header slides out while
+   reading down and returns on any scroll up. transform does not change
+   layout, so content never jumps. Unsupported browsers get a small JS
+   fallback in components/header.tsx (.is-hidden).
+   ============================================ */
+html {
+  container-type: scroll-state;
+}
+
+.site-header {
+  transition: transform 200ms ease;
+}
+
+/* (scrollable: top) keeps the bar visible at the very top of the page. */
+@container scroll-state((scrolled: bottom) and (scrollable: top)) {
+  .site-header {
+    transform: translateY(-100%);
+  }
+}
+
+.site-header.is-hidden {
+  transform: translateY(-100%);
+}
+
+/* Never hide the bar while it holds keyboard focus (open Shop menu, search). */
+.site-header:focus-within {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
+}
+
+/* In-page anchors must not land under the bar when it shows again. */
+:target {
+  scroll-margin-top: 5rem;
+}
+
+/* ============================================
+   PAPER + INK — optional finish (field-journal frame)
+   Paper: a 7.8 KB tiled grain (earth #3B2F2F speckle, max ~5% alpha) on the
+   parchment grounds only. In @layer base so any background-image utility
+   (gradients) still wins; Deep Woods bands and the hero art are untouched.
+   Ink: underlined links get a slightly heavier, gold-tinted line with room
+   below the baseline, like a pen rule rather than a browser default.
+   Standard text-decoration-* properties only (Modern Web Guidance:
+   custom-text-decorations; skip-spaces is gated as volatile, not used).
+   ============================================ */
+@layer base {
+  body,
+  .bg-parchment,
+  .bg-parchment-deep {
+    background-image: url('/assets/images/ui/paper-grain.png');
+    background-size: 128px 128px;
+  }
+
+  :where(a) {
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in srgb, currentColor 55%, #C9A642);
+  }
+}

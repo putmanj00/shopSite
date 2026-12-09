@@ -23,6 +23,26 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
     ).toBeVisible();
   });
 
+  test('category plates link to all five collections with visible captions', async ({ page }) => {
+    const section = page.locator('section', {
+      has: page.getByRole('heading', { name: 'Find Your Wild' }),
+    });
+    const plates = section.getByRole('listitem');
+    await expect(plates).toHaveCount(5);
+    for (const [handle, title] of [
+      ['tie-dye', 'Tie-Dye'],
+      ['leather', 'Leather'],
+      ['jewelry', 'Jewelry'],
+      ['crystals', 'Crystals'],
+      ['artwork', 'Artwork'],
+    ]) {
+      const link = section.locator(`a[href="/collections/${handle}"]`);
+      await expect(link.getByRole('heading', { name: title, level: 3 })).toBeVisible();
+    }
+    // Descriptions are always shown (they used to appear on hover only).
+    await expect(section.getByText('Original pieces — no prints, no copies.')).toBeVisible();
+  });
+
   test('lifetime-repair band is visible and links to the policy', async ({ page }) => {
     await expect(
       page.getByRole('heading', { name: /We repair it/i })

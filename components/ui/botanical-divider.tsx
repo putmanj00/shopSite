@@ -18,10 +18,14 @@ const DIVIDER_ASSETS = {
 
 export function BotanicalDivider({ variant = 'fern-mushroom', className = '' }: BotanicalDividerProps) {
     return (
-        <div className={`w-full h-32 my-6 flex items-center justify-center mx-auto max-w-[1500px] relative ${className}`}>
+        <div
+            aria-hidden="true"
+            className={`w-full h-32 my-6 flex items-center justify-center mx-auto max-w-[1500px] relative ${className}`}
+        >
+            {/* Decorative: empty alt so screen readers skip it. */}
             <Image
                 src={DIVIDER_ASSETS[variant]}
-                alt={`Botanical divider - ${variant}`}
+                alt=""
                 fill
                 sizes="(max-width: 1500px) 100vw, 1500px"
                 className="object-contain"

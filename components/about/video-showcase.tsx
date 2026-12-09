@@ -28,7 +28,7 @@ export default function VideoShowcase() {
         <section className="bg-forest py-16 lg:py-24">
             <div className="container mx-auto px-4">
                 <div className="text-center mb-12">
-                    <span className="text-gold font-medium text-sm uppercase tracking-wider">
+                    <span className="catalog-label text-gold">
                         Behind the Craft
                     </span>
                     <h2 className="mt-3 text-3xl font-bold font-heading text-parchment sm:text-4xl">

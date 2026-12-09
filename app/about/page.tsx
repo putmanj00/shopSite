@@ -12,18 +12,18 @@ import PressMentions from '@/components/about/press-mentions';
 export const metadata: Metadata = {
     title: 'Our Story',
     description:
-        'Born from a love of the untamed. Discover the Wildenflower story, meet our artisan partners, and explore our commitment to handpicked treasures crafted with intention.',
+        'Born from a love of the untamed. Discover the Wildenflower story, meet the makers, and explore our commitment to handpicked treasures crafted with intention.',
     openGraph: {
         title: 'Our Story | Wildenflower',
         description:
-            'Born from a love of the untamed. Discover the Wildenflower story and meet our artisan partners.',
+            'Born from a love of the untamed. Discover the Wildenflower story and meet the makers.',
         type: 'website',
         images: [
             {
-                url: 'https://images.unsplash.com/photo-1599643478518-17488fbbcd75?w=1200&h=630&fit=crop',
+                url: '/assets/images/logo/logo-OG.png',
                 width: 1200,
                 height: 630,
-                alt: 'Artisan workshop with handcrafted treasures',
+                alt: 'Wildenflower — Made by hand. Found by heart.',
             },
         ],
     },
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
         card: 'summary_large_image',
         title: 'Our Story | Wildenflower',
         description:
-            'Born from a love of the untamed. Discover the Wildenflower story and meet our artisan partners.',
+            'Born from a love of the untamed. Discover the Wildenflower story and meet the makers.',
     },
 };
 
@@ -47,8 +47,9 @@ export default function AboutPage() {
             {/* Meet the Makers */}
             <MeetTheMakers />
 
-            {/* Video Showcase */}
-            <VideoShowcase />
+            {/* Video Showcase — hidden until a real video exists. The placeholder showed a
+                play button and a captions claim for a video that isn't made yet. */}
+            {/* <VideoShowcase /> */}
 
             {/* Behind the Scenes Gallery — hidden until photos are ready */}
             {/* <BehindTheScenes /> */}
@@ -60,7 +61,7 @@ export default function AboutPage() {
             <div className="w-full h-32 my-6 flex items-center justify-center mx-auto max-w-[1500px] relative">
                 <Image
                     src="/assets/images/about/dividder-fallen-log-no-bg.png"
-                    alt="Botanical divider - fallen log"
+                    alt=""
                     fill
                     sizes="(max-width: 1500px) 100vw, 1500px"
                     className="object-contain"

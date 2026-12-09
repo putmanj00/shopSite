@@ -134,10 +134,7 @@ export default function Sustainability() {
                 <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
                     {/* Content */}
                     <div>
-                        <span className="text-gold font-medium text-sm uppercase tracking-wider">
-                            How We Work
-                        </span>
-                        <h2 className="mt-3 text-3xl font-bold font-heading sm:text-4xl">
+                        <h2 className="text-3xl font-bold font-heading sm:text-4xl">
                             Our Approach
                         </h2>
                         <p className="mt-6 text-lg text-parchment/80 leading-relaxed">

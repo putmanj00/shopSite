@@ -48,10 +48,7 @@ export default function BrandTimeline() {
         <section className="bg-parchment py-16 lg:py-24">
             <div className="container mx-auto px-4">
                 <div className="text-center mb-12">
-                    <span className="text-terracotta font-medium text-sm uppercase tracking-wider">
-                        Our Journey
-                    </span>
-                    <h2 className="mt-3 text-3xl font-bold text-ink-brown sm:text-4xl font-heading">
+                    <h2 className="text-3xl font-bold text-ink-brown sm:text-4xl font-heading">
                         The Wildenflower Story
                     </h2>
                 </div>

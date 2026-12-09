@@ -50,8 +50,28 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
   }, [isMounted, checkAuth]);
   const itemCount = cart?.totalQuantity || 0;
 
+  // Hide-on-scroll-down: CSS does this with a scroll-state container query (globals.css,
+  // .site-header). This fallback only runs where that query is unsupported
+  // (Firefox/Safari as of 2026-12) and toggles the same visual state with a class.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (CSS.supports('container-type', 'scroll-state')) return;
+    const bar = headerRef.current;
+    if (!bar) return;
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      // Clamp so rubber-band overscroll doesn't flip the direction.
+      const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+      if (y === lastY) return;
+      bar.classList.toggle('is-hidden', y > lastY && y > bar.offsetHeight);
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-30 bg-forest border-b border-gold">
+    <header ref={headerRef} className="site-header sticky top-0 z-30 bg-forest border-b border-gold">
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-2">
