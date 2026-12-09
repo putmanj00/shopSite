@@ -1,9 +1,15 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import type { ShopifyProduct } from '@/types/shopify';
 import { swipeTarget } from '@/lib/swipe';
+import { lightboxSlides } from '@/lib/lightbox-slides';
+
+// Fetched on first open only: keeps the lightbox out of the product page's
+// initial JS so LCP is unaffected.
+const ProductLightbox = dynamic(() => import('./product-lightbox'), { ssr: false });
 
 interface ImageGalleryProps {
   product: ShopifyProduct;
@@ -12,10 +18,16 @@ interface ImageGalleryProps {
 export default function ImageGallery({ product }: ImageGalleryProps) {
   const images = product.images.edges.map((edge) => edge.node);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [isZoomed, setIsZoomed] = useState(false);
+  // undefined = lightbox closed; a number = open on that photo.
+  const [lightboxIndex, setLightboxIndex] = useState<number | undefined>(undefined);
+  const [lightboxLoaded, setLightboxLoaded] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  // A swipe ends with a synthetic click on mobile; skip that click so a swipe doesn't also toggle zoom.
+  // A swipe ends with a synthetic click on mobile; skip that click so a swipe doesn't also open the lightbox.
   const suppressClick = useRef(false);
+  const slides = useMemo(
+    () => lightboxSlides(product.images.edges.map((edge) => edge.node), product.title),
+    [product]
+  );
 
   if (images.length === 0) {
     return (
@@ -27,12 +39,26 @@ export default function ImageGallery({ product }: ImageGalleryProps) {
 
   const selectedImage = images[selectedImageIndex];
 
+  const openLightbox = () => {
+    setLightboxLoaded(true);
+    setLightboxIndex(selectedImageIndex);
+  };
+
+  const onLightboxIndex = (index: number | undefined) => {
+    setLightboxIndex(index);
+    // Leave the page gallery on the photo the customer was last viewing.
+    if (index !== undefined) setSelectedImageIndex(index);
+  };
+
   return (
     <div className="space-y-4">
-      {/* Main Image */}
-      <div
-        className="relative aspect-square bg-cream border border-gold/25 rounded-lg overflow-hidden cursor-zoom-in group"
+      {/* Main Image: tap or click opens the full-screen zoomable viewer */}
+      <button
+        type="button"
+        className="relative block w-full aspect-square bg-cream border border-gold/25 rounded-lg overflow-hidden cursor-zoom-in group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
         style={{ touchAction: 'pan-y' }}
+        aria-haspopup="dialog"
+        aria-label={`Enlarge photo ${selectedImageIndex + 1} of ${images.length}`}
         onTouchStart={(e) => {
           const t = e.touches[0];
           touchStart.current = { x: t.clientX, y: t.clientY };
@@ -47,44 +73,34 @@ export default function ImageGallery({ product }: ImageGalleryProps) {
           if (next === null) return;
           suppressClick.current = true;
           setSelectedImageIndex(next);
-          setIsZoomed(false);
         }}
         onClick={() => {
           if (suppressClick.current) {
             suppressClick.current = false;
             return;
           }
-          setIsZoomed(!isZoomed);
+          openLightbox();
         }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setIsZoomed(!isZoomed);
-          }
-        }}
-        role="button"
-        tabIndex={0}
-        aria-pressed={isZoomed}
-        aria-label={isZoomed ? 'Zoom out of image' : 'Zoom in on image'}
       >
         <Image
           src={selectedImage.url}
           alt={selectedImage.altText || product.title}
           fill
-          className={`object-contain transition-transform duration-300 ${isZoomed ? 'scale-150' : 'scale-100'
-            } group-hover:scale-110`}
+          className="object-contain"
           sizes="(max-width: 1024px) 100vw, 50vw"
           priority={selectedImageIndex === 0}
           fetchPriority={selectedImageIndex === 0 ? 'high' : undefined}
         />
-        {isZoomed && (
-          <div className="absolute inset-0 flex items-center justify-center bg-forest/10 pointer-events-none">
-            <span className="text-white bg-forest px-4 py-2 rounded-lg text-sm">
-              Click to zoom out
-            </span>
-          </div>
-        )}
-      </div>
+        <span
+          aria-hidden="true"
+          className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-cream/90 text-forest shadow-sm ring-1 ring-gold/30 transition-transform group-hover:scale-110 motion-reduce:transition-none"
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.35-4.35M11 8v6M8 11h6" />
+          </svg>
+        </span>
+      </button>
 
       {/* Thumbnail Grid */}
       {images.length > 1 && (
@@ -92,10 +108,10 @@ export default function ImageGallery({ product }: ImageGalleryProps) {
           {images.map((image, index) => (
             <button
               key={index}
-              onClick={() => {
-                setSelectedImageIndex(index);
-                setIsZoomed(false);
-              }}
+              type="button"
+              aria-label={`Show photo ${index + 1} of ${images.length}`}
+              aria-current={index === selectedImageIndex ? 'true' : undefined}
+              onClick={() => setSelectedImageIndex(index)}
               className={`relative aspect-square rounded-md overflow-hidden transition-all ${index === selectedImageIndex
                   ? 'ring-2 ring-forest ring-offset-2'
                   : 'ring-1 ring-gold/30 hover:ring-gold/60'
@@ -118,6 +134,15 @@ export default function ImageGallery({ product }: ImageGalleryProps) {
         <p className="text-center text-sm text-sage-ink">
           {selectedImageIndex + 1} / {images.length}
         </p>
+      )}
+
+      {lightboxLoaded && (
+        <ProductLightbox
+          slides={slides}
+          index={lightboxIndex}
+          setIndex={onLightboxIndex}
+          title={product.title}
+        />
       )}
     </div>
   );
