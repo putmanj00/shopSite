@@ -15,8 +15,8 @@ interface StickyAddToCartProps {
 }
 
 /**
- * Sticky add-to-cart bar that appears on mobile when scrolling past the main CTA
- * WCAG 2.1 AA compliant with proper focus management and reduced motion support
+ * Mobile add-to-cart bar, shown while the main CTA is out of view. Sits above
+ * the mobile bottom nav; inert while hidden.
  */
 export default function StickyAddToCart({
   product,
@@ -26,19 +26,43 @@ export default function StickyAddToCart({
 }: StickyAddToCartProps) {
   const [isVisible, setIsVisible] = useState(false);
 
-  // Show sticky bar when user scrolls past the main add-to-cart button
-  useEffect(() => {
-    const handleScroll = () => {
-      const mainButton = document.getElementById('main-add-to-cart');
-      if (mainButton) {
-        const rect = mainButton.getBoundingClientRect();
-        // Show sticky bar when main button is above viewport
-        setIsVisible(rect.bottom < 0);
-      }
-    };
+  // Bottom offset = the mobile nav's live height, so the bar sits on top of
+  // the nav instead of under it (both are fixed to the bottom on phones).
+  const [navHeight, setNavHeight] = useState(0);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+  // Visible whenever the main CTA is out of view, above OR below: on a phone
+  // the CTA starts below the fold (under gallery, title, price, provenance),
+  // and the old scroll check only showed the bar once you had scrolled past
+  // it. Hidden again near the footer so it never covers the page's end.
+  // (Modern Web Guidance: scroll-position-aware-elements, IO fallback.)
+  useEffect(() => {
+    const cta = document.getElementById('main-add-to-cart');
+    const footer = document.querySelector('footer');
+    const nav = document.getElementById('mobile-bottom-nav');
+    let ctaInView = true;
+    let footerInView = false;
+    const update = () => setIsVisible(!ctaInView && !footerInView);
+
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === cta) ctaInView = entry.isIntersecting;
+        if (entry.target === footer) footerInView = entry.isIntersecting;
+      }
+      update();
+    });
+    if (cta) io.observe(cta);
+    if (footer) io.observe(footer);
+
+    const ro = new ResizeObserver(() => {
+      const visibleNav = nav && getComputedStyle(nav).display !== 'none';
+      setNavHeight(visibleNav ? nav.getBoundingClientRect().height : 0);
+    });
+    if (nav) ro.observe(nav);
+
+    return () => {
+      io.disconnect();
+      ro.disconnect();
+    };
   }, []);
 
   if (!ORDERS_OPEN) return null;
@@ -50,9 +74,15 @@ export default function StickyAddToCart({
 
   return (
     <div
-      className={`lg:hidden fixed bottom-0 left-0 right-0 bg-cream border-t border-gold/30 shadow-lg z-40 transform transition-transform duration-300 ${isVisible ? 'translate-y-0' : 'translate-y-full'
-        }`}
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      // Below the nav (z-30 < z-40) so it slides out from behind it.
+      className="lg:hidden fixed bottom-0 left-0 right-0 bg-cream border-t border-gold/30 shadow-lg z-30 transition-transform duration-300 motion-reduce:transition-none"
+      // With the nav present it already pads for the home indicator. Hidden =
+      // pushed fully below the viewport, past the nav's height as well.
+      style={{
+        bottom: navHeight,
+        paddingBottom: navHeight ? undefined : 'env(safe-area-inset-bottom)',
+        transform: isVisible ? 'none' : `translateY(calc(100% + ${navHeight}px))`,
+      }}
       role="region"
       aria-label="Quick add to cart"
       // Off-screen (translated) while the main CTA is in view: keep it out

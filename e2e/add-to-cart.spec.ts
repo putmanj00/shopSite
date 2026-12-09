@@ -83,3 +83,35 @@ test.describe('Cart drawer on a phone-sized screen', { tag: '@full' }, () => {
     await expect(page.getByTestId('cart-count')).toHaveCount(0);
   });
 });
+
+// Mobile sticky bar: shown whenever the main CTA is out of view (it starts
+// below the fold on a phone), sitting ON TOP of the mobile bottom nav rather
+// than under it, and hidden while the main CTA is visible.
+test.describe('Sticky add-to-cart on a phone', { tag: '@full' }, () => {
+  test.use({ viewport: { width: 412, height: 915 } });
+
+  test('appears with the CTA out of view, above the bottom nav', async ({ page }) => {
+    await page.goto(`/products/${TEST_PRODUCT_HANDLE}`);
+    const bar = page.getByRole('region', { name: 'Quick add to cart' });
+    const cta = page.locator('#main-add-to-cart');
+
+    await cta.scrollIntoViewIfNeeded();
+    await expect(bar).toBeHidden(); // aria-hidden while the CTA is visible
+
+    // Scroll the CTA just above the viewport.
+    await page.evaluate(() => {
+      const r = document.getElementById('main-add-to-cart')!.getBoundingClientRect();
+      window.scrollBy(0, r.bottom + 40);
+    });
+    await expect(bar).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const s = document.querySelector('[aria-label="Quick add to cart"]')!.getBoundingClientRect();
+          const n = document.getElementById('mobile-bottom-nav')!.getBoundingClientRect();
+          return Math.round(s.bottom - n.top);
+        }),
+      )
+      .toBeLessThanOrEqual(1);
+  });
+});

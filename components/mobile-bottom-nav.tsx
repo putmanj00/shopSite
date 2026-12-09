@@ -137,6 +137,7 @@ export default function MobileBottomNav() {
 
   return (
     <nav
+      id="mobile-bottom-nav"
       className="fixed bottom-0 left-0 right-0 z-40 bg-cream border-t border-gold/30 safe-area-bottom lg:hidden"
       aria-label="Mobile navigation"
     >
