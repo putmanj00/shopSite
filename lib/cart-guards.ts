@@ -18,7 +18,11 @@ export function oneOfOneAlreadyInCart(cart: ShopifyCart | null, variantId: strin
   );
 }
 
-/** A one-of-one line can never go above quantity 1. */
+/**
+ * Would this update raise a one-of-one line above 1? Only increases are
+ * blocked: a line already above 1 (e.g. persisted before this guard) can
+ * always come back down.
+ */
 export function exceedsOneOfOne(line: ShopifyCartLine, quantity: number): boolean {
-  return quantity > 1 && isOneOfOneLine(line);
+  return quantity > 1 && quantity > line.quantity && isOneOfOneLine(line);
 }
