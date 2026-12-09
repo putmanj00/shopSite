@@ -97,7 +97,8 @@ export default function StickyAddToCart({
             {product.title}
           </p>
           <div className="flex items-center gap-2">
-            <span className="text-lg font-bold text-terracotta">
+            {/* 20px bold counts as large text: terracotta on cream (3.9:1) passes AA. */}
+            <span className="text-xl font-bold text-terracotta">
               <Price amount={price.amount} currencyCode={price.currencyCode} />
             </span>
             {hasDiscount && compareAtPrice && (

@@ -66,7 +66,8 @@ test.describe('Product detail page', { tag: '@smoke' }, () => {
   });
 
   test('add to cart button is visible and enabled', async ({ page }) => {
-    const addToCartButton = page.getByRole('button', { name: 'Add to Cart' });
+    // The main CTA; on phones the sticky bar renders a second Add to Cart.
+    const addToCartButton = page.locator('#main-add-to-cart');
     await expect(addToCartButton).toBeVisible();
     await expect(addToCartButton).toBeEnabled();
   });

@@ -63,7 +63,10 @@ test.describe('product card on a touch phone', () => {
     await expect(grid.locator('a button, a [role="button"]')).toHaveCount(0);
     await expect(grid.getByRole('button', { name: /^Quick view / }).first()).toBeHidden();
 
+    // Centre the photo first: on the real page it starts below the fold, and a
+    // tap low on it could land off-screen or on the fixed bottom nav.
     const photo = grid.locator('img').first();
+    await photo.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     const box = await photo.boundingBox();
     if (!box) throw new Error('first card photo has no box');
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * 0.85);

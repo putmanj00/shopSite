@@ -17,7 +17,7 @@ test.describe('Add to cart', { tag: '@full' }, () => {
 
   test('cart count updates and drawer opens after adding item', async ({ page }) => {
     // Click Add to Cart — triggers Shopify Storefront API call
-    await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await page.locator('#main-add-to-cart').click();
 
     // Cart store sets isOpen: true on addItem — drawer opens automatically
     // Wait for drawer heading to confirm both the API call completed and the drawer opened
@@ -42,7 +42,7 @@ test.describe('Cart drawer on a phone-sized screen', { tag: '@full' }, () => {
     page,
   }) => {
     await page.goto(`/products/${TEST_PRODUCT_HANDLE}`);
-    await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await page.locator('#main-add-to-cart').click();
 
     await expect(
       page.getByRole('heading', { name: /Your Gathering/i })
