@@ -66,3 +66,12 @@ test.describe('product card on a touch phone', () => {
   });
 });
 
+// Every piece is one of a kind, so the grid does not badge it: the "One of
+// one" pill over the photo was removed (the entry page states the edition).
+test('grid cards carry no "One of one" pill', async ({ page }) => {
+  await page.goto('/collections/all');
+  const card = page.locator('article', { has: page.getByRole('heading', { name: 'CI One of One' }) });
+  await expect(card).toBeVisible();
+  await expect(card.getByText('One of one', { exact: true })).toHaveCount(0);
+});
+

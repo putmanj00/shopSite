@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { ShopifyProduct } from '@/types/shopify';
 import { isProductOnSale } from '@/lib/shopify-helpers';
 import { normalizeVendor } from '@/lib/product-filters';
-import { parseEntry, formatEntryNo, isOneOfOne, soldStateLabel } from '@/lib/product-entry';
+import { parseEntry, formatEntryNo, soldStateLabel } from '@/lib/product-entry';
 import Price from '@/components/price';
 import { useQuickViewStore } from '@/lib/quick-view-store';
 import WishlistButton from './wishlist-button';
@@ -30,7 +30,6 @@ export default function ProductCard({ product, loadHint }: ProductCardProps) {
   // Entry model — nullable; renders sanely when a product has no metafields.
   const entry = parseEntry(product);
   const entryLabel = formatEntryNo(entry.entryNo);
-  const oneOfOne = isOneOfOne(entry);
   const soldOut = !product.availableForSale;
 
   // Stretched-link card (Modern Web Guidance: card): the title is the only
@@ -58,12 +57,6 @@ export default function ProductCard({ product, loadHint }: ProductCardProps) {
           />
         )}
 
-        {/* One-of-one is the piece's defining fact — surface it on the plate. */}
-        {oneOfOne && !soldOut && (
-          <span className="absolute left-3 top-3 rounded-full bg-forest/90 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-woods-ink">
-            One of one
-          </span>
-        )}
         {onSale && !soldOut && (
           <span className="absolute right-3 top-3 rounded-full bg-dusty-rose px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
             Sale
