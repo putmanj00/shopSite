@@ -6,7 +6,6 @@ import { BotanicalDivider } from '@/components/ui/botanical-divider';
 import CategoryCards from '@/components/homepage/category-cards';
 import FeaturedProducts from '@/components/featured-products';
 import BrandStory from '@/components/homepage/brand-story';
-import TrustBar from '@/components/homepage/trust-bar';
 import RepairPromise from '@/components/homepage/repair-promise';
 import FindUsInTheWild from '@/components/homepage/find-us-in-the-wild';
 import InstagramGallery from '@/components/homepage/instagram-gallery';
@@ -86,9 +85,6 @@ export default function Home() {
       <div id="brand-story">
         <BrandStory />
       </div>
-
-      {/* Trust Bar */}
-      <TrustBar />
 
       {/* Lifetime Repair promise — Deep Woods band (policy: /shipping-returns) */}
       <RepairPromise />

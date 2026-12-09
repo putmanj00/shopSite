@@ -12,8 +12,7 @@ export default function RepairPromise() {
           Made to Be Kept
         </span>
         <h2 className="mt-4 text-3xl font-bold sm:text-4xl font-heading">
-          Broken thread, lifted dye, a seam that gives?{' '}
-          <span className="text-gold">We repair it.</span>
+          Broken thread, lifted dye, a seam that gives? We repair it.
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-woods-ink/85 text-lg leading-relaxed">
           Every handmade leather, tie-dye, and jewelry piece carries a lifetime repair on its

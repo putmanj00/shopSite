@@ -18,7 +18,7 @@ Two registers (every surface belongs to exactly one):
 
 Colors: parchment #F5EDD6, forest #1E3B30, terracotta #C8642A, gold #C9A642, sage #7B8B6F,
         earth #3B2F2F, dustyRose #D08B7A, inkBrown #5C4033, cream #FFFDF5.
-Fonts: Cormorant (display/headings), Lora (body). NOT Playfair Display (rejected 2026-06-11).
+Fonts: IM Fell English (display/headings; one weight, never faux-bold), Literata (body/UI); replaced Cormorant + Lora 2026-12-09. NOT Playfair Display (rejected 2026-06-11).
 **Catalog label** meta style: ALL CAPS, letter-spaced, thin gold rule (#C9A642) —
 eyebrows, category cards, PDP meta. Every piece is one of a kind, so it is catalogued like one.
 

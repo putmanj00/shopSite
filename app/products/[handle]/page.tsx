@@ -11,7 +11,6 @@ import JudgemeReviews from '@/components/reviews/judgeme-reviews';
 import ProductAccordion from '@/components/product-accordion';
 import { getProductAccordionSections } from '@/lib/product-utils';
 import RecentlyViewedTracker from '@/components/recently-viewed-tracker';
-import { BotanicalHeader } from '@/components/ui/botanical-header';
 import { buildBreadcrumbList, SITE_URL } from '@/lib/structured-data';
 
 interface ProductPageProps {
@@ -141,8 +140,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
       {/* Track recently viewed product */}
       <RecentlyViewedTracker product={product} />
-
-      <BotanicalHeader variant="small" />
 
       <div className="min-h-screen bg-parchment">
         {/* Breadcrumbs */}

@@ -23,8 +23,7 @@ export default function AboutHero() {
                         Born from a Love of the Untamed
                     </span>
                     <h1 className="mt-4 text-4xl font-bold sm:text-5xl lg:text-6xl leading-tight font-heading">
-                        Wild Beauty,{' '}
-                        <span className="text-gold">Crafted with Intention</span>
+                        Wild Beauty, Crafted with Intention
                     </h1>
                     <p className="mt-6 text-xl text-parchment/80 leading-relaxed">
                         Wildenflower is a handmade shop — every piece of tie-dye, leather

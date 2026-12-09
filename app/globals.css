@@ -154,9 +154,12 @@
   --color-woods-ink: #E9DFC8; /* Deep Woods register text */
   --color-ink-strong: #3B2F2F; /* emphasis text — same value as --color-earth by design (ink-scale name) */
 
-  /* Wildenflower font utilities — Cormorant display + Lora body (AGENTS.md) */
-  --font-heading: var(--font-cormorant), Georgia, serif;
-  --font-lora: var(--font-lora);
+  /* Wildenflower font utilities: IM Fell English display + Literata body (AGENTS.md).
+     font-serif / font-display were unmapped and fell back to Georgia; map them too. */
+  --font-heading: var(--font-fell), Georgia, serif;
+  --font-display: var(--font-fell), Georgia, serif;
+  --font-body: var(--font-literata), Georgia, serif;
+  --font-serif: var(--font-literata), Georgia, serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -182,7 +185,7 @@
    ============================================ */
 
 .catalog-label {
-  font-family: var(--font-lora), Georgia, serif;
+  font-family: var(--font-literata), Georgia, serif;
   font-size: 0.75rem;
   font-weight: 500;
   text-transform: uppercase;
@@ -217,20 +220,39 @@ a.hover\:underline:hover {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-lora), Georgia, serif;
+  font-family: var(--font-literata), Georgia, serif;
   font-size: var(--font-size-base);
   line-height: 1.6;
 }
 
-/* Heading typography - Cormorant (field-journal display serif) */
+/* Heading typography - IM Fell English (field-journal display serif) */
 h1,
 h2,
 h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-weight: 600;
+  font-family: var(--font-fell), Georgia, serif;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+/* IM Fell ships one weight. Without this, font-semibold/font-bold on headings
+   makes the browser smear a faux bold over the letterforms. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-heading,
+.font-display {
+  font-synthesis-weight: none;
+}
+
+/* Long-form copy: avoid single-word last lines. */
+p {
+  text-wrap: pretty;
 }
 
 /* Ensure inputs have readable text color */
@@ -393,10 +415,10 @@ label {
 .wf-judgeme .jdgm-rev__body,
 .wf-judgeme .jdgm-rev__author {
   color: #3B2F2F; /* ink-brown */
-  font-family: 'Lora', Georgia, serif;
+  font-family: var(--font-literata), Georgia, serif;
 }
 .wf-judgeme .jdgm-rev__title {
-  font-family: 'Cormorant', Georgia, serif;
+  font-family: var(--font-fell), Georgia, serif;
   color: #3B2F2F;
 }
 .wf-judgeme .jdgm-star.jdgm--on,

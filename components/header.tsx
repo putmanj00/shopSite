@@ -52,13 +52,6 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
 
   return (
     <header className="sticky top-0 z-30 bg-forest border-b border-gold">
-      {/* Journal eyebrow — field-journal catalog label (concept 01 site-head). Desktop only;
-          on mobile the market ribbon and bottom nav carry the chrome. */}
-      <div className="hidden sm:flex justify-center pt-2 pb-1">
-        <span className="catalog-label text-woods-ink/90">
-          A field journal of handmade things · Alexandria, Kentucky
-        </span>
-      </div>
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-2">
