@@ -71,3 +71,22 @@ test.describe('Product detail page', { tag: '@smoke' }, () => {
     await expect(page.getByRole('button', { name: 'Submit note' })).toBeVisible();
   });
 });
+
+// LCP guard: on a high-DPR phone the PDP main photo must not pull a
+// desktop-sized image. 412px @2.625 DPR picked w=1200 (316 KB) before the
+// gallery's `sizes` capped phone density at ~2x; the cap selects w=750.
+test.describe('product main image on a high-DPR phone', () => {
+  test.use({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625 });
+
+  test('main photo fetches a phone-sized image', async ({ page }) => {
+    await page.goto(`/products/${TEST_PRODUCT_HANDLE}`);
+    const img = page.getByRole('button', { name: /^Enlarge photo 1 of \d+$/ }).locator('img');
+    await expect(img).toBeVisible();
+    await expect
+      .poll(async () => {
+        const src = await img.evaluate((el: HTMLImageElement) => el.currentSrc);
+        return Number(new URL(src).searchParams.get('w'));
+      })
+      .toBeLessThanOrEqual(828);
+  });
+});
