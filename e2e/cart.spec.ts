@@ -5,7 +5,7 @@ import { test, expect } from './support/test';
 // development store (wildenflower-ci.myshopify.com) — see
 // e2e/support/shopify-test-product.ts. These specs mutate a real Shopify cart,
 // so they are @full only (never run against prod).
-const SIMPLE = '/products/ci-simple-product'; // $20, single variant
+const SIMPLE = '/products/ci-simple-product'; // $20, single variant, edition one_of_one
 const VARIANT = '/products/ci-variant-product'; // S / M / L, $30 each
 const SOLD_OUT = '/products/ci-sold-out-product'; // $25, not for sale
 const ONE_OF_ONE = '/products/ci-one-of-one'; // $120, edition one_of_one
@@ -117,36 +117,38 @@ test.describe('Cart journeys', { tag: '@full' }, () => {
   });
 
   test('edit: qty ±, remove one of two, persists on reload, empty state', async ({ page }) => {
-    await addFromPdp(page, SIMPLE);
+    // Quantity steps use the variant product: CI Simple Product is a
+    // one-of-one on the CI store, so its line can't go above 1 (cart-guards).
+    await addFromPdp(page, VARIANT); // default size, $30
     const drawer = page.getByTestId('cart-drawer');
     const subtotal = drawer.getByTestId('cart-subtotal');
 
     await drawer.getByRole('button', { name: 'Increase quantity' }).click();
-    await expect(subtotal).toHaveText('$40.00');
+    await expect(subtotal).toHaveText('$60.00');
     await expect(page.getByTestId('cart-count')).toHaveText('2');
 
     await drawer.getByRole('button', { name: 'Decrease quantity' }).click();
-    await expect(subtotal).toHaveText('$20.00');
+    await expect(subtotal).toHaveText('$30.00');
     await expect(page.getByTestId('cart-count')).toHaveText('1');
     // Quantity 1 is the floor; removal goes through Remove.
     await expect(drawer.getByRole('button', { name: 'Decrease quantity' })).toBeDisabled();
 
     await closeDrawer(page);
-    await addFromPdp(page, VARIANT); // default size
+    await addFromPdp(page, SIMPLE);
     await expect(subtotal).toHaveText('$50.00');
 
-    // Remove the simple product: its row is the one linking to it.
-    const simpleRow = drawer
+    // Remove the variant product: its row is the one linking to it.
+    const variantRow = drawer
       .getByTestId('cart-line')
-      .filter({ has: page.getByText('CI Simple Product', { exact: true }) });
-    await simpleRow.getByRole('button', { name: /^Remove$/ }).click();
-    await expect(drawer.getByText('CI Simple Product', { exact: true })).toHaveCount(0);
-    await expect(subtotal).toHaveText('$30.00');
+      .filter({ has: page.getByText('CI Variant Product', { exact: true }) });
+    await variantRow.getByRole('button', { name: /^Remove$/ }).click();
+    await expect(drawer.getByText('CI Variant Product', { exact: true })).toHaveCount(0);
+    await expect(subtotal).toHaveText('$20.00');
 
     await page.reload();
     await expect(page.getByTestId('cart-count')).toHaveText('1');
     await page.getByRole('button', { name: 'Open cart' }).first().click();
-    await expect(drawer.getByText('CI Variant Product', { exact: true })).toBeVisible();
+    await expect(drawer.getByText('CI Simple Product', { exact: true })).toBeVisible();
 
     await drawer.getByRole('button', { name: /^Remove$/ }).click();
     await expect(drawer.getByText(/basket is empty/i)).toBeVisible();
