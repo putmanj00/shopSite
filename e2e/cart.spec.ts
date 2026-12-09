@@ -186,6 +186,20 @@ test.describe('Cart journeys', { tag: '@full' }, () => {
     expect(lines.map((l: { quantity: number }) => l.quantity)).toEqual([1]);
   });
 
+  // Quick View renders the same AddToCartButton, so the one-of-one guard
+  // applies there too (Quick View is mouse/trackpad only, so desktop only).
+  test('edge: quick view also refuses a second one-of-one', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Quick View is not offered on touch devices');
+    await addFromPdp(page, ONE_OF_ONE);
+    await closeDrawer(page);
+    await page.goto('/collections/all');
+    const card = page.locator('article', { has: page.getByRole('heading', { name: 'CI One of One' }) });
+    await card.hover();
+    await card.getByRole('button', { name: /^Quick view / }).click();
+    const dialog = page.getByRole('dialog', { name: /CI One of One/ });
+    await expect(dialog.getByRole('button', { name: 'In your gathering · view' })).toBeVisible();
+  });
+
   test('edge: first variant is preselected, so add never lacks a size', async ({ page }) => {
     // Current contract (components/product-info.tsx): variants[0] is selected
     // on load, so there is no "pick a size first" state to guard.

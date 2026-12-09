@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useQuickViewStore } from '@/lib/quick-view-store';
 import { isProductOnSale } from '@/lib/shopify-helpers';
 import { normalizeVendor } from '@/lib/product-filters';
+import { parseEntry, isOneOfOne, soldStateLabel } from '@/lib/product-entry';
 import Price from '@/components/price';
 import type { ShopifyProduct, ShopifyProductVariant } from '@/types/shopify';
 import VariantSelector from './variant-selector';
@@ -36,6 +37,7 @@ function QuickViewContent({
     variants[0]
   );
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const entry = parseEntry(product);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -220,7 +222,16 @@ function QuickViewContent({
             {/* Actions */}
             <div className="mt-auto space-y-3">
               {/* Add to Cart */}
-              {selectedVariant && <AddToCartButton variant={selectedVariant} />}
+              {selectedVariant && (
+                // Same guards as the entry page: a one-of-one already in the
+                // cart opens it instead of adding a second unit.
+                <AddToCartButton
+                  variant={selectedVariant}
+                  title={product.title}
+                  oneOfOne={isOneOfOne(entry)}
+                  soldLabel={soldStateLabel(entry)}
+                />
+              )}
 
               {/* Wishlist and View Details */}
               <div className="flex gap-3 items-center">
