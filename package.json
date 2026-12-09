@@ -17,6 +17,7 @@
     "test:entry": "npx tsx scripts/product-entry.test.ts",
     "test:swipe": "npx tsx scripts/swipe.test.ts",
     "test:route-states": "npx tsx scripts/route-states.test.ts",
+    "test:fetch-abort": "npx tsx scripts/fetch-abort.test.ts",
     "test:lightbox": "npx tsx scripts/lightbox-slides.test.ts",
     "test:care": "npx tsx scripts/care-guides.test.ts",
     "test:return-to": "npx tsx scripts/safe-return-to.test.ts",
