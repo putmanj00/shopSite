@@ -22,10 +22,10 @@ const COLLECTIONS: ReadonlyArray<readonly [handle: string, title: string]> = [
   ['frontpage', 'CI Simple Product'],
 ];
 
-// Product cards render their title as an h3 inside the card's product link
-// (components/product-card.tsx); the filter panel has its own h3s.
+// Product cards render their title as an h3 holding the card's (stretched)
+// product link (components/product-card.tsx); the filter panel has its own h3s.
 const cardTitles = (page: Page) =>
-  page.getByRole('main').locator('a[href^="/products/"] h3');
+  page.getByRole('main').locator('h3:has(> a[href^="/products/"])');
 
 async function expectCardTitles(page: Page, expected: string[]) {
   await expect(cardTitles(page)).toHaveText(expected);

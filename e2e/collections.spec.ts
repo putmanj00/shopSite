@@ -43,3 +43,26 @@ test('closed cart drawer images are not fetched on page load', async ({ page }) 
   await expect(page.getByTestId('cart-drawer').locator('img')).toHaveCount(0);
   expect(emptyCartRequests).toEqual([]);
 });
+
+// Touch: the card's hover-only Quick View button used to sit invisible
+// (opacity 0) over the lower-middle of the photo, so a tap there opened the
+// quick-view modal instead of the entry. Cards are now a stretched title link
+// with no button nested inside a link, and Quick View is not shown on touch.
+test.describe('product card on a touch phone', () => {
+  test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
+
+  test('tapping the photo opens the entry, never quick view', async ({ page, browserName }) => {
+    test.skip(browserName === 'firefox', 'Firefox does not support isMobile');
+    await page.goto('/collections/all');
+    const grid = page.getByRole('list', { name: 'Products' });
+    await expect(grid.locator('a button, a [role="button"]')).toHaveCount(0);
+    await expect(grid.getByRole('button', { name: /^Quick view / }).first()).toBeHidden();
+
+    const photo = grid.locator('img').first();
+    const box = await photo.boundingBox();
+    if (!box) throw new Error('first card photo has no box');
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * 0.85);
+    await expect(page).toHaveURL(/\/products\//);
+  });
+});
+

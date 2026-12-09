@@ -33,17 +33,11 @@ export default function ProductCard({ product, loadHint }: ProductCardProps) {
   const oneOfOne = isOneOfOne(entry);
   const soldOut = !product.availableForSale;
 
-  const handleQuickView = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    openQuickView(product);
-  };
-
+  // Stretched-link card (Modern Web Guidance: card): the title is the only
+  // link and its ::after covers the card, so wishlist and quick view are
+  // siblings rather than buttons nested inside a link.
   return (
-    <Link
-      href={`/products/${product.handle}`}
-      className="group relative flex h-full flex-col text-left"
-    >
+    <article className="group relative flex h-full flex-col text-left">
       {/* Plate — the photograph sits directly on the page, no card box (concept 05). */}
       <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-parchment-deep">
         {firstImage && (
@@ -80,10 +74,13 @@ export default function ProductCard({ product, loadHint }: ProductCardProps) {
           <WishlistButton product={product} />
         </div>
 
-        {/* Quick View — appears on hover */}
+        {/* Quick View — mouse/trackpad only. On touch an invisible button still
+            caught taps on the photo and opened the modal instead of the page,
+            so it is not rendered there; tapping the card opens the entry. */}
         <button
-          onClick={handleQuickView}
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-lg bg-white/95 px-4 py-2 text-sm font-semibold text-ink-brown opacity-0 shadow-lg transition-all duration-300 translate-y-2 group-hover:translate-y-0 group-hover:opacity-100 hover:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta focus:ring-offset-2"
+          type="button"
+          onClick={() => openQuickView(product)}
+          className="absolute bottom-4 left-1/2 z-20 hidden -translate-x-1/2 translate-y-2 rounded-lg bg-white/95 px-4 py-2 text-sm font-semibold text-ink-brown opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 hover:bg-white focus-visible:translate-y-0 focus-visible:opacity-100 focus:outline-none focus:ring-2 focus:ring-terracotta focus:ring-offset-2 [@media(hover:hover)_and_(pointer:fine)]:block"
           aria-label={`Quick view ${product.title}`}
         >
           Quick View
@@ -98,7 +95,12 @@ export default function ProductCard({ product, loadHint }: ProductCardProps) {
           </span>
         )}
         <h3 className="font-heading text-xl font-semibold leading-tight text-ink-brown group-hover:text-terracotta">
-          {product.title}
+          <Link
+            href={`/products/${product.handle}`}
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-terracotta focus-visible:after:ring-offset-2"
+          >
+            {product.title}
+          </Link>
         </h3>
         {entry.technique && (
           <p className="text-sm italic text-earth/80">{entry.technique}</p>
@@ -133,6 +135,6 @@ export default function ProductCard({ product, loadHint }: ProductCardProps) {
           </p>
         )}
       </div>
-    </Link>
+    </article>
   );
 }
