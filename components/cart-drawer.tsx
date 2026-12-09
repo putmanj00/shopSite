@@ -21,6 +21,24 @@ export default function CartDrawer() {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const { isAuthenticated } = useAuthStore();
   const [isRedirecting, setIsRedirecting] = useState(false);
+
+  // Checkout leaves the app via window.location. If the shopper comes back
+  // with Back and the page is restored from the back/forward cache, React
+  // state survives, so the button would stay stuck on "Redirecting...".
+  // Re-arm it on a bfcache restore, and after a stalled handoff (offline,
+  // blocked navigation) so checkout is never a dead end.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setIsRedirecting(false);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+  useEffect(() => {
+    if (!isRedirecting) return;
+    const timeout = setTimeout(() => setIsRedirecting(false), 10_000);
+    return () => clearTimeout(timeout);
+  }, [isRedirecting]);
   const [giftMessage, setGiftMessage] = useState('');
   const [isGift, setIsGift] = useState(false);
 
