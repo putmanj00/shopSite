@@ -47,8 +47,9 @@ export default function AboutPage() {
             {/* Meet the Makers */}
             <MeetTheMakers />
 
-            {/* Video Showcase */}
-            <VideoShowcase />
+            {/* Video Showcase — hidden until a real video exists. The placeholder showed a
+                play button and a captions claim for a video that isn't made yet. */}
+            {/* <VideoShowcase /> */}
 
             {/* Behind the Scenes Gallery — hidden until photos are ready */}
             {/* <BehindTheScenes /> */}
