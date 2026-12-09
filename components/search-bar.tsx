@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchStore } from '@/lib/search-store';
 import PredictiveSearchResults, { type SearchResult } from '@/components/search/predictive-search-results';
 import { trackGAEvent } from '@/components/analytics';
+import { isNavigationAbort, unloadSignal } from '@/lib/fetch-abort';
 
 interface SearchBarProps {
   value: string;
@@ -60,13 +61,15 @@ export default function SearchBar({
 
     setIsLoading(true);
     try {
-      const response = await fetch(`/api/search/predictive?q=${encodeURIComponent(query)}&limit=5`);
+      const response = await fetch(`/api/search/predictive?q=${encodeURIComponent(query)}&limit=5`, {
+        signal: unloadSignal(),
+      });
       if (response.ok) {
         const data = await response.json();
         setResults(data.results || []);
       }
     } catch (error) {
-      console.error('Error fetching search results:', error);
+      if (!isNavigationAbort(error)) console.error('Error fetching search results:', error);
     } finally {
       setIsLoading(false);
     }

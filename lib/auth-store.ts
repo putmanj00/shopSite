@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { isNavigationAbort, unloadSignal } from '@/lib/fetch-abort';
 
 interface Customer {
   id: string;
@@ -33,7 +34,7 @@ export const useAuthStore = create<AuthStore>()((set) => ({
   checkAuth: async () => {
     set({ isLoading: true, error: null });
     try {
-      const response = await fetch('/api/auth/customer/me');
+      const response = await fetch('/api/auth/customer/me', { signal: unloadSignal() });
       const data = await response.json();
 
       if (data.authenticated && data.customer) {
@@ -50,6 +51,12 @@ export const useAuthStore = create<AuthStore>()((set) => ({
         });
       }
     } catch (error) {
+      // Leaving the page aborts this check (WebKit: "Load failed"). Not an
+      // error and not a signed-out signal: keep the current state.
+      if (isNavigationAbort(error)) {
+        set({ isLoading: false });
+        return;
+      }
       console.error('Auth check error:', error);
       set({
         isAuthenticated: false,

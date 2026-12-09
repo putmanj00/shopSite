@@ -88,6 +88,16 @@ export function formatEntryNo(entryNo: number | null): string {
 }
 
 /**
+ * Read just the edition from a raw sparse metafields array (cart lines; see
+ * entryNoFromMetafields). Lets the cart refuse a second unit of a one-of-one.
+ */
+export function editionFromMetafields(
+  metafields: (ShopifyMetafield | null)[] | undefined
+): Edition | null {
+  return parseEdition(valueForKey(metafields, 'edition'));
+}
+
+/**
  * Read just the entry number from a raw sparse metafields array. Cart lines
  * carry a lighter `merchandise.product` than {@link ShopifyProduct} (no
  * priceRange/variants/etc.), so they can't go through {@link parseEntry}; the

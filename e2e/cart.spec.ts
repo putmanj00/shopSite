@@ -182,6 +182,10 @@ test.describe('Cart journeys', { tag: '@full' }, () => {
     await expect(button).toHaveText('In your gathering · view');
     await button.click();
     await expect(page.getByTestId('cart-drawer')).toHaveAttribute('data-state', 'open');
+    // The line itself can't go to 2 either (store guard, mirrored in the UI).
+    await expect(
+      page.getByTestId('cart-drawer').getByRole('button', { name: 'One of one: only one available' }),
+    ).toBeDisabled();
     const lines = await fetchCartLines(request, await storedCartId(page));
     expect(lines.map((l: { quantity: number }) => l.quantity)).toEqual([1]);
   });

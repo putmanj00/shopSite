@@ -100,7 +100,10 @@ test.describe('Browse on a phone: filter drawer', { tag: '@full' }, () => {
   test.use({ viewport: { width: 412, height: 915 } });
 
   test('price range keeps min and max; Back leaves the collection', async ({ page }) => {
+    // A real history entry to go Back to. Let its requests (auth check)
+    // finish first: WebKit reports fetches aborted by navigation as errors.
     await page.goto('/');
+    await page.waitForLoadState('networkidle');
     await page.goto('/collections/all?sort=price-asc');
     await page.getByRole('button', { name: 'Open filters' }).click();
     await page.getByRole('spinbutton', { name: 'Minimum price' }).fill('26');
