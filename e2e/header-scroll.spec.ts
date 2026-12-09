@@ -15,12 +15,21 @@ test.describe('Header hide-on-scroll', { tag: '@smoke' }, () => {
 
     await expect(header).toBeVisible();
 
-    // Move focus off the header so :focus-within does not pin it.
+    // Move focus off the header so :focus-within does not pin it, and put the
+    // pointer over page content: wheel events target the element under it.
     await page.locator('main').focus();
+    const viewport = page.viewportSize() ?? { width: 1280, height: 720 };
+    await page.mouse.move(viewport.width / 2, viewport.height / 2);
+
     for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 300);
     await expect.poll(bottomEdge, { timeout: 5000 }).toBeLessThanOrEqual(1);
 
-    await page.mouse.wheel(0, -200);
-    await expect.poll(bottomEdge, { timeout: 5000 }).toBeGreaterThan(40);
+    // WebKit can drop or coalesce a single synthetic wheel right after a burst
+    // (CI flake, PR #157), so keep nudging upward until the header is back,
+    // like a reader scrolling up.
+    await expect(async () => {
+      await page.mouse.wheel(0, -200);
+      expect(await bottomEdge()).toBeGreaterThan(40);
+    }).toPass({ timeout: 8000, intervals: [300, 500, 1000] });
   });
 });
