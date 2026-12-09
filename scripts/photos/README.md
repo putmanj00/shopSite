@@ -12,12 +12,35 @@ Phone → Drive → Brain → wood-backdrop photos → `catalog/` → Shopify.
 
 ## Running it (on Brain)
 
+One garment type per run: `--garment tee|long-sleeve|long-sleeve-crop-top|onesie` (default `tee`). The profile table
+`PROFILES` in `wf_photos.py` sets handle, title/description wording, `garment:` tag, price, weight, auto-rotate/trim.
+Add a garment there, not in a driver script.
+
 ```sh
-wf-photos pull    "ADULT SMALL"     # Drive → ~/wildenflower-photos/raw/ADULT SMALL/
-wf-photos process "ADULT SMALL"     # cutout + upright + wood backdrop + close-up → ~/wildenflower-photos/edited/ADULT SMALL/
-wf-photos upload  "ADULT SMALL"     # → Drive "Edited - ADULT SMALL" for review
-wf-photos catalog "ADULT SMALL" --size S --price 35   # → catalog/images/<handle>/01-03.jpg + CSV rows
+T="ADULT LONG SLEEVE "   # Drive type folder; size subfolders (SMALL, 2XL, 0-3 MONTHS, ...) give the size
+wf-photos batch "$T" --garment long-sleeve --stage raw      # pull + numbered raw sheets -> ~/wildenflower-photos/review/
+#   look at the raw sheets; fix bad shots in raw/<type>/<size>/overrides.csv (below)
+wf-photos batch "$T" --garment long-sleeve --stage edit     # process + edited sheets
+#   look at the edited sheets; write edited/<type>/<size>/tags.csv (below)
+wf-photos batch "$T" --garment long-sleeve --stage catalog  # catalog/images/<handle>/ + appended CSV rows
 ```
+
+A type folder with no subfolders (e.g. `ONESIE 0-3 MONTHS`) is treated as one size. Single-folder steps still work:
+`pull`, `sheet [--edited]`, `process`, `upload`, `catalog` (size from the folder name, or `--size`; price/weight from
+the profile, or `--price`/`--weight-oz`).
+
+Sidecar files (plain CSV, both optional):
+
+- `raw/<folder>/overrides.csv` — `file,rotate,trim`. `rotate` = degrees counter-clockwise (90, -90, 180, 0 = leave
+  as shot) and replaces auto-rotate. `trim` = cut below the first row narrower than that fraction of the sleeve span
+  (0.45 cuts feet joined to the hem). Unknown file names stop the run.
+- `edited/<folder>/tags.csv` — `item,tags,design`. `item` = edited shirt number (`01`); `tags` = extra `|`-joined
+  `design:`/`color:` tags; `design` = words for the alt text ("a purple and blue spiral"). Missing rows get generic
+  alt text and a warning.
+
+`catalog` appends rows (never rewrites the CSVs, which mix CRLF/LF), numbers on from the highest existing handle for
+that garment + size, and writes `edited/<folder>/cataloged.csv`. A second run on the same folder refuses; to redo,
+remove that file, the appended rows and the images.
 
 Then, from `~/shopSite`:
 
@@ -30,11 +53,7 @@ npm run catalog:sync -- --apply --confirm-store bgh9hd-rq.myshopify.com  # creat
 - Shots out of order (e.g. a back taken later, or on a second phone — `PXL_…` names sort after `2026…`)? Pass
   `--order` to `process` with the 1-based positions in front,back order: `--order 1,2,3,19,4,20,5,6,…`.
   Check a contact sheet of `raw/<folder>` first.
-- `catalog` numbers on from the highest existing handle for that size
-  (`tie-dye-tee-adult-small-14`, …), so run it **once per batch** — running it
-  twice adds the shirts twice. Alt text it writes is generic; edit `catalog/alt.csv`
-  to describe each design.
-- Defaults: `--weight-oz 8` (packed tee, unverified), `--collections tie-dye`, one of one, inventory 1.
+- Defaults: weight/price from the profile (packed weights unverified), `--collections tie-dye`, one of one, inventory 1.
 - Photo 1 = front on wood, 2 = back on wood, 3 = close-up of the front design.
 
 ## Pieces

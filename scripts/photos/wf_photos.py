@@ -4,14 +4,23 @@
 Drive (phone uploads) -> cut out shirt -> place on wood backdrop -> close-up ->
 upload edited set to Drive -> sort into catalog/images/<handle>/ + CSV rows.
 
+One garment type at a time (--garment tee|long-sleeve|long-sleeve-crop-top|onesie, default tee):
+
+    wf-photos batch "ADULT LONG SLEEVE " --garment long-sleeve --stage raw      # pull + raw sheets per size
+    wf-photos batch "ADULT LONG SLEEVE " --garment long-sleeve --stage edit     # process + edited sheets
+    wf-photos batch "ADULT LONG SLEEVE " --garment long-sleeve --stage catalog  # catalog/ + CSV rows
+
+Single folder steps still work:
+
     wf-photos pull    "ADULT SMALL"        # Drive folder -> ~/wildenflower-photos/raw/<folder>/
+    wf-photos sheet   "ADULT SMALL" [--edited]   # numbered contact sheet -> ~/wildenflower-photos/review/
     wf-photos process "ADULT SMALL"        # -> ~/wildenflower-photos/edited/<folder>/
     wf-photos upload  "ADULT SMALL"        # -> Drive "Edited - <folder>"
-    wf-photos catalog "ADULT SMALL" --size S --price 35   # -> catalog/ + products.csv + alt.csv
-    wf-photos all     "ADULT SMALL" --size S --price 35
+    wf-photos catalog "ADULT SMALL"        # size from folder name; price/weight from the profile
 
-Assumes photos are shot in pairs per shirt (front, then back), in time order.
-See scripts/photos/README.md.
+Sidecars (optional): raw/<folder>/overrides.csv (file,rotate,trim) and
+edited/<folder>/tags.csv (item,tags,design). Photos are shot in pairs per shirt
+(front, then back), in time order. See scripts/photos/README.md.
 """
 import argparse
 import csv
@@ -33,6 +42,79 @@ BACKDROP = os.path.join(HOME, 'assets', 'wood_backdrop.jpg')
 TW, TH = 2000, 2500  # 4:5, matches product cards
 SHIRT_FILL = 0.86
 SIZE_WORDS = {'XS': 'X-Small', 'S': 'Small', 'M': 'Medium', 'L': 'Large', 'XL': 'X-Large', '2XL': '2X-Large', '3XL': '3X-Large'}
+SIZE_NAMES = {'X-SMALL': 'XS', 'XS': 'XS', 'SMALL': 'S', 'S': 'S', 'MEDIUM': 'M', 'M': 'M', 'LARGE': 'L', 'L': 'L',
+              'X-LARGE': 'XL', 'XL': 'XL', '2XL': '2XL', 'XXL': '2XL', '2X-LARGE': '2XL', '3XL': '3XL', 'XXXL': '3XL', '3X-LARGE': '3XL'}
+
+# One entry per garment type. Handles: <stem>-<size word slug>-NN. Titles: "<noun> No. NN · <size_label>".
+# desc/size_label take {w} = size word ("Small", "0-3 Months"). short = noun in alt text.
+# auto_rotate: sleeve-width heuristic (works for tees only). trim: default trim_tails on every photo.
+# Per-photo rotate/trim go in raw/<folder>/overrides.csv instead (see README).
+_EVERY = 'Every {piece} is folded, tied and dyed by hand, so no two come out alike.'
+PROFILES = {
+    'tee': dict(stem='tie-dye-tee-adult', noun='Tie-Dye Tee', short='tee', size_label='Adult {w}',
+                desc='One-of-a-kind hand-dyed tee, adult {w}. ' + _EVERY.format(piece='shirt'),
+                price=35, weight_oz=8, auto_rotate=True, trim=True),
+    'long-sleeve': dict(stem='tie-dye-long-sleeve-adult', noun='Tie-Dye Long Sleeve', short='long sleeve',
+                        size_label='Adult {w}',
+                        desc='One-of-a-kind hand-dyed long-sleeve tee, adult {w}. ' + _EVERY.format(piece='piece'),
+                        price=45, weight_oz=10, auto_rotate=False, trim=False),
+    'long-sleeve-crop-top': dict(stem='tie-dye-long-sleeve-crop-top', noun='Tie-Dye Long Sleeve Crop Top',
+                                 short='crop top', size_label='{w}',
+                                 desc='One-of-a-kind hand-dyed long-sleeve crop top, size {w}. ' + _EVERY.format(piece='piece'),
+                                 price=45, weight_oz=8, auto_rotate=False, trim=False),
+    'onesie': dict(stem='tie-dye-onesie', noun='Tie-Dye Onesie', short='onesie', size_label='{w}',
+                   desc='One-of-a-kind hand-dyed baby onesie, short sleeves, size {w}. ' + _EVERY.format(piece='piece'),
+                   price=20, weight_oz=4, auto_rotate=False, trim=False),
+}
+
+
+def parse_size(folder):
+    """Size code + word from a size folder name: 'ADULT LONG SLEEVE /MEDIUM ' -> ('M', 'Medium'),
+    'ONESIE 0-3 MONTHS' -> ('0-3M', '0-3 Months'). Unknown -> exit (pass --size)."""
+    name = folder.rstrip('/').split('/')[-1].strip().upper()
+    m = re.search(r'(\d+(?:-\d+)?)\s*MONTHS?$', name)
+    if m:
+        return f'{m.group(1)}M', f'{m.group(1)} Months'
+    code = SIZE_NAMES.get(name.split()[-1] if name else '')
+    if not code:
+        sys.exit(f'cannot tell the size from folder {folder!r}; pass --size')
+    return code, SIZE_WORDS[code]
+
+
+def size_word(code):
+    m = re.fullmatch(r'(\d+(?:-\d+)?)M', code)
+    return f'{m.group(1)} Months' if m else SIZE_WORDS.get(code, code)
+
+
+def read_rows(path):
+    if not os.path.exists(path):
+        return []
+    with open(path, newline='') as fh:
+        return list(csv.DictReader(fh))
+
+
+def load_overrides(folder):
+    """raw/<folder>/overrides.csv: file,rotate,trim. rotate (PIL degrees CCW) replaces auto-rotate;
+    trim = trim_tails 'below' fraction (e.g. 0.45) for a shoe/knee joined to the hem."""
+    path = os.path.join(raw_dir(folder), 'overrides.csv')
+    names = {os.path.basename(f) for f in photos(folder)}
+    out = {}
+    for r in read_rows(path):
+        f = (r.get('file') or '').strip()
+        if f not in names:
+            sys.exit(f'{path}: no photo named {f!r} in {raw_dir(folder)}')
+        rot, trim = (r.get('rotate') or '').strip(), (r.get('trim') or '').strip()
+        if rot and int(rot) not in (0, 90, -90, 180, 270):
+            sys.exit(f'{path}: rotate for {f} must be 0, 90, -90 or 180')
+        out[f] = (int(rot) if rot else None, float(trim) if trim else None)
+    return out
+
+
+def load_tags(folder):
+    """edited/<folder>/tags.csv: item,tags,design. item = edited shirt number (01, 02, ...);
+    tags = extra '|'-joined tags (design:, color:); design = words for the alt text."""
+    return {f"{int(r['item']):02d}": ((r.get('tags') or '').strip(), (r.get('design') or '').strip())
+            for r in read_rows(os.path.join(edit_dir(folder), 'tags.csv')) if (r.get('item') or '').strip()}
 
 
 def raw_dir(folder): return os.path.join(HOME, 'raw', folder)
@@ -157,13 +239,17 @@ def trim_tails(m, below=0.3, above=0.12):
     return Image.fromarray(a)
 
 
-def cutout(path, cache=None):
+def cutout(path, cache=None, rotate=None, trim=None, auto_rotate=True, auto_trim=True):
+    """rotate/trim: per-photo overrides (None = profile default via auto_rotate/auto_trim)."""
     im = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
     m = mask_for(im, cache)
-    r = neck_up_rotation(m)
+    r = rotate if rotate is not None else (neck_up_rotation(m) if auto_rotate else 0)
     if r:
         im, m = im.rotate(r, expand=True), m.rotate(r, expand=True)
-    m = trim_tails(m)
+    if trim is not None:
+        m = trim_tails(m, below=trim, above=0.0)
+    elif auto_trim:
+        m = trim_tails(m)
     im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.08)).enhance(1.05)
     a = np.array(m) > 128
     ys, xs = np.where(a.any(1))[0], np.where(a.any(0))[0]
@@ -198,7 +284,9 @@ def closeup(shirt):
     return c
 
 
-def process(folder, per_shirt=2, order=None):
+def process(folder, per_shirt=2, order=None, garment='tee'):
+    prof = PROFILES[garment]
+    overrides = load_overrides(folder)
     fs = photos(folder)
     if order:  # 1-based positions in name-sorted order, regrouped front,back,front,back...
         idx = [int(x) for x in order.split(',')]
@@ -216,7 +304,8 @@ def process(folder, per_shirt=2, order=None):
         shirt_no, view = i // per_shirt + 1, i % per_shirt + 1
         base = f'{shirt_no:02d}-{view}'
         cache = mask_cache_path(out, f)
-        shirt, smask, rot = cutout(f, cache)
+        rot_o, trim_o = overrides.get(os.path.basename(f), (None, None))
+        shirt, smask, rot = cutout(f, cache, rot_o, trim_o, prof['auto_rotate'], prof['trim'])
         on_wood(shirt, smask, bd).save(os.path.join(out, f'{base}.jpg'), quality=90)
         if view == 1:
             closeup(shirt).save(os.path.join(out, f'{shirt_no:02d}-{per_shirt + 1}.jpg'), quality=90)
@@ -224,78 +313,189 @@ def process(folder, per_shirt=2, order=None):
     print(f'edited -> {out}  ({len(fs) // per_shirt} shirts)')
 
 
+# ---------- review sheets ----------
+def sheet(paths, dst, cols=4, t=300):
+    """Numbered contact sheet of paths, in the order given (number = 1-based position)."""
+    from PIL import ImageDraw
+    if not paths:
+        sys.exit(f'no images for {dst}')
+    rows = (len(paths) + cols - 1) // cols
+    out = Image.new('RGB', (cols * t, rows * (t + 20)), 'white')
+    d = ImageDraw.Draw(out)
+    for i, path in enumerate(paths):
+        im = ImageOps.exif_transpose(Image.open(path))
+        size = im.size
+        im.thumbnail((t, t))
+        x, y = (i % cols) * t, (i // cols) * (t + 20)
+        out.paste(im, (x, y))
+        d.text((x + 2, y + t + 3), f'{i + 1} {os.path.basename(path)} {size[0]}x{size[1]}', fill='black')
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    out.save(dst, quality=85)
+    print(f'sheet ({len(paths)}) -> {dst}')
+
+
+def review_sheet(folder, edited=False):
+    """Raw sheet shows exactly photos(folder), so its numbers are the positions --order and process use."""
+    if edited:
+        out = edit_dir(folder)
+        paths = sorted(os.path.join(out, f) for f in os.listdir(out) if re.match(r'\d+-\d\.jpg$', f)) if os.path.isdir(out) else []
+    else:
+        paths = photos(folder)
+    sheet(paths, os.path.join(HOME, 'review', f'{slug(folder)}-{"edited" if edited else "raw"}.jpg'))
+
+
 # ---------- catalog ----------
-def catalog(folder, size, price, weight_oz, collections, per_shirt=2):
+def append_rows(path, fields, rows):
+    """Append only: the CSVs mix CRLF/LF rows, so a full rewrite would churn every line."""
+    with open(path, 'rb') as fh:
+        fh.seek(0, os.SEEK_END)
+        if fh.tell():
+            fh.seek(-1, os.SEEK_END)
+            needs_nl = fh.read(1) != b'\n'
+        else:
+            needs_nl = False
+    with open(path, 'a', newline='') as fh:
+        if needs_nl:
+            fh.write('\r\n')
+        csv.DictWriter(fh, fieldnames=fields).writerows(rows)
+
+
+def catalog(folder, size=None, price=None, weight_oz=None, collections='tie-dye', per_shirt=2, garment='tee'):
+    """Copy edited/<folder> into catalog/images/<handle>/ and append products.csv + alt.csv rows.
+    Numbers on from the highest existing handle for that garment+size. Writes edited/<folder>/cataloged.csv
+    and refuses to run again on the same folder (delete that file, the rows and images to redo)."""
+    prof = PROFILES[garment]
     out = edit_dir(folder)
-    shirts = sorted({f.split('-')[0] for f in os.listdir(out) if re.match(r'\d+-\d\.jpg$', f)})
+    marker = os.path.join(out, 'cataloged.csv')
+    if os.path.exists(marker):
+        sys.exit(f'{folder!r} already cataloged (see {marker}); refusing to add it twice')
+    shirts = sorted({f.split('-')[0] for f in os.listdir(out) if re.match(r'\d+-\d\.jpg$', f)}) if os.path.isdir(out) else []
     if not shirts:
         sys.exit(f'nothing in {out} (run process first)')
+    size, word = (size, size_word(size)) if size else parse_size(folder)
+    price = prof['price'] if price is None else price
+    weight_oz = prof['weight_oz'] if weight_oz is None else weight_oz
+    tags = load_tags(folder)
     prod_csv, alt_csv = os.path.join(REPO, 'catalog', 'products.csv'), os.path.join(REPO, 'catalog', 'alt.csv')
     with open(prod_csv, newline='') as fh:
         rdr = csv.DictReader(fh)
-        fields, rows = rdr.fieldnames, list(rdr)
-    with open(alt_csv, newline='') as fh:
-        alt_rows = list(csv.DictReader(fh))
-    word = SIZE_WORDS.get(size, size)
-    prefix = f'tie-dye-tee-adult-{slug(word)}-'
-    taken = {r['handle'] for r in rows}
+        fields, taken = rdr.fieldnames, {r['handle'] for r in rdr}
+    prefix = f"{prof['stem']}-{slug(word)}-"
     n = max([int(h[len(prefix):]) for h in taken if h.startswith(prefix) and h[len(prefix):].isdigit()] or [0])
-    added = []
+    short, label = prof['short'], prof['size_label'].format(w=word)
+    rows, alt_rows, added = [], [], []
     for s in shirts:
         n += 1
         handle = f'{prefix}{n:02d}'
         dst = os.path.join(REPO, 'catalog', 'images', handle)
+        if os.path.exists(dst) and os.listdir(dst):
+            sys.exit(f'{dst} already has images but no products.csv row; clean it up first')
+        extra, design = tags.get(s, ('', ''))
+        if not extra:
+            print(f'warning: no tags.csv row for item {s}; add design:/color: tags by hand')
+        rows.append({k: '' for k in fields} | {
+            'handle': handle, 'title': f"{prof['noun']} No. {n:02d} · {label}",
+            'description': prof['desc'].format(w=word.lower()),
+            'price': str(price), 'weight_oz': str(weight_oz), 'inventory': '1', 'sizes': size,
+            'tags': '|'.join(t for t in (f"garment:{garment}", f'size:{size.lower()}', extra) if t),
+            'collections': collections, 'edition': 'one_of_one', 'technique': 'Hand-dyed',
+        })
+        no = f'{short} No. {n:02d}'
+        alt_rows += [
+            {'handle': handle, 'file': '01.jpg',
+             'alt': f'Front of tie-dye {no}, {design}, laid flat on a wood table' if design
+             else f'Front of tie-dye {no} laid flat on a wood table'},
+            {'handle': handle, 'file': '02.jpg', 'alt': f'Back of tie-dye {no}, laid flat on a wood table'},
+            {'handle': handle, 'file': '03.jpg',
+             'alt': f'Close-up of {design} on {no}' if design else f'Close-up of the dye pattern on the front of {no}'},
+        ]
+        added.append((s, handle))
+    for s, handle in added:
+        dst = os.path.join(REPO, 'catalog', 'images', handle)
         os.makedirs(dst, exist_ok=True)
         for v in range(1, per_shirt + 2):
             shutil.copy2(os.path.join(out, f'{s}-{v}.jpg'), os.path.join(dst, f'{v:02d}.jpg'))
-        title = f'Tie-Dye Tee No. {n:02d} · Adult {word}'
-        rows.append({k: '' for k in fields} | {
-            'handle': handle, 'title': title,
-            'description': (f'One-of-a-kind hand-dyed tee, adult {word.lower()}. Every shirt is folded, tied and dyed '
-                            'by hand, so no two come out alike.'),
-            'price': str(price), 'weight_oz': str(weight_oz), 'inventory': '1', 'sizes': size,
-            'tags': f'size:{size.lower()}',  # add design:/color: tags by hand (see catalog/README.md)
-            'collections': collections, 'edition': 'one_of_one', 'technique': 'Hand-dyed',
-        })
-        alt_rows += [
-            {'handle': handle, 'file': '01.jpg', 'alt': f'Front of tie-dye tee No. {n:02d} laid flat on a wood table'},
-            {'handle': handle, 'file': '02.jpg', 'alt': f'Back of tie-dye tee No. {n:02d} laid flat on a wood table'},
-            {'handle': handle, 'file': '03.jpg', 'alt': f'Close-up of the dye pattern on the front of tee No. {n:02d}'},
-        ]
-        added.append((s, handle))
-    with open(prod_csv, 'w', newline='') as fh:
-        w = csv.DictWriter(fh, fieldnames=fields)
-        w.writeheader()
-        w.writerows(rows)
-    with open(alt_csv, 'w', newline='') as fh:
-        w = csv.DictWriter(fh, fieldnames=['handle', 'file', 'alt'])
-        w.writeheader()
-        w.writerows(alt_rows)
+    append_rows(prod_csv, fields, rows)
+    append_rows(alt_csv, ['handle', 'file', 'alt'], alt_rows)
+    with open(marker, 'w', newline='') as fh:
+        w = csv.writer(fh)
+        w.writerow(['item', 'handle'])
+        w.writerows(added)
     for s, h in added:
-        print(f'shirt {s} -> {h}')
+        print(f'{folder} {s} -> {h}')
     print(f'added {len(added)} products; review catalog/products.csv + alt.csv, then npm run catalog:sync (dry run)')
+    return added
+
+
+# ---------- batch over a type folder ----------
+def size_folders(type_folder, remote):
+    """Size subfolders of type_folder ('ADULT LONG SLEEVE ' -> ['ADULT LONG SLEEVE /SMALL', ...]);
+    [type_folder] itself when it has none (a one-size folder like 'ONESIE 0-3 MONTHS')."""
+    if remote:
+        r = subprocess.run(RCLONE + ['lsf', '--dirs-only', f'gdrive:{type_folder}'], check=True,
+                           capture_output=True, text=True)
+        subs = [l.rstrip('/') for l in r.stdout.splitlines() if l.strip()]
+    else:
+        base = raw_dir(type_folder)
+        subs = [d for d in os.listdir(base) if os.path.isdir(os.path.join(base, d))] if os.path.isdir(base) else []
+    subs = [d for d in subs if not d.startswith('.')]
+    if not subs:
+        return [type_folder]
+    return sorted(f'{type_folder.rstrip("/")}/{d}' for d in subs)
+
+
+def batch(type_folder, garment, stage, collections='tie-dye', per_shirt=2):
+    """Stages stop where a person reviews: raw (pull + raw sheets; then fill overrides.csv),
+    edit (process + edited sheets; then fill tags.csv), catalog (catalog every size)."""
+    folders = size_folders(type_folder, remote=(stage == 'raw'))
+    for f in folders:
+        parse_size(f)  # fail before any slow work if a folder name has no size
+    for f in folders:
+        if stage == 'raw':
+            pull(f)
+            review_sheet(f)
+        elif stage == 'edit':
+            process(f, per_shirt, garment=garment)
+            review_sheet(f, edited=True)
+        elif stage == 'catalog':
+            catalog(f, collections=collections, per_shirt=per_shirt, garment=garment)
+    nxt = {'raw': 'look at the raw sheets, write raw/<size folder>/overrides.csv if needed, then --stage edit',
+           'edit': 'look at the edited sheets, write edited/<size folder>/tags.csv, then --stage catalog',
+           'catalog': 'npm run catalog:sync (dry run)'}[stage]
+    print(f'{len(folders)} folder(s) done. Next: {nxt}')
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('step', choices=['pull', 'process', 'upload', 'catalog', 'all'])
-    p.add_argument('folder', help='Drive subfolder name, e.g. "ADULT SMALL"')
-    p.add_argument('--size', default='S')
-    p.add_argument('--price', type=float, default=35)
-    p.add_argument('--weight-oz', type=float, default=8, help='packed shipping weight')
+    p.add_argument('step', choices=['pull', 'process', 'upload', 'catalog', 'all', 'sheet', 'batch'])
+    p.add_argument('folder', help='Drive subfolder name, e.g. "ADULT SMALL" (batch: the type folder)')
+    p.add_argument('--garment', choices=sorted(PROFILES), default='tee')
+    p.add_argument('--stage', choices=['raw', 'edit', 'catalog'], help='batch only')
+    p.add_argument('--edited', action='store_true', help='sheet: edited/ instead of raw/')
+    p.add_argument('--size', help='default: read from the folder name (SMALL -> S, 0-3 MONTHS -> 0-3M)')
+    p.add_argument('--price', type=float, help='default: from the garment profile')
+    p.add_argument('--weight-oz', type=float, help='packed shipping weight; default: from the garment profile')
     p.add_argument('--collections', default='tie-dye')
     p.add_argument('--per-shirt', type=int, default=2, help='photos shot per shirt (front, back)')
     p.add_argument('--order', help='photo positions (1-based, name-sorted) in front,back order when shots are out of order, e.g. 1,2,3,19,...')
     a = p.parse_args()
-    price = int(a.price) if a.price == int(a.price) else a.price
+    price = a.price if a.price is None or a.price != int(a.price) else int(a.price)
+    if a.step == 'batch':
+        if not a.stage:
+            p.error('batch needs --stage raw|edit|catalog')
+        if a.order:  # positions are per folder; run process "<type>/<size>" --order ... for that folder
+            p.error('--order is per folder; use: process "<type folder>/<size>" --order ..., then batch the rest')
+        return batch(a.folder, a.garment, a.stage, a.collections, a.per_shirt)
+    if a.step == 'sheet':
+        return review_sheet(a.folder, a.edited)
     if a.step in ('pull', 'all'):
         pull(a.folder)
     if a.step in ('process', 'all'):
-        process(a.folder, a.per_shirt, a.order)
+        process(a.folder, a.per_shirt, a.order, a.garment)
     if a.step in ('upload', 'all'):
         upload(a.folder)
     if a.step in ('catalog', 'all'):
-        catalog(a.folder, a.size, price, a.weight_oz, a.collections, a.per_shirt)
+        catalog(a.folder, a.size, price, a.weight_oz, a.collections, a.per_shirt, a.garment)
 
 
 if __name__ == '__main__':
