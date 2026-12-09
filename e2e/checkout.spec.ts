@@ -8,7 +8,7 @@ test.describe('Checkout redirect', { tag: '@full' }, () => {
   test('checkout button redirects to Shopify checkout domain', async ({ page }) => {
     // Step 1: Add test product to cart
     await page.goto(`/products/${TEST_PRODUCT_HANDLE}`);
-    await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await page.locator('#main-add-to-cart').click();
 
     // Cart store sets isOpen: true on addItem — drawer opens automatically
     // Wait for drawer heading as the signal that the API call completed and drawer is open
@@ -40,7 +40,7 @@ test.describe('Checkout redirect', { tag: '@full' }, () => {
   // React state intact; the checkout button must not stay on "Redirecting...".
   test('checkout button re-arms after a back/forward-cache restore', async ({ page }) => {
     await page.goto(`/products/${TEST_PRODUCT_HANDLE}`);
-    await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await page.locator('#main-add-to-cart').click();
     await expect(page.getByRole('heading', { name: /Your Gathering/i })).toBeVisible();
 
     // Keep the test on the page: a 204 answer to the handoff navigation leaves
