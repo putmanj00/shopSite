@@ -40,11 +40,13 @@ npm run catalog:sync -- --apply --confirm-store bgh9hd-rq.myshopify.com  # creat
 ## Pieces
 
 - `wf_photos.py` — the tool. Runs in `~/wildenflower-photos/.venv` (numpy, pillow, scipy, rembg; models in `~/.rembg/`).
-  Mask model: BiRefNet (`WF_MASK_MODEL`, default `birefnet-general-lite`), ~15–70 s/photo on Brain;
+  Mask model: BiRefNet (`WF_MASK_MODEL`, default `birefnet-general-lite`), ~15–20 s/photo on Brain, peak ~7 GB RAM
+  (onnxruntime CPU arena off, so memory no longer climbs per photo; still never run two image jobs at once);
   masks cached in `edited/<folder>/.masks/` so re-runs are fast. Cleanup keeps only the shirt
   (largest blob, thin links cut) and trims shoes/outlets touching the hem/collar.
 - Backdrop: `~/wildenflower-photos/assets/wood_backdrop.jpg` (built from her table; a photo of the empty table would be a cleaner swap-in — same 4:5 crop).
 - Drive: rclone remote `gdrive:` (scope `drive`), root = business photo folder ID in `wf_photos.py`.
+- `test_wf_photos.py` — focused tests (stubs rembg/onnxruntime): `~/wildenflower-photos/.venv/bin/python scripts/photos/test_wf_photos.py`.
 - `check_rotation.py` — regression check for auto-upright on the first batch (needs that batch pulled).
 
 # simple: rotation guesses collar end from sleeve width; upgrade to a pose/keypoint model if a non-tee item (hoodie spread, folded) comes out wrong

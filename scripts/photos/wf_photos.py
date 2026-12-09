@@ -102,7 +102,13 @@ def mask_for(im, cache=None):
         return clean_mask(Image.open(cache).convert('L')).resize(im.size, Image.LANCZOS)
     from rembg import new_session, remove
     if _session is None:
-        _session = new_session(MASK_MODEL)
+        import onnxruntime as ort
+        # Arena off: with onnxruntime's default CPU arena, RSS ratchets up per photo
+        # (7.6 GB after 1, 12.4 GB after 2 on Brain) and earlyoom kills the job. Off, it
+        # drops back to ~0.9 GB between photos; peak ~7 GB during one inference, same speed.
+        opts = ort.SessionOptions()
+        opts.enable_cpu_mem_arena = False
+        _session = new_session(MASK_MODEL, sess_opts=opts)
     sm = im.copy()
     sm.thumbnail((1024, 1024))
     raw = remove(sm, session=_session, only_mask=True)
