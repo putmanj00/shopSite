@@ -90,4 +90,24 @@ assert.deepEqual(
   ['fire-agate'],
 );
 
+// 6. Pre-added options for future batches exist with these exact tag values, and a
+// product tagged with one makes that option appear (so new batches need tags only, no PR).
+const preAdded: [string, string, string[]][] = [
+  ['tie-dye', 'size', ['2t', '3t', 'youth-s', 'youth-m', 'youth-l', 'youth-xl']],
+  ['tie-dye', 'garment', ['tee', 'onesie', 'long-sleeve', 'long-sleeve-crop-top', 'sweatshirt',
+    'hoodie', 'dress', 'pants', 'handkerchief', 'tapestry']],
+  ['jewelry', 'stone', ['clear-quartz', 'carnelian', 'aventurine', 'lapis-lazuli', 'sodalite',
+    'amazonite', 'rhodonite', 'unakite', 'howlite', 'lepidolite', 'pyrite', 'aquamarine',
+    'peridot', 'rhodochrosite', 'ocean-jasper']],
+];
+for (const [collection, group, values] of preAdded) {
+  const cfg = getCategoryFilters(collection)!;
+  for (const v of values) {
+    const tags = [`${group}:${v}`];
+    const shown = availableFilterConfig(cfg, [tags]).filters.find((f) => f.id === group)?.options?.map((o) => o.value);
+    assert.deepEqual(shown, [v], `${collection} ${group}:${v} should be offered when a product has it`);
+    assert.ok(productMatchesFilters(tags, { [group]: [v] }), `${group}:${v} matches`);
+  }
+}
+
 console.log(`PASS — exact tag filters; tagged rows checked: ${JSON.stringify(tagged)}, all tags known`);
