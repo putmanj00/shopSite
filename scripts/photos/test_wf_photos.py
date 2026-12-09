@@ -217,5 +217,25 @@ class OverridesTest(TmpTree):
             self.assertEqual((r, trims), (0, []))
 
 
+class SheetAndCliTest(TmpTree):
+    def test_raw_sheet_numbers_match_photos(self):
+        d = wf_photos.raw_dir('X')
+        os.makedirs(d)
+        for n in ('a.PNG', 'b.jpg', 'c.JPG', 'd.jpeg'):  # only b, d are processed by photos()
+            Image.new('RGB', (8, 8)).save(os.path.join(d, n), format='PNG' if n.endswith('PNG') else 'JPEG')
+        seen = []
+        with mock.patch.object(wf_photos, 'sheet', lambda paths, dst: seen.extend(paths)):
+            wf_photos.review_sheet('X')
+        self.assertEqual(seen, wf_photos.photos('X'))
+        self.assertEqual([os.path.basename(p) for p in seen], ['b.jpg', 'd.jpeg'])
+
+    def test_batch_rejects_order(self):
+        argv = ['wf_photos', 'batch', 'T', '--stage', 'edit', '--order', '2,1']
+        with mock.patch.object(sys, 'argv', argv), mock.patch.object(wf_photos, 'batch') as b, \
+                mock.patch('sys.stderr'), self.assertRaises(SystemExit):
+            wf_photos.main()
+        b.assert_not_called()
+
+
 if __name__ == '__main__':
     unittest.main()

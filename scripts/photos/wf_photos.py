@@ -314,30 +314,34 @@ def process(folder, per_shirt=2, order=None, garment='tee'):
 
 
 # ---------- review sheets ----------
-def sheet(src, dst, cols=4, t=300):
-    """Numbered contact sheet of the images in src (number = 1-based name-sorted position, as --order uses)."""
+def sheet(paths, dst, cols=4, t=300):
+    """Numbered contact sheet of paths, in the order given (number = 1-based position)."""
     from PIL import ImageDraw
-    fs = sorted(f for f in os.listdir(src) if f.lower().endswith(('.jpg', '.jpeg', '.png')))
-    if not fs:
-        sys.exit(f'no images in {src}')
-    rows = (len(fs) + cols - 1) // cols
+    if not paths:
+        sys.exit(f'no images for {dst}')
+    rows = (len(paths) + cols - 1) // cols
     out = Image.new('RGB', (cols * t, rows * (t + 20)), 'white')
     d = ImageDraw.Draw(out)
-    for i, f in enumerate(fs):
-        im = ImageOps.exif_transpose(Image.open(os.path.join(src, f)))
+    for i, path in enumerate(paths):
+        im = ImageOps.exif_transpose(Image.open(path))
         size = im.size
         im.thumbnail((t, t))
         x, y = (i % cols) * t, (i // cols) * (t + 20)
         out.paste(im, (x, y))
-        d.text((x + 2, y + t + 3), f'{i + 1} {f} {size[0]}x{size[1]}', fill='black')
+        d.text((x + 2, y + t + 3), f'{i + 1} {os.path.basename(path)} {size[0]}x{size[1]}', fill='black')
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     out.save(dst, quality=85)
-    print(f'sheet ({len(fs)}) -> {dst}')
+    print(f'sheet ({len(paths)}) -> {dst}')
 
 
 def review_sheet(folder, edited=False):
-    kind = 'edited' if edited else 'raw'
-    sheet(edit_dir(folder) if edited else raw_dir(folder), os.path.join(HOME, 'review', f'{slug(folder)}-{kind}.jpg'))
+    """Raw sheet shows exactly photos(folder), so its numbers are the positions --order and process use."""
+    if edited:
+        out = edit_dir(folder)
+        paths = sorted(os.path.join(out, f) for f in os.listdir(out) if re.match(r'\d+-\d\.jpg$', f)) if os.path.isdir(out) else []
+    else:
+        paths = photos(folder)
+    sheet(paths, os.path.join(HOME, 'review', f'{slug(folder)}-{"edited" if edited else "raw"}.jpg'))
 
 
 # ---------- catalog ----------
@@ -479,6 +483,8 @@ def main():
     if a.step == 'batch':
         if not a.stage:
             p.error('batch needs --stage raw|edit|catalog')
+        if a.order:  # positions are per folder; run process "<type>/<size>" --order ... for that folder
+            p.error('--order is per folder; use: process "<type folder>/<size>" --order ..., then batch the rest')
         return batch(a.folder, a.garment, a.stage, a.collections, a.per_shirt)
     if a.step == 'sheet':
         return review_sheet(a.folder, a.edited)
