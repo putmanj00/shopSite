@@ -109,6 +109,9 @@ test.describe('Browse on a phone: filter drawer', { tag: '@full' }, () => {
     await expect(page).toHaveURL(/[?&]minPrice=26(&|$)/);
     await expect(page).toHaveURL(/[?&]maxPrice=100(&|$)/);
     await expectCardTitles(page, ['CI Variant Product', 'CI Small Run']);
+    // Let in-flight requests settle: WebKit logs aborted fetches as console
+    // errors when Back interrupts them.
+    await page.waitForLoadState('networkidle');
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
   });
