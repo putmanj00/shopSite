@@ -89,6 +89,22 @@ test.describe('Accessibility (axe)', { tag: '@smoke' }, () => {
     await expect(opener).toBeFocused();
   });
 
+  // Product lightbox: native-button trigger, named modal dialog, Escape closes
+  // and focus returns to the trigger. Axe scans the open dialog too.
+  test('product lightbox keyboard: Enter opens, Escape closes, focus returns', async ({ page }) => {
+    await page.goto(`/products/${TEST_PRODUCT_HANDLE}`);
+    const trigger = page.getByRole('button', { name: /^Enlarge photo 1 of \d+$/ });
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: /photos$/ });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute('aria-modal', 'true');
+    await expectNoSeriousViolations(page, 'product lightbox');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
   // Logged out, /account redirects straight to Shopify sign-in (not our page),
   // so scan the signed-in view with the account APIs mocked.
   test('account page (signed in, mocked)', async ({ page }) => {

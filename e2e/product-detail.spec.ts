@@ -20,6 +20,35 @@ test.describe('Product detail page', { tag: '@smoke' }, () => {
     await expect(page.getByRole('img').first()).toBeVisible();
   });
 
+  // Lightbox (components/image-gallery.tsx → product-lightbox.tsx): tapping
+  // the main photo opens a full-screen zoomable viewer loaded on demand.
+  test('main photo opens the lightbox and the close button closes it', async ({ page }) => {
+    const trigger = page.getByRole('button', { name: /^Enlarge photo 1 of \d+$/ });
+    // Named lookup: the cart drawer is also role=dialog (always mounted).
+    const dialog = page.getByRole('dialog', { name: `${TEST_PRODUCT_TITLE} photos` });
+    await expect(dialog).toHaveCount(0);
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    // Full-size source: largest srcset entry is the untouched Shopify original.
+    await expect(dialog.getByRole('img').first()).toHaveAttribute('srcset', /\d+w/);
+    await dialog.getByRole('button', { name: 'Close photo viewer' }).click();
+    await expect(dialog).toHaveCount(0);
+  });
+
+  test('lightbox arrow keys move between photos', async ({ page }) => {
+    const trigger = page.getByRole('button', { name: /^Enlarge photo 1 of \d+$/ });
+    const total = Number((await trigger.getAttribute('aria-label'))?.match(/of (\d+)$/)?.[1]);
+    test.skip(total < 2, 'test product has a single photo');
+    await trigger.click();
+    const dialog = page.getByRole('dialog', { name: `${TEST_PRODUCT_TITLE} photos` });
+    await expect(dialog.getByRole('group', { name: `Photo 1 of ${total}` })).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(dialog.getByRole('group', { name: `Photo 2 of ${total}` })).toBeVisible();
+    await page.keyboard.press('Escape');
+    // The page gallery follows the photo last viewed in the lightbox.
+    await expect(page.getByRole('button', { name: `Enlarge photo 2 of ${total}` })).toBeVisible();
+  });
+
   test('add to cart button is visible and enabled', async ({ page }) => {
     const addToCartButton = page.getByRole('button', { name: 'Add to Cart' });
     await expect(addToCartButton).toBeVisible();

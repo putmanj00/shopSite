@@ -75,7 +75,7 @@ function QuickViewContent({
     }, 0);
     return () => {
       clearTimeout(timer);
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('keydown', handleTabKey);
       if (previousActiveElement.current instanceof HTMLElement) {

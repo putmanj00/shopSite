@@ -66,14 +66,14 @@ export default function SizeGuideModal({
         closeButton?.focus();
       }, 0);
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
       if (previousActiveElement.current instanceof HTMLElement) {
         previousActiveElement.current.focus();
       }
     }
 
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('keydown', handleTabKey);
     };

@@ -79,7 +79,7 @@ export default function Modal({
         closeButton?.focus();
       }, 0);
     } else {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
 
       // Return focus to the previously focused element
       if (previousActiveElement.current instanceof HTMLElement) {
@@ -88,7 +88,7 @@ export default function Modal({
     }
 
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('keydown', handleTabKey);
     };
