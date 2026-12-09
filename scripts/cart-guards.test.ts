@@ -63,6 +63,9 @@ async function main() {
   assert.equal(exceedsOneOfOne(one, 2), true, 'one-of-one cannot go to 2');
   assert.equal(exceedsOneOfOne(one, 1), false, 'one-of-one at 1 is fine');
   assert.equal(exceedsOneOfOne(run, 3), false, 'small run can increase');
+  const legacy = line('l5', 'v-legacy', 'one_of_one', 3);
+  assert.equal(exceedsOneOfOne(legacy, 2), false, 'legacy one-of-one at 3 can decrease to 2');
+  assert.equal(exceedsOneOfOne(legacy, 4), true, 'legacy one-of-one at 3 cannot increase');
 
   // Store choke point: no Shopify request is made (none is configured here, so
   // a request would throw), and the cart opens instead.
@@ -74,7 +77,15 @@ async function main() {
   await useCartStore.getState().updateCartLine('l1', 2);
   assert.equal(useCartStore.getState().cart?.lines.edges[0].node.quantity, 1, 'update to 2 is refused');
 
-  console.log('cart-guards: 13 assertions passed');
+  // A decrease is never blocked: it reaches Shopify (none configured here, so
+  // the request throws). The guard must not swallow it.
+  useCartStore.setState({ cart: cart(legacy) });
+  await assert.rejects(
+    useCartStore.getState().updateCartLine('l5', 2),
+    'legacy one-of-one 3 -> 2 is sent to Shopify, not refused'
+  );
+
+  console.log('cart-guards: 16 assertions passed');
 }
 
 main().catch((err) => {
