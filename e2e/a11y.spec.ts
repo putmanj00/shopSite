@@ -71,6 +71,24 @@ test.describe('Accessibility (axe)', { tag: '@smoke' }, () => {
     await expectNoSeriousViolations(page, 'cart drawer');
   });
 
+  // Modal drawer contract (lib/use-modal-drawer.ts): focus moves in on open,
+  // Escape closes, focus returns to the opener, and the closed off-canvas
+  // panel is inert so keyboard users can't tab into hidden checkout buttons.
+  test('cart drawer keyboard: focus in, Escape out, inert when closed', async ({ page }) => {
+    await page.goto('/');
+    const drawer = page.getByTestId('cart-drawer');
+    await expect(drawer).toHaveAttribute('inert', '');
+    const opener = page.getByRole('button', { name: 'Open cart' }).first();
+    await opener.click();
+    await expect(drawer).toHaveAttribute('data-state', 'open');
+    await expect(drawer).not.toHaveAttribute('inert', /.*/);
+    await expect(page.getByRole('button', { name: 'Close cart' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveAttribute('data-state', 'closed');
+    await expect(drawer).toHaveAttribute('inert', '');
+    await expect(opener).toBeFocused();
+  });
+
   // Logged out, /account redirects straight to Shopify sign-in (not our page),
   // so scan the signed-in view with the account APIs mocked.
   test('account page (signed in, mocked)', async ({ page }) => {

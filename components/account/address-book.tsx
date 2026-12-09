@@ -132,6 +132,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
           <input
             type="text"
             id="firstName"
+            autoComplete="given-name"
             required
             value={formData.firstName}
             onChange={(e) => updateField('firstName', e.target.value)}
@@ -146,6 +147,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
           <input
             type="text"
             id="lastName"
+            autoComplete="family-name"
             required
             value={formData.lastName}
             onChange={(e) => updateField('lastName', e.target.value)}
@@ -160,6 +162,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
           <input
             type="text"
             id="address1"
+            autoComplete="address-line1"
             required
             value={formData.address1}
             onChange={(e) => updateField('address1', e.target.value)}
@@ -175,6 +178,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
           <input
             type="text"
             id="address2"
+            autoComplete="address-line2"
             value={formData.address2}
             onChange={(e) => updateField('address2', e.target.value)}
             className="w-full px-3 py-2 border border-gold/30 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
@@ -189,6 +193,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
           <input
             type="text"
             id="city"
+            autoComplete="address-level2"
             required
             value={formData.city}
             onChange={(e) => updateField('city', e.target.value)}
@@ -203,6 +208,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
           <input
             type="text"
             id="province"
+            autoComplete="address-level1"
             required
             value={formData.province}
             onChange={(e) => updateField('province', e.target.value)}
@@ -217,6 +223,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
           <input
             type="text"
             id="zip"
+            autoComplete="postal-code"
             required
             value={formData.zip}
             onChange={(e) => updateField('zip', e.target.value)}
@@ -231,6 +238,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
           <input
             type="text"
             id="country"
+            autoComplete="country-name"
             required
             value={formData.country}
             onChange={(e) => updateField('country', e.target.value)}
@@ -245,6 +253,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
           <input
             type="tel"
             id="phone"
+            autoComplete="tel"
             value={formData.phone}
             onChange={(e) => updateField('phone', e.target.value)}
             className="w-full px-3 py-2 border border-gold/30 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"

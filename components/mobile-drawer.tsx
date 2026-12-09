@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useModalDrawer } from '@/lib/use-modal-drawer';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -30,7 +31,9 @@ export default function MobileDrawer({ navItems }: { navItems: NavItem[] }) {
     }, [isOpen]);
 
     const toggleDrawer = () => setIsOpen((prev) => !prev);
-    const closeDrawer = () => setIsOpen(false);
+    const closeDrawer = useCallback(() => setIsOpen(false), []);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+    useModalDrawer(isOpen, closeDrawer, closeButtonRef);
 
     const supportLinks = [
         { name: 'Contact Us', href: '/contact' },
@@ -92,6 +95,7 @@ export default function MobileDrawer({ navItems }: { navItems: NavItem[] }) {
                         >
                             <div className="flex items-center justify-end p-4">
                                 <button
+                                    ref={closeButtonRef}
                                     onClick={closeDrawer}
                                     className="p-2 text-parchment hover:text-gold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-full"
                                     aria-label="Close menu"

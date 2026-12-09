@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, type ReactNode } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { useModalDrawer } from '@/lib/use-modal-drawer';
 import { Button } from '@/components/ui/button';
 
 interface MobileFilterDrawerProps {
@@ -45,6 +46,9 @@ export default function MobileFilterDrawer({
     type: true,
     tags: true,
   });
+
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  useModalDrawer(isOpen, onClose, closeButtonRef);
 
   // Prevent body scroll when drawer is open
   useEffect(() => {
@@ -96,22 +100,21 @@ export default function MobileFilterDrawer({
       <div
         className="fixed inset-0 bg-forest/50 z-40 lg:hidden"
         onClick={onClose}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            onClose();
-          }
-        }}
-        role="button"
-        tabIndex={-1}
-        aria-label="Close filters"
+        aria-hidden="true"
       />
 
       {/* Drawer */}
-      <div className="fixed inset-y-0 right-0 w-full max-w-sm bg-cream z-50 lg:hidden flex flex-col shadow-xl">
+      <div
+        className="fixed inset-y-0 right-0 w-full max-w-sm bg-cream z-50 lg:hidden flex flex-col shadow-xl"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mobile-filter-title"
+      >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="text-lg font-semibold text-ink-brown">Filters</h2>
+          <h2 id="mobile-filter-title" className="text-lg font-semibold text-ink-brown">Filters</h2>
           <button
+            ref={closeButtonRef}
             onClick={onClose}
             className="min-w-11 min-h-11 p-2 flex items-center justify-center hover:bg-parchment rounded-lg transition-colors"
             aria-label="Close filters"
