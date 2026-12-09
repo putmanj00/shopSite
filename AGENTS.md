@@ -69,6 +69,14 @@ Product descriptions: BLUF format (core facts first sentence).
 Crystal products: describe color, light, formation, and provenance — NO metaphysical
 properties section (avoid-lane: occult framing belongs to Hierophany & Hedge).
 
+## Web platform guidance
+Before changing anything users see (markup, CSS, client JS, forms, images, a11y, perf),
+consult the `modern-web-guidance` skill (plugin enabled in `.claude/settings.json`):
+`npx -y modern-web-guidance@latest search "<2-5 word query>"`, then `retrieve <id>`.
+Brand rules in this file win over generic guidance on look/voice.
+For page-speed checks use the `chrome-devtools` MCP (`.mcp.json`): LCP target <= 2.5s on
+throttled mobile; trace before/after any hero, image or animation change.
+
 ## Do Not Touch
 - app/api/auth/ — OAuth flow is fragile, no tests
 - Shopify API integration in lib/shopify.ts

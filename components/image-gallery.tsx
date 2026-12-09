@@ -75,6 +75,7 @@ export default function ImageGallery({ product }: ImageGalleryProps) {
             } group-hover:scale-110`}
           sizes="(max-width: 1024px) 100vw, 50vw"
           priority={selectedImageIndex === 0}
+          fetchPriority={selectedImageIndex === 0 ? 'high' : undefined}
         />
         {isZoomed && (
           <div className="absolute inset-0 flex items-center justify-center bg-forest/10 pointer-events-none">

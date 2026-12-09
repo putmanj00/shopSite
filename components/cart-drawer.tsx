@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import Image from 'next/image';
 
 import { useCartStore } from '@/lib/cart-store';
+import { useModalDrawer } from '@/lib/use-modal-drawer';
 import { useAuthStore } from '@/lib/auth-store';
 import Price from '@/components/price';
 import CartItem from './cart-item';
@@ -18,6 +19,7 @@ import { ORDERS_OPEN, ORDERS_CLOSED_LABEL } from '@/lib/orders-open';
 
 export default function CartDrawer() {
   const { cart, isOpen, closeCart } = useCartStore();
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const { isAuthenticated } = useAuthStore();
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [giftMessage, setGiftMessage] = useState('');
@@ -44,6 +46,9 @@ export default function CartDrawer() {
       document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
+
+  // Off-screen panel stays mounted, so it is `inert` while closed (see below).
+  useModalDrawer(isOpen, closeCart, closeButtonRef);
 
   // Prevent body scroll when drawer is open
   useEffect(() => {
@@ -91,6 +96,10 @@ export default function CartDrawer() {
       <div
         data-testid="cart-drawer"
         data-state={isOpen ? 'open' : 'closed'}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Shopping cart"
+        inert={!isOpen}
         className={`
           fixed top-0 right-0 h-full w-full max-w-md bg-parchment shadow-2xl z-50
           transform transition-transform duration-300 ease-in-out
@@ -125,6 +134,7 @@ export default function CartDrawer() {
               </h2>
             </div>
             <button
+              ref={closeButtonRef}
               onClick={closeCart}
               className="relative p-2 -mr-2 rounded-lg text-parchment/70 hover:text-parchment hover:bg-white/10 transition-colors"
               aria-label="Close cart"
