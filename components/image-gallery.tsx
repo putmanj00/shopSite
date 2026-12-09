@@ -87,7 +87,13 @@ export default function ImageGallery({ product }: ImageGalleryProps) {
           alt={selectedImage.altText || product.title}
           fill
           className="object-contain"
-          sizes="(max-width: 1024px) 100vw, 50vw"
+          // Phones: the slot is the page width minus px-4 gutters (1-col
+          // below lg). On >=2.5dppx phones it is under-declared by 0.66 to cap
+          // fetched density at ~2x, same as product-card (#153): 412px @2.625
+          // picks w=750 instead of w=1200 (316 KB). Zoom detail comes from
+          // the lightbox's own full-res srcSet, not this rendition.
+          // Tablet/desktop clauses unchanged.
+          sizes="(max-width: 640px) and (min-resolution: 2.5dppx) calc((100vw - 2rem) * 0.66), (max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) 100vw, 50vw"
           priority={selectedImageIndex === 0}
           fetchPriority={selectedImageIndex === 0 ? 'high' : undefined}
         />
