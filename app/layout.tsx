@@ -26,6 +26,8 @@ const fell = IM_Fell_English({
   subsets: ["latin"],
   weight: "400",
   display: "swap",
+  // Android metric-matched fallback; see ANDROID FONT FALLBACKS in globals.css.
+  fallback: ["IM Fell English Android Fallback"],
 });
 
 // Body/UI font: Literata (variable wght). Weight omitted so next/font ships one
@@ -35,6 +37,7 @@ const literata = Literata({
   subsets: ["latin"],
   style: "normal",
   display: "swap",
+  fallback: ["Literata Android Fallback"],
 });
 
 // Italic is used in a handful of body spots only, so it is not preloaded and does
@@ -45,6 +48,7 @@ const literataItalic = Literata({
   style: "italic",
   display: "swap",
   preload: false,
+  fallback: ["Literata Android Fallback"],
 });
 
 export const metadata: Metadata = {
