@@ -236,12 +236,21 @@ export default function CartDrawer() {
                     initialMessage={giftMessage}
                     initialIsGift={isGift}
                   />
+
+                  {cart?.cost.totalTaxAmount && (
+                    <p className="text-sm text-earth">
+                      Tax: <Price amount={cart.cost.totalTaxAmount.amount} currencyCode={cart.cost.totalTaxAmount.currencyCode} />
+                    </p>
+                  )}
+
+                  <TrustBadgesCompact />
                 </div>
               </div>
 
-              {/* Pinned action bar — always visible so the item totals and
-                  checkout stay reachable even when the cart overflows on mobile. */}
-              <div className="flex-shrink-0 border-t border-gold/30 bg-parchment px-6 py-4 space-y-3">
+              {/* Pinned action bar: only subtotal + checkout, so on a phone the
+                  line items keep most of the drawer. Tax, trust badges and the
+                  gift note scroll with the items; the header X closes. */}
+              <div data-testid="cart-pinned" className="flex-shrink-0 border-t border-gold/30 bg-parchment px-6 py-4 space-y-3">
                 {/* Subtotal */}
                 <div className="flex items-center justify-between text-lg">
                   <span className="font-semibold text-forest font-heading">Subtotal</span>
@@ -249,16 +258,7 @@ export default function CartDrawer() {
                     {cart && <Price amount={cart.cost.subtotalAmount.amount} currencyCode={cart.cost.subtotalAmount.currencyCode} />}
                   </span>
                 </div>
-
-                {cart?.cost.totalTaxAmount && (
-                  <p className="text-sm text-earth">
-                    Tax: <Price amount={cart.cost.totalTaxAmount.amount} currencyCode={cart.cost.totalTaxAmount.currencyCode} />
-                  </p>
-                )}
-
-                <p className="text-sm text-earth/70">
-                  Shipping and taxes calculated at checkout
-                </p>
+                <p className="-mt-2 text-xs text-earth/80">Shipping and taxes at checkout</p>
 
                 {/* Checkout Button */}
                 <Button
@@ -290,17 +290,6 @@ export default function CartDrawer() {
                     'Proceed to Checkout'
                   )}
                 </Button>
-
-                {/* Trust Badges */}
-                <TrustBadgesCompact />
-
-                {/* Continue Shopping */}
-                <button
-                  onClick={closeCart}
-                  className="w-full py-2 text-gold-ink text-center font-semibold hover:text-gold-ink/80 transition-colors"
-                >
-                  Continue Shopping
-                </button>
               </div>
             </>
           )}

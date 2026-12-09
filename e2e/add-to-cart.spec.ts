@@ -115,3 +115,25 @@ test.describe('Sticky add-to-cart on a phone', { tag: '@full' }, () => {
       .toBeLessThanOrEqual(1);
   });
 });
+
+// Cart drawer on a phone: the pinned bar holds only subtotal + checkout, so
+// the line items keep the room (tax, badges and the gift note scroll).
+test.describe('Cart drawer pinned bar on a phone', { tag: '@full' }, () => {
+  test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 412, height: 915 } });
+
+  test('first line sits fully above a compact pinned bar', async ({ page }) => {
+    await page.goto(`/products/${TEST_PRODUCT_HANDLE}`);
+    await page.locator('#main-add-to-cart').click();
+    const drawer = page.getByTestId('cart-drawer');
+    await expect(drawer).toHaveAttribute('data-state', 'open');
+    const line = drawer.getByTestId('cart-line').first();
+    const pinned = drawer.getByTestId('cart-pinned');
+    await expect(line).toBeVisible();
+    const lineBox = (await line.boundingBox())!;
+    const pinBox = (await pinned.boundingBox())!;
+    expect(lineBox.y + lineBox.height).toBeLessThanOrEqual(pinBox.y);
+    expect(pinBox.height).toBeLessThanOrEqual(180);
+    await expect(pinned.getByRole('button', { name: 'Proceed to Checkout' })).toBeVisible();
+    await expect(pinned.getByRole('button', { name: 'Continue Shopping' })).toHaveCount(0);
+  });
+});
