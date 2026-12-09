@@ -481,3 +481,28 @@ html {
 :target {
   scroll-margin-top: 5rem;
 }
+
+/* ============================================
+   PAPER + INK — optional finish (field-journal frame)
+   Paper: a 7.8 KB tiled grain (earth #3B2F2F speckle, max ~5% alpha) on the
+   parchment grounds only. In @layer base so any background-image utility
+   (gradients) still wins; Deep Woods bands and the hero art are untouched.
+   Ink: underlined links get a slightly heavier, gold-tinted line with room
+   below the baseline, like a pen rule rather than a browser default.
+   Standard text-decoration-* properties only (Modern Web Guidance:
+   custom-text-decorations; skip-spaces is gated as volatile, not used).
+   ============================================ */
+@layer base {
+  body,
+  .bg-parchment,
+  .bg-parchment-deep {
+    background-image: url('/assets/images/ui/paper-grain.png');
+    background-size: 128px 128px;
+  }
+
+  :where(a) {
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in srgb, currentColor 55%, #C9A642);
+  }
+}
