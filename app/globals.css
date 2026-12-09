@@ -2,6 +2,87 @@
 @plugin "@tailwindcss/typography";
 
 /* ============================================
+   ANDROID FONT FALLBACKS
+   next/font's metric-matched fallbacks ("Literata Fallback", "IM Fell English
+   Fallback") use local(Times New Roman). Android has no Times New Roman (or
+   Georgia), so those faces never resolve there and text swaps from the generic
+   serif (Noto Serif) to the web font with different metrics: CLS ~0.008 on
+   collections, ~0.003 on PDPs (cold, 412px @2.625, Slow 4G).
+   These faces match Noto Serif to Literata / IM Fell instead. They are chained
+   after next/font's fallback (layout.tsx `fallback`), so platforms with Times
+   New Roman are unchanged.
+   size-adjust = advance-width ratio (web font / Noto Serif) measured in Chromium
+   over ~9.2k chars of rendered site text (home, /collections/all, a collection,
+   a PDP), per weight band and style. Literata 700 had too little text, so it
+   uses the a-z advance ratio from the font files. ascent/descent = font hhea
+   metrics / (unitsPerEm * size-adjust), the same formula next/font uses.
+   Literata: upm 1000, asc 1177, desc 308. IM Fell: upm 2048, asc 1854, desc 744.
+   Noto Serif Bold is used from 550 up; Noto Serif ships only Regular and Bold.
+   Residual CLS is not 0: one size-adjust per face can't match lowercase and
+   capitals at once (Literata/Noto width ratio 1.011 lowercase vs 1.080 caps).
+   ============================================ */
+@font-face {
+  font-family: 'Literata Android Fallback';
+  src: local('Noto Serif'), local('NotoSerif-Regular');
+  font-style: normal;
+  font-weight: 200 449;
+  size-adjust: 100.30%;
+  ascent-override: 117.35%;
+  descent-override: 30.71%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Literata Android Fallback';
+  src: local('Noto Serif'), local('NotoSerif-Regular');
+  font-style: normal;
+  font-weight: 450 549;
+  size-adjust: 104.19%;
+  ascent-override: 112.97%;
+  descent-override: 29.56%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Literata Android Fallback';
+  src: local('Noto Serif Bold'), local('NotoSerif-Bold');
+  font-style: normal;
+  font-weight: 550 649;
+  size-adjust: 98.84%;
+  ascent-override: 119.08%;
+  descent-override: 31.16%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Literata Android Fallback';
+  src: local('Noto Serif Bold'), local('NotoSerif-Bold');
+  font-style: normal;
+  font-weight: 650 900;
+  size-adjust: 100.75%;
+  ascent-override: 116.82%;
+  descent-override: 30.57%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Literata Android Fallback';
+  src: local('Noto Serif Italic'), local('NotoSerif-Italic');
+  font-style: italic;
+  font-weight: 200 900;
+  size-adjust: 96.84%;
+  ascent-override: 121.54%;
+  descent-override: 31.81%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'IM Fell English Android Fallback';
+  src: local('Noto Serif'), local('NotoSerif-Regular');
+  font-style: normal;
+  font-weight: 400;
+  size-adjust: 91.57%;
+  ascent-override: 98.86%;
+  descent-override: 39.67%;
+  line-gap-override: 0%;
+}
+
+/* ============================================
    WILDENFLOWER DESIGN SYSTEM
    "Botanical" — warm, handmade, unhurried
    Made by hand. Found by heart.
