@@ -68,10 +68,7 @@ export default function NewsletterSignup() {
             </svg>
           </div>
 
-          <span className="catalog-label text-gold">
-            The Inner Circle
-          </span>
-          <h2 className="mt-4 text-3xl font-bold text-cream sm:text-4xl font-heading">
+          <h2 className="text-3xl font-bold text-cream sm:text-4xl font-heading">
             Join the Inner Circle
           </h2>
           <p className="mt-4 text-lg text-parchment/80">

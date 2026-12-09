@@ -19,7 +19,7 @@ export default function AboutHero() {
             {/* Content */}
             <div className="relative container mx-auto px-4 py-24 lg:py-32">
                 <div className="max-w-3xl">
-                    <span className="text-gold font-medium text-sm uppercase tracking-wider">
+                    <span className="catalog-label text-gold">
                         Born from a Love of the Untamed
                     </span>
                     <h1 className="mt-4 text-4xl font-bold sm:text-5xl lg:text-6xl leading-tight font-heading">

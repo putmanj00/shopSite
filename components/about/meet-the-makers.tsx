@@ -40,10 +40,7 @@ export default function MeetTheMakers() {
         <section className="bg-parchment py-16 lg:py-24">
             <div className="container mx-auto px-4">
                 <div className="text-center mb-12">
-                    <span className="text-terracotta font-medium text-sm uppercase tracking-wider">
-                        The Makers
-                    </span>
-                    <h2 className="mt-3 text-3xl font-bold font-heading text-ink-brown sm:text-4xl">
+                    <h2 className="text-3xl font-bold font-heading text-ink-brown sm:text-4xl">
                         Meet the Makers
                     </h2>
                     <p className="mt-4 text-lg text-earth max-w-2xl mx-auto">

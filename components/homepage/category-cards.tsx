@@ -114,8 +114,7 @@ export default function CategoryCards() {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-8">
-          <span className="catalog-label text-ink-brown/80">Collections</span>
-          <h2 className="mt-3 text-3xl font-bold text-forest sm:text-4xl font-heading">
+          <h2 className="text-3xl font-bold text-forest sm:text-4xl font-heading">
             Find Your Wild
           </h2>
           <p className="mt-2 text-lg text-ink-brown max-w-2xl mx-auto">
