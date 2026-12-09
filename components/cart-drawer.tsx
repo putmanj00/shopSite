@@ -10,7 +10,6 @@ import Price from '@/components/price';
 import CartItem from './cart-item';
 import FreeShippingBar from './cart/free-shipping-bar';
 import CartCrossSell from './cart/cart-cross-sell';
-import ExpressCheckoutButtons from './cart/express-checkout-buttons';
 import { TrustBadgesCompact } from './checkout/trust-badges';
 import GiftMessageInput from './checkout/gift-message-input';
 import { Button } from '@/components/ui/button';
@@ -219,9 +218,6 @@ export default function CartDrawer() {
                     initialMessage={giftMessage}
                     initialIsGift={isGift}
                   />
-
-                  {/* Express Checkout Buttons */}
-                  {ORDERS_OPEN && <ExpressCheckoutButtons />}
                 </div>
               </div>
 

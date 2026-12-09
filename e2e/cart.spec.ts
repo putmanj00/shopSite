@@ -151,6 +151,18 @@ test.describe('Cart journeys', { tag: '@full' }, () => {
     await expect(page.getByTestId('cart-count')).toHaveCount(0);
   });
 
+  // The drawer offers one way to pay: Shopify's hosted checkout, which already
+  // presents Shop Pay / Apple Pay / Google Pay. Decorative wallet buttons with
+  // no handler were removed; none may come back.
+  test('drawer has a single checkout action and no dead wallet buttons', async ({ page }) => {
+    await addFromPdp(page, SIMPLE);
+    const drawer = page.getByTestId('cart-drawer');
+    await expect(drawer.getByRole('button', { name: 'Proceed to Checkout' })).toBeEnabled();
+    await expect(
+      drawer.getByRole('button', { name: /Shop Pay|Apple Pay|Google Pay/ }),
+    ).toHaveCount(0);
+  });
+
   test('edge: sold-out product cannot be added', async ({ page }) => {
     await page.goto(SOLD_OUT);
     const button = page.locator('#main-add-to-cart');
