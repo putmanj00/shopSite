@@ -12,9 +12,15 @@ import WishlistButton from './wishlist-button';
 
 interface ProductCardProps {
   product: ShopifyProduct;
+  /**
+   * Above-the-fold hint for grid pages. 'lcp' = likely LCP image (preload +
+   * fetchpriority=high; use on at most one card). 'eager' = visible on first
+   * paint but not the LCP, so skip lazy-loading without boosting priority.
+   */
+  loadHint?: 'lcp' | 'eager';
 }
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, loadHint }: ProductCardProps) {
   const { openQuickView } = useQuickViewStore();
   const firstImage = product.images.edges[0]?.node;
   const minPrice = product.priceRange.minVariantPrice;
@@ -47,6 +53,9 @@ export default function ProductCard({ product }: ProductCardProps) {
             fill
             className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            preload={loadHint === 'lcp'}
+            fetchPriority={loadHint === 'lcp' ? 'high' : undefined}
+            loading={loadHint === 'eager' ? 'eager' : undefined}
           />
         )}
 

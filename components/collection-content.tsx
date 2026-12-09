@@ -415,9 +415,13 @@ export default function CollectionContent({
                 role="list"
                 aria-label="Products"
               >
-                {paginatedProducts.map((product) => (
+                {paginatedProducts.map((product, index) => (
                   <div key={product.id} role="listitem">
-                    <ProductCard product={product} />
+                    {/* First card is the mobile LCP; the rest of the desktop first row (3 cols) skip lazy-load. */}
+                    <ProductCard
+                      product={product}
+                      loadHint={index === 0 ? 'lcp' : index < 3 ? 'eager' : undefined}
+                    />
                   </div>
                 ))}
               </div>
