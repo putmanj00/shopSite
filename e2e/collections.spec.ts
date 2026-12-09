@@ -10,20 +10,25 @@ test.describe('/collections/all', { tag: '@smoke' }, () => {
 
 // LCP guard: on a high-DPR phone the first product card must not pull a
 // desktop-sized image. 412px @2.625 DPR picked w=1200 (316 KB) before the
-// card's `sizes` capped phone density at ~2x; the cap selects w=750.
+// card's `sizes` capped phone density at ~2x (#153). The collection grid is
+// now two-up on phones, so the half-width slot selects ~w=384.
 test.describe('product card image on a high-DPR phone', () => {
   test.use({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625 });
 
-  test('first card fetches a phone-sized image', async ({ page }) => {
+  test('grid is two-up and the first card fetches a phone-sized image', async ({ page }) => {
     await page.goto('/collections/all');
-    const img = page.getByRole('list', { name: 'Products' }).locator('img').first();
+    const cards = page.getByRole('list', { name: 'Products' }).getByRole('listitem');
+    await expect(cards.nth(1)).toBeVisible();
+    const [a, b] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
+    expect(Math.round(a!.y)).toBe(Math.round(b!.y)); // same row
+    const img = cards.first().locator('img').first();
     await expect(img).toBeVisible();
     await expect
       .poll(async () => {
         const src = await img.evaluate((el: HTMLImageElement) => el.currentSrc);
         return Number(new URL(src).searchParams.get('w'));
       })
-      .toBeLessThanOrEqual(828);
+      .toBeLessThanOrEqual(640);
   });
 });
 

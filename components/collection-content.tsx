@@ -409,16 +409,17 @@ export default function CollectionContent({
             <>
               <div
                 data-testid="product-grid"
-                className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+                className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-6 xl:grid-cols-3"
                 role="list"
                 aria-label="Products"
               >
                 {paginatedProducts.map((product, index) => (
                   <div key={product.id} role="listitem">
-                    {/* First card is the LCP; the rest stay lazy (offscreen on phones, see ProductCard). */}
+                    {/* First card is the LCP; the rest stay lazy (see ProductCard). Two-up on phones. */}
                     <ProductCard
                       product={product}
                       loadHint={index === 0 ? 'lcp' : undefined}
+                      phoneColumns={2}
                     />
                   </div>
                 ))}
