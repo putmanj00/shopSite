@@ -246,10 +246,13 @@ const CART_LINE_FRAGMENT = `
           title
           productType
           vendor
-          # Read-only: entry № for the cart-line plate language (S6). Additive —
-          # does not change how add/update/remove mutate, only what they return.
+          # Read-only: entry № for the cart-line plate language (S6), and the
+          # edition so the cart store can refuse a second unit of a one-of-one.
+          # Additive — does not change how add/update/remove mutate, only what
+          # they return.
           metafields(identifiers: [
             { namespace: "custom", key: "entry_no" }
+            { namespace: "custom", key: "edition" }
           ]) {
             key
             namespace

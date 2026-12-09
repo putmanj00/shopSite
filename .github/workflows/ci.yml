@@ -48,6 +48,7 @@ jobs:
           npm run test:swipe
           npm run test:route-states
           npm run test:fetch-abort
+          npm run test:cart-guards
           npm run test:lightbox
           npm run test:care
           npm run test:return-to
