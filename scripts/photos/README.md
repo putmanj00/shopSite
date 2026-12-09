@@ -46,6 +46,7 @@ npm run catalog:sync -- --apply --confirm-store bgh9hd-rq.myshopify.com  # creat
   (largest blob, thin links cut) and trims shoes/outlets touching the hem/collar.
 - Backdrop: `~/wildenflower-photos/assets/wood_backdrop.jpg` (built from her table; a photo of the empty table would be a cleaner swap-in — same 4:5 crop).
 - Drive: rclone remote `gdrive:` (scope `drive`), root = business photo folder ID in `wf_photos.py`.
+- `test_wf_photos.py` — focused tests (stubs rembg/onnxruntime): `~/wildenflower-photos/.venv/bin/python scripts/photos/test_wf_photos.py`.
 - `check_rotation.py` — regression check for auto-upright on the first batch (needs that batch pulled).
 
 # simple: rotation guesses collar end from sleeve width; upgrade to a pose/keypoint model if a non-tee item (hoodie spread, folded) comes out wrong
