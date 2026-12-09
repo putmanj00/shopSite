@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import {
   availableFilterConfig,
   nextCollectionQuery,
+  productFacets,
   getCategoryFilters,
   productMatchesFilters,
   tagMatches,
@@ -115,5 +116,14 @@ for (const [collection, group, values] of preAdded) {
 assert.equal(nextCollectionQuery('tags=a&page=3', { minPrice: '20', maxPrice: '60' }), 'tags=a&minPrice=20&maxPrice=60', 'range sets both keys, resets page');
 assert.equal(nextCollectionQuery('minPrice=20&maxPrice=60', { minPrice: '', maxPrice: '' }), '', 'empty values remove keys');
 assert.equal(nextCollectionQuery('sort=price-asc', { page: '2' }), 'sort=price-asc&page=2', 'paging keeps filters');
+
+// PDP facet row: known group:value tags only, category filter order, links filter the category.
+{
+  const f = productFacets(['color:black', 'color:rainbow', 'design:yin-yang', 'garment:tee', 'size:s', 'ci', 'featured'], 'Tie-Dye');
+  assert.deepEqual(f.map((x) => x.label), ['Small', 'T-Shirt', 'Yin-Yang', 'Rainbow', 'Black'], 'labels in filter order; unknown tags dropped');
+  assert.equal(f.find((x) => x.label === 'Rainbow')?.href, '/collections/tie-dye?color=rainbow', 'facet links to filtered category');
+  assert.equal(productFacets(['color:rainbow'], 'Mystery').length > 0, true, 'unknown type falls back to best-matching config');
+  assert.deepEqual(productFacets(['rainbow', 'tee'], 'Tie-Dye'), [], 'plain tags are not facets');
+}
 
 console.log(`PASS — exact tag filters; tagged rows checked: ${JSON.stringify(tagged)}, all tags known`);

@@ -433,3 +433,42 @@ export function nextCollectionQuery(current: string, updates: Record<string, str
   if (Object.keys(updates).some((key) => key !== 'page')) params.delete('page');
   return params.toString();
 }
+
+export interface ProductFacet {
+  /** Filter group label, e.g. "Color". */
+  group: string;
+  /** Human label for the value, e.g. "Rainbow". */
+  label: string;
+  /** Collection page filtered to this value. */
+  href: string;
+}
+
+/**
+ * The catalog facets a product is filed under, in its category's filter order
+ * (size, type, design, color, ...), for the PDP's catalog-label row. Only
+ * `group:value` tags that map to a known filter option are shown, so raw
+ * tags like `garment:tee` never reach the page. The category comes from the
+ * product type (e.g. "Tie-Dye" -> tie-dye), falling back to whichever config
+ * the tags match best.
+ */
+export function productFacets(tags: string[], productType = ''): ProductFacet[] {
+  const own = new Set(tags.map((t) => t.toLowerCase().trim()));
+  const facetsFor = (config: CategoryFilterConfig): ProductFacet[] =>
+    config.filters.flatMap((section) =>
+      section.type === 'range'
+        ? []
+        : (section.options ?? [])
+            .filter((o) => own.has(`${section.id}:${o.value}`.toLowerCase()))
+            .map((o) => ({
+              group: section.label,
+              label: o.label,
+              href: `/collections/${config.handle}?${section.id}=${encodeURIComponent(o.value)}`,
+            }))
+    );
+
+  const byType = getCategoryFilters(productType.toLowerCase().trim().replace(/\s+/g, '-'));
+  if (byType) return facetsFor(byType);
+  return Object.values(categoryFilterConfigs)
+    .map(facetsFor)
+    .reduce((best, f) => (f.length > best.length ? f : best), [] as ProductFacet[]);
+}
