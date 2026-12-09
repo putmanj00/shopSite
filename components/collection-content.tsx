@@ -14,6 +14,7 @@ import {
   availableFilterConfig,
   getCategoryFilters,
   hasCategoryFilters,
+  nextCollectionQuery,
   productMatchesFilters,
 } from '@/lib/category-filters';
 import { isShowableProduct } from '@/lib/product-filters';
@@ -194,20 +195,18 @@ export default function CollectionContent({
     setTimeout(() => setAnnouncement(''), 1000);
   }, []);
 
-  // Update URL with new params
+  // Update URL with new params. Filter/sort/search changes REPLACE the
+  // history entry so the phone Back button leaves the collection instead of
+  // stepping back through every filter tap; only paging pushes an entry.
   const updateSearchParams = useCallback(
-    (key: string, value: string) => {
-      const params = new URLSearchParams(urlSearchParams.toString());
-      if (value) {
-        params.set(key, value);
+    (updates: Record<string, string>) => {
+      const query = nextCollectionQuery(urlSearchParams.toString(), updates);
+      const url = query ? `${pathname}?${query}` : pathname;
+      if (Object.keys(updates).every((key) => key === 'page')) {
+        router.push(url);
       } else {
-        params.delete(key);
+        router.replace(url, { scroll: false });
       }
-      // Reset to page 1 when filters change
-      if (key !== 'page') {
-        params.delete('page');
-      }
-      router.push(`${pathname}?${params.toString()}`);
     },
     [router, pathname, urlSearchParams]
   );
@@ -215,7 +214,7 @@ export default function CollectionContent({
   // Handle category filter changes
   const handleCategoryFilterChange = useCallback(
     (filterId: string, values: string[]) => {
-      updateSearchParams(filterId, values.join(','));
+      updateSearchParams({ [filterId]: values.join(',') });
       const filterLabel = categoryConfig?.filters.find((f) => f.id === filterId)?.label || filterId;
       if (values.length > 0) {
         announceChange(`${filterLabel} filter updated. ${values.length} option${values.length > 1 ? 's' : ''} selected.`);
@@ -227,7 +226,7 @@ export default function CollectionContent({
   );
 
   const clearFilters = useCallback(() => {
-    router.push(pathname);
+    router.replace(pathname, { scroll: false });
     setSearchQuery('');
     announceChange('All filters cleared.');
   }, [router, pathname, announceChange]);
@@ -263,7 +262,7 @@ export default function CollectionContent({
   // Handle page change with keyboard support
   const handlePageChange = useCallback(
     (page: number) => {
-      updateSearchParams('page', String(page));
+      updateSearchParams({ page: String(page) });
       announceChange(`Page ${page} of ${totalPages}`);
       // Scroll to top of product grid
       document.getElementById('product-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -297,7 +296,7 @@ export default function CollectionContent({
             value={searchQuery}
             onChange={setSearchQuery}
             onSearch={(query) => {
-              updateSearchParams('search', query);
+              updateSearchParams({ search: query });
               if (query) {
                 announceChange(`Searching for "${query}"`);
               }
@@ -337,7 +336,7 @@ export default function CollectionContent({
           <SortDropdown
             value={searchParams.sort || 'default'}
             onChange={(value) => {
-              updateSearchParams('sort', value);
+              updateSearchParams({ sort: value });
               const sortLabels: Record<string, string> = {
                 'default': 'Featured',
                 'price-asc': 'Price: Low to High',
@@ -372,16 +371,15 @@ export default function CollectionContent({
               minPrice={searchParams.minPrice}
               maxPrice={searchParams.maxPrice}
               onTypeChange={(type) => {
-                updateSearchParams('type', type);
+                updateSearchParams({ type });
                 announceChange(type ? `Filtered by ${type}` : 'Type filter cleared');
               }}
               onTagsChange={(tags) => {
-                updateSearchParams('tags', tags.join(','));
+                updateSearchParams({ tags: tags.join(',') });
                 announceChange(`${tags.length} tags selected`);
               }}
               onPriceChange={(min, max) => {
-                updateSearchParams('minPrice', min);
-                updateSearchParams('maxPrice', max);
+                updateSearchParams({ minPrice: min, maxPrice: max });
                 announceChange('Price range updated');
               }}
               onClearFilters={clearFilters}
@@ -544,16 +542,15 @@ export default function CollectionContent({
         minPrice={searchParams.minPrice}
         maxPrice={searchParams.maxPrice}
         onTypeChange={(type) => {
-          updateSearchParams('type', type);
+          updateSearchParams({ type });
           announceChange(type ? `Filtered by ${type}` : 'Type filter cleared');
         }}
         onTagsChange={(tags) => {
-          updateSearchParams('tags', tags.join(','));
+          updateSearchParams({ tags: tags.join(',') });
           announceChange(`${tags.length} tags selected`);
         }}
         onPriceChange={(min, max) => {
-          updateSearchParams('minPrice', min);
-          updateSearchParams('maxPrice', max);
+          updateSearchParams({ minPrice: min, maxPrice: max });
           announceChange('Price range updated');
         }}
         onClearFilters={clearFilters}

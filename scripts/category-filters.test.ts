@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {
   availableFilterConfig,
+  nextCollectionQuery,
   getCategoryFilters,
   productMatchesFilters,
   tagMatches,
@@ -109,5 +110,10 @@ for (const [collection, group, values] of preAdded) {
     assert.ok(productMatchesFilters(tags, { [group]: [v] }), `${group}:${v} matches`);
   }
 }
+
+// Collection query: one URL per change, so a price range keeps both ends.
+assert.equal(nextCollectionQuery('tags=a&page=3', { minPrice: '20', maxPrice: '60' }), 'tags=a&minPrice=20&maxPrice=60', 'range sets both keys, resets page');
+assert.equal(nextCollectionQuery('minPrice=20&maxPrice=60', { minPrice: '', maxPrice: '' }), '', 'empty values remove keys');
+assert.equal(nextCollectionQuery('sort=price-asc', { page: '2' }), 'sort=price-asc&page=2', 'paging keeps filters');
 
 console.log(`PASS — exact tag filters; tagged rows checked: ${JSON.stringify(tagged)}, all tags known`);

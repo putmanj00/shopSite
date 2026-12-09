@@ -417,3 +417,19 @@ export function availableFilterConfig(
       .filter((f) => f.type === 'range' || (f.options?.length ?? 0) > 0),
   };
 }
+
+/**
+ * Next collection query string after applying `updates` (empty value = remove
+ * the key). All keys land in one URL, so a price range sets min AND max
+ * together; two sequential router calls built from the same snapshot dropped
+ * the first key. Any change other than `page` resets pagination.
+ */
+export function nextCollectionQuery(current: string, updates: Record<string, string>): string {
+  const params = new URLSearchParams(current);
+  for (const [key, value] of Object.entries(updates)) {
+    if (value) params.set(key, value);
+    else params.delete(key);
+  }
+  if (Object.keys(updates).some((key) => key !== 'page')) params.delete('page');
+  return params.toString();
+}

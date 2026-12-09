@@ -93,6 +93,27 @@ test.describe('Browse: collections, sort, search, filter', { tag: '@full' }, () 
   });
 });
 
+// Phone filter drawer: a price range sets BOTH ends in one URL (two
+// sequential updates used to drop minPrice), and filter changes replace the
+// history entry, so Back leaves the collection instead of undoing filters.
+test.describe('Browse on a phone: filter drawer', { tag: '@full' }, () => {
+  test.use({ viewport: { width: 412, height: 915 } });
+
+  test('price range keeps min and max; Back leaves the collection', async ({ page }) => {
+    await page.goto('/');
+    await page.goto('/collections/all?sort=price-asc');
+    await page.getByRole('button', { name: 'Open filters' }).click();
+    await page.getByRole('spinbutton', { name: 'Minimum price' }).fill('26');
+    await page.getByRole('spinbutton', { name: 'Maximum price' }).fill('100');
+    await page.getByRole('button', { name: 'Apply Price' }).click();
+    await expect(page).toHaveURL(/[?&]minPrice=26(&|$)/);
+    await expect(page).toHaveURL(/[?&]maxPrice=100(&|$)/);
+    await expectCardTitles(page, ['CI Variant Product', 'CI Small Run']);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+  });
+});
+
 test.describe('Not found', { tag: '@smoke' }, () => {
   // The 404 document itself is logged by the browser as a failed resource.
   test.use({ allowedConsoleErrors: [/status of 404/] });
