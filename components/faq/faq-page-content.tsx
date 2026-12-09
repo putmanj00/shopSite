@@ -55,7 +55,7 @@ export function FaqPageContent() {
             <div className="w-full h-32 my-6 flex items-center justify-center mx-auto max-w-[1500px] relative">
                 <Image
                     src="/assets/images/about/dividder-fallen-log-no-bg.png"
-                    alt="Botanical divider - fallen log"
+                    alt=""
                     fill
                     sizes="(max-width: 1500px) 100vw, 1500px"
                     className="object-contain"

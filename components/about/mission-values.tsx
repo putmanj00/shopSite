@@ -96,10 +96,7 @@ export default function MissionValues() {
         <section className="bg-parchment py-16 lg:py-24">
             <div className="container mx-auto px-4">
                 <div className="text-center max-w-3xl mx-auto mb-16">
-                    <span className="text-terracotta font-medium text-sm uppercase tracking-wider">
-                        What We Believe
-                    </span>
-                    <h2 className="mt-3 text-3xl font-bold font-heading text-ink-brown sm:text-4xl">
+                    <h2 className="text-3xl font-bold font-heading text-ink-brown sm:text-4xl">
                         Our Mission
                     </h2>
                     <p className="mt-6 text-xl text-earth leading-relaxed">

@@ -40,7 +40,7 @@ export default function PressMentions() {
         <section className="bg-white py-16 lg:py-24">
             <div className="container mx-auto px-4">
                 <div className="text-center mb-12">
-                    <span className="text-terracotta font-medium text-sm uppercase tracking-wider">
+                    <span className="catalog-label text-ink-brown/80">
                         In the Press
                     </span>
                     <h2 className="mt-3 text-3xl font-bold font-heading text-ink-brown sm:text-4xl">

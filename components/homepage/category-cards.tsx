@@ -56,66 +56,44 @@ const categories: Category[] = [
   },
 ];
 
-function CategoryCard({ category }: { category: Category }) {
+const PLATE_NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
+
+// Each category is a captioned specimen plate, as in a naturalist's field journal:
+// the illustration framed on its own, the caption below it. No dark scrim over the art,
+// and the description is always visible (it used to appear on hover only, so touch
+// visitors never saw it).
+function CategoryPlate({ category, index }: { category: Category; index: number }) {
   return (
-    <Link
-      href={`/collections/${category.handle}`}
-      className={`group relative block aspect-[3/4] overflow-hidden rounded-2xl ${category.cardClassName || 'bg-neutral-200'}`}
-    >
-      {/* Background Image */}
-      <Image
-        src={category.image}
-        alt={category.title}
-        fill
-        className={`transition-transform duration-500 group-hover:scale-110 ${category.imageClassName || 'object-cover'}`}
-        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-      />
-
-      {/* Gradient Overlay — Deep Woods register, never black */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#1E3B30]/90 via-[#1E3B30]/25 to-transparent transition-opacity group-hover:opacity-90" />
-
-      {/* Content — catalog-label card title */}
-      <div className="absolute inset-0 flex flex-col justify-end p-6">
-        <h3 className="self-start text-sm font-medium uppercase tracking-[0.18em] text-parchment border-b border-gold/70 pb-1.5 mb-2 transform transition-transform duration-300 group-hover:translate-y-0 translate-y-2">
-          {category.title}
-        </h3>
-        <p className="text-parchment/80 text-sm mb-3 opacity-0 transform translate-y-4 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
-          {category.description}
-        </p>
-        <div className="flex items-center justify-end">
-          <span className="inline-flex items-center text-gold text-sm font-medium opacity-0 transform translate-x-[-10px] transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0">
-            Explore
-            <svg
-              className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M17 8l4 4m0 0l-4 4m4-4H3"
-              />
-            </svg>
-          </span>
-        </div>
+    <Link href={`/collections/${category.handle}`} className="group block">
+      <div
+        className={`relative aspect-[3/4] overflow-hidden rounded-sm border border-gold/50 ${category.cardClassName || 'bg-parchment-deep'}`}
+      >
+        <Image
+          src={category.image}
+          alt=""
+          fill
+          className={`motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03] ${category.imageClassName || 'object-cover'}`}
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+        />
       </div>
-
-      {/* Hover Border Effect */}
-      <div className="absolute inset-0 rounded-2xl border-2 border-transparent transition-colors duration-300 group-hover:border-gold/50" />
+      <p className="catalog-label text-ink-brown/70 mt-4">
+        Plate {PLATE_NUMERALS[index]}
+      </p>
+      <h3 className="font-heading text-2xl text-ink-brown mt-2 group-hover:text-terracotta transition-colors">
+        {category.title}
+      </h3>
+      <p className="text-earth text-sm mt-1">{category.description}</p>
     </Link>
   );
 }
 
 export default function CategoryCards() {
   return (
-    <section className="bg-parchment pt-4 pb-16 lg:pb-24">
+    <section className="bg-parchment pt-16 pb-8 lg:pt-24 lg:pb-12">
       <div className="container mx-auto px-4">
         {/* Header */}
-        <div className="text-center mb-8">
-          <span className="catalog-label text-ink-brown/80">Collections</span>
-          <h2 className="mt-3 text-3xl font-bold text-forest sm:text-4xl font-heading">
+        <div className="text-center mb-10">
+          <h2 className="text-3xl font-bold text-forest sm:text-4xl font-heading">
             Find Your Wild
           </h2>
           <p className="mt-2 text-lg text-ink-brown max-w-2xl mx-auto">
@@ -124,11 +102,18 @@ export default function CategoryCards() {
         </div>
 
         {/* Category Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {categories.map((category) => (
-            <CategoryCard key={category.handle} category={category} />
+        {/* Flex-wrap so an odd plate centers instead of leaving an orphan gap.
+            Widths subtract the gaps: gap-x-4 = 1rem, sm:gap-x-6 = 1.5rem. */}
+        <ul className="flex flex-wrap justify-center gap-x-4 gap-y-10 sm:gap-x-6">
+          {categories.map((category, index) => (
+            <li
+              key={category.handle}
+              className="w-[calc((100%-1rem)/2)] sm:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-6rem)/5)]"
+            >
+              <CategoryPlate category={category} index={index} />
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

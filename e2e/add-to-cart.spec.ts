@@ -17,7 +17,7 @@ test.describe('Add to cart', { tag: '@full' }, () => {
 
   test('cart count updates and drawer opens after adding item', async ({ page }) => {
     // Click Add to Cart — triggers Shopify Storefront API call
-    await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await page.locator('#main-add-to-cart').click();
 
     // Cart store sets isOpen: true on addItem — drawer opens automatically
     // Wait for drawer heading to confirm both the API call completed and the drawer opened
@@ -42,7 +42,7 @@ test.describe('Cart drawer on a phone-sized screen', { tag: '@full' }, () => {
     page,
   }) => {
     await page.goto(`/products/${TEST_PRODUCT_HANDLE}`);
-    await page.getByRole('button', { name: 'Add to Cart' }).click();
+    await page.locator('#main-add-to-cart').click();
 
     await expect(
       page.getByRole('heading', { name: /Your Gathering/i })
@@ -81,5 +81,59 @@ test.describe('Cart drawer on a phone-sized screen', { tag: '@full' }, () => {
     await remove.click();
     await expect(page.getByText(/basket is empty/i)).toBeVisible();
     await expect(page.getByTestId('cart-count')).toHaveCount(0);
+  });
+});
+
+// Mobile sticky bar: shown whenever the main CTA is out of view (it starts
+// below the fold on a phone), sitting ON TOP of the mobile bottom nav rather
+// than under it, and hidden while the main CTA is visible.
+test.describe('Sticky add-to-cart on a phone', { tag: '@full' }, () => {
+  test.use({ viewport: { width: 412, height: 915 } });
+
+  test('appears with the CTA out of view, above the bottom nav', async ({ page }) => {
+    await page.goto(`/products/${TEST_PRODUCT_HANDLE}`);
+    const bar = page.getByRole('region', { name: 'Quick add to cart' });
+    const cta = page.locator('#main-add-to-cart');
+
+    await cta.scrollIntoViewIfNeeded();
+    await expect(bar).toBeHidden(); // aria-hidden while the CTA is visible
+
+    // Scroll the CTA just above the viewport.
+    await page.evaluate(() => {
+      const r = document.getElementById('main-add-to-cart')!.getBoundingClientRect();
+      window.scrollBy(0, r.bottom + 40);
+    });
+    await expect(bar).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const s = document.querySelector('[aria-label="Quick add to cart"]')!.getBoundingClientRect();
+          const n = document.getElementById('mobile-bottom-nav')!.getBoundingClientRect();
+          return Math.round(s.bottom - n.top);
+        }),
+      )
+      .toBeLessThanOrEqual(1);
+  });
+});
+
+// Cart drawer on a phone: the pinned bar holds only subtotal + checkout, so
+// the line items keep the room (tax, badges and the gift note scroll).
+test.describe('Cart drawer pinned bar on a phone', { tag: '@full' }, () => {
+  test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 412, height: 915 } });
+
+  test('first line sits fully above a compact pinned bar', async ({ page }) => {
+    await page.goto(`/products/${TEST_PRODUCT_HANDLE}`);
+    await page.locator('#main-add-to-cart').click();
+    const drawer = page.getByTestId('cart-drawer');
+    await expect(drawer).toHaveAttribute('data-state', 'open');
+    const line = drawer.getByTestId('cart-line').first();
+    const pinned = drawer.getByTestId('cart-pinned');
+    await expect(line).toBeVisible();
+    const lineBox = (await line.boundingBox())!;
+    const pinBox = (await pinned.boundingBox())!;
+    expect(lineBox.y + lineBox.height).toBeLessThanOrEqual(pinBox.y);
+    expect(pinBox.height).toBeLessThanOrEqual(180);
+    await expect(pinned.getByRole('button', { name: 'Proceed to Checkout' })).toBeVisible();
+    await expect(pinned.getByRole('button', { name: 'Continue Shopping' })).toHaveCount(0);
   });
 });

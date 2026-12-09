@@ -8,6 +8,7 @@ import { useCartStore } from '@/lib/cart-store';
 import { entryNoFromMetafields, formatEntryNo } from '@/lib/product-entry';
 
 import Price from '@/components/price';
+import { isOneOfOneLine } from '@/lib/cart-guards';
 
 interface CartItemProps {
   line: ShopifyCartLine;
@@ -41,6 +42,7 @@ export default function CartItem({ line }: CartItemProps) {
   };
 
   const { merchandise, quantity, cost } = line;
+  const oneOfOne = isOneOfOneLine(line);
   const imageUrl = merchandise.image?.url || '/placeholder.png';
   const imageAlt = merchandise.image?.altText || merchandise.product.title;
 
@@ -159,9 +161,10 @@ export default function CartItem({ line }: CartItemProps) {
 
             <button
               onClick={() => handleQuantityChange(quantity + 1)}
-              disabled={isUpdating}
+              // A one-of-one exists once (the store refuses it too).
+              disabled={isUpdating || oneOfOne}
               className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-gold/40 text-ink-brown transition-colors hover:bg-sage/10 disabled:cursor-not-allowed disabled:opacity-50"
-              aria-label="Increase quantity"
+              aria-label={oneOfOne ? 'One of one: only one available' : 'Increase quantity'}
             >
               <svg
                 className="h-4 w-4"

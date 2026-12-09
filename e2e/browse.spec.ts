@@ -22,10 +22,10 @@ const COLLECTIONS: ReadonlyArray<readonly [handle: string, title: string]> = [
   ['frontpage', 'CI Simple Product'],
 ];
 
-// Product cards render their title as an h3 inside the card's product link
-// (components/product-card.tsx); the filter panel has its own h3s.
+// Product cards render their title as an h3 holding the card's (stretched)
+// product link (components/product-card.tsx); the filter panel has its own h3s.
 const cardTitles = (page: Page) =>
-  page.getByRole('main').locator('a[href^="/products/"] h3');
+  page.getByRole('main').locator('h3:has(> a[href^="/products/"])');
 
 async function expectCardTitles(page: Page, expected: string[]) {
   await expect(cardTitles(page)).toHaveText(expected);
@@ -90,6 +90,33 @@ test.describe('Browse: collections, sort, search, filter', { tag: '@full' }, () 
 
     await page.getByRole('button', { name: 'Clear all filters' }).click();
     await expect(cardTitles(page)).toHaveCount(ALL_TITLES.length);
+  });
+});
+
+// Phone filter drawer: a price range sets BOTH ends in one URL (two
+// sequential updates used to drop minPrice), and filter changes replace the
+// history entry, so Back leaves the collection instead of undoing filters.
+test.describe('Browse on a phone: filter drawer', { tag: '@full' }, () => {
+  test.use({ viewport: { width: 412, height: 915 } });
+
+  test('price range keeps min and max; Back leaves the collection', async ({ page }) => {
+    // A real history entry to go Back to. Let its requests (auth check)
+    // finish first: WebKit reports fetches aborted by navigation as errors.
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.goto('/collections/all?sort=price-asc');
+    await page.getByRole('button', { name: 'Open filters' }).click();
+    await page.getByRole('spinbutton', { name: 'Minimum price' }).fill('26');
+    await page.getByRole('spinbutton', { name: 'Maximum price' }).fill('100');
+    await page.getByRole('button', { name: 'Apply Price' }).click();
+    await expect(page).toHaveURL(/[?&]minPrice=26(&|$)/);
+    await expect(page).toHaveURL(/[?&]maxPrice=100(&|$)/);
+    await expectCardTitles(page, ['CI Variant Product', 'CI Small Run']);
+    // Let in-flight requests settle: WebKit logs aborted fetches as console
+    // errors when Back interrupts them.
+    await page.waitForLoadState('networkidle');
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
   });
 });
 

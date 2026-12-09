@@ -10,6 +10,7 @@ import {
 } from './shopify-queries';
 import { getShopifyClient } from './shopify';
 import { ORDERS_OPEN } from '@/lib/orders-open';
+import { exceedsOneOfOne, oneOfOneAlreadyInCart } from '@/lib/cart-guards';
 
 // @shopify/graphql-client reports request failures as one ResponseErrors
 // object ({ message, networkStatusCode, graphQLErrors }), never an array;
@@ -68,6 +69,12 @@ export const useCartStore = create<CartStore>()(
 
       addToCart: async (variantId: string, quantity: number = 1) => {
         if (!ORDERS_OPEN) throw new Error('Orders are not open yet');
+        // One-of-one already gathered: never add a second unit, whichever
+        // component called (see lib/cart-guards). Show the cart instead.
+        if (oneOfOneAlreadyInCart(get().cart, variantId)) {
+          set({ isOpen: true });
+          return;
+        }
         set({ isLoading: true });
         try {
           const client = getShopifyClient();
@@ -149,6 +156,8 @@ export const useCartStore = create<CartStore>()(
       updateCartLine: async (lineId: string, quantity: number) => {
         const currentCart = get().cart;
         if (!currentCart) return;
+        const line = currentCart.lines.edges.find(({ node }) => node.id === lineId)?.node;
+        if (line && exceedsOneOfOne(line, quantity)) return;
 
         set({ isLoading: true });
         try {
@@ -277,3 +286,14 @@ export const useCartStore = create<CartStore>()(
     }
   )
 );
+
+/**
+ * Is this variant already a line in the cart? Used to stop a one-of-one piece
+ * being added twice. The cart is persisted to localStorage, so callers must
+ * gate the result on hydration to keep server and client markup equal.
+ */
+export function useVariantInCart(variantId: string): boolean {
+  return useCartStore(
+    (state) => !!state.cart?.lines.edges.some((edge) => edge.node.merchandise.id === variantId)
+  );
+}

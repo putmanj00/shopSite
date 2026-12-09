@@ -4,59 +4,66 @@ import { useState, useEffect } from 'react';
 import type { ShopifyProduct, ShopifyProductVariant } from '@/types/shopify';
 
 import Price from '@/components/price';
-import { useCartStore } from '@/lib/cart-store';
+import AddToCartButton from '@/components/add-to-cart-button';
 import { ORDERS_OPEN } from '@/lib/orders-open';
 
 interface StickyAddToCartProps {
   product: ShopifyProduct;
   selectedVariant: ShopifyProductVariant;
+  oneOfOne?: boolean;
+  soldLabel?: string;
 }
 
 /**
- * Sticky add-to-cart bar that appears on mobile when scrolling past the main CTA
- * WCAG 2.1 AA compliant with proper focus management and reduced motion support
+ * Mobile add-to-cart bar, shown while the main CTA is out of view. Sits above
+ * the mobile bottom nav; inert while hidden.
  */
 export default function StickyAddToCart({
   product,
   selectedVariant,
+  oneOfOne,
+  soldLabel,
 }: StickyAddToCartProps) {
   const [isVisible, setIsVisible] = useState(false);
-  const [isAdding, setIsAdding] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const { addToCart, openCart } = useCartStore();
 
-  // Show sticky bar when user scrolls past the main add-to-cart button
+  // Bottom offset = the mobile nav's live height, so the bar sits on top of
+  // the nav instead of under it (both are fixed to the bottom on phones).
+  const [navHeight, setNavHeight] = useState(0);
+
+  // Visible whenever the main CTA is out of view, above OR below: on a phone
+  // the CTA starts below the fold (under gallery, title, price, provenance),
+  // and the old scroll check only showed the bar once you had scrolled past
+  // it. Hidden again near the footer so it never covers the page's end.
+  // (Modern Web Guidance: scroll-position-aware-elements, IO fallback.)
   useEffect(() => {
-    const handleScroll = () => {
-      const mainButton = document.getElementById('main-add-to-cart');
-      if (mainButton) {
-        const rect = mainButton.getBoundingClientRect();
-        // Show sticky bar when main button is above viewport
-        setIsVisible(rect.bottom < 0);
+    const cta = document.getElementById('main-add-to-cart');
+    const footer = document.querySelector('footer');
+    const nav = document.getElementById('mobile-bottom-nav');
+    let ctaInView = true;
+    let footerInView = false;
+    const update = () => setIsVisible(!ctaInView && !footerInView);
+
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === cta) ctaInView = entry.isIntersecting;
+        if (entry.target === footer) footerInView = entry.isIntersecting;
       }
+      update();
+    });
+    if (cta) io.observe(cta);
+    if (footer) io.observe(footer);
+
+    const ro = new ResizeObserver(() => {
+      const visibleNav = nav && getComputedStyle(nav).display !== 'none';
+      setNavHeight(visibleNav ? nav.getBoundingClientRect().height : 0);
+    });
+    if (nav) ro.observe(nav);
+
+    return () => {
+      io.disconnect();
+      ro.disconnect();
     };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  const handleAddToCart = async () => {
-    if (!selectedVariant.availableForSale || isAdding) return;
-
-    setIsAdding(true);
-    try {
-      await addToCart(selectedVariant.id, 1);
-      setShowSuccess(true);
-      setTimeout(() => {
-        setShowSuccess(false);
-        openCart();
-      }, 500);
-    } catch (error) {
-      console.error('Failed to add to cart:', error);
-    } finally {
-      setIsAdding(false);
-    }
-  };
 
   if (!ORDERS_OPEN) return null;
 
@@ -67,11 +74,21 @@ export default function StickyAddToCart({
 
   return (
     <div
-      className={`lg:hidden fixed bottom-0 left-0 right-0 bg-cream border-t border-gold/30 shadow-lg z-40 transform transition-transform duration-300 ${isVisible ? 'translate-y-0' : 'translate-y-full'
-        }`}
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      // Below the nav (z-30 < z-40) so it slides out from behind it.
+      className="lg:hidden fixed bottom-0 left-0 right-0 bg-cream border-t border-gold/30 shadow-lg z-30 transition-transform duration-300 motion-reduce:transition-none"
+      // With the nav present it already pads for the home indicator. Hidden =
+      // pushed fully below the viewport, past the nav's height as well.
+      style={{
+        bottom: navHeight,
+        paddingBottom: navHeight ? undefined : 'env(safe-area-inset-bottom)',
+        transform: isVisible ? 'none' : `translateY(calc(100% + ${navHeight}px))`,
+      }}
       role="region"
       aria-label="Quick add to cart"
+      // Off-screen (translated) while the main CTA is in view: keep it out
+      // of the tab order and the accessibility tree until it slides in.
+      inert={!isVisible}
+      aria-hidden={!isVisible}
     >
       <div className="px-4 py-3 flex items-center gap-4">
         {/* Product Info */}
@@ -80,7 +97,8 @@ export default function StickyAddToCart({
             {product.title}
           </p>
           <div className="flex items-center gap-2">
-            <span className="text-lg font-bold text-terracotta">
+            {/* 20px bold counts as large text: terracotta on cream (3.9:1) passes AA. */}
+            <span className="text-xl font-bold text-terracotta">
               <Price amount={price.amount} currencyCode={price.currencyCode} />
             </span>
             {hasDiscount && compareAtPrice && (
@@ -91,63 +109,16 @@ export default function StickyAddToCart({
           </div>
         </div>
 
-        {/* Add to Cart Button */}
-        <button
-          onClick={handleAddToCart}
-          disabled={!selectedVariant.availableForSale || isAdding}
-          className={`flex-shrink-0 px-6 py-3 rounded-lg font-semibold text-white transition-all min-w-[140px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 ${showSuccess
-            ? 'bg-sage'
-            : selectedVariant.availableForSale
-              ? 'bg-primary-600 hover:bg-primary-700 active:bg-primary-700'
-              : 'bg-neutral-400 cursor-not-allowed'
-            }`}
-          aria-label={
-            isAdding
-              ? 'Adding to cart'
-              : showSuccess
-                ? 'Added to cart'
-                : selectedVariant.availableForSale
-                  ? `Add ${product.title} to cart`
-                  : 'Out of stock'
-          }
-        >
-          {isAdding ? (
-            <span className="flex items-center justify-center gap-2">
-              <svg
-                className="animate-spin h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                />
-              </svg>
-              Adding...
-            </span>
-          ) : showSuccess ? (
-            <span className="flex items-center justify-center gap-2">
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-              Added!
-            </span>
-          ) : selectedVariant.availableForSale ? (
-            'Add to Cart'
-          ) : (
-            'Out of Stock'
-          )}
-        </button>
+        {/* Same control as the main CTA (one-of-one guard, sold label,
+            announcements); the store opens the cart drawer on success. */}
+        <div className="w-44 flex-shrink-0">
+          <AddToCartButton
+            variant={selectedVariant}
+            title={product.title}
+            oneOfOne={oneOfOne}
+            soldLabel={soldLabel}
+          />
+        </div>
       </div>
     </div>
   );

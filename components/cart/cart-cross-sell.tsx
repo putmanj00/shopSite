@@ -8,6 +8,7 @@ import type { ShopifyProduct } from '@/types/shopify';
 import Price from '@/components/price';
 import { useCartStore } from '@/lib/cart-store';
 import { ORDERS_OPEN } from '@/lib/orders-open';
+import { isNavigationAbort, unloadSignal } from '@/lib/fetch-abort';
 
 interface CartCrossSellProps {
   cartProductTypes: string[];
@@ -41,7 +42,8 @@ export default function CartCrossSell({
         // Fetch products of similar types
         const productType = cartProductTypes[0];
         const response = await fetch(
-          `/api/products?productType=${encodeURIComponent(productType)}&limit=4`
+          `/api/products?productType=${encodeURIComponent(productType)}&limit=4`,
+          { signal: unloadSignal() }
         );
 
         if (response.ok) {
@@ -53,7 +55,7 @@ export default function CartCrossSell({
           setProducts(filtered.slice(0, 3));
         }
       } catch (error) {
-        console.error('Failed to fetch cross-sell products:', error);
+        if (!isNavigationAbort(error)) console.error('Failed to fetch cross-sell products:', error);
       } finally {
         setIsLoading(false);
         fetchedRef.current = true;

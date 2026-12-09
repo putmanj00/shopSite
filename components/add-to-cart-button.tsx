@@ -2,13 +2,19 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import type { ShopifyProductVariant } from '@/types/shopify';
-import { useCartStore } from '@/lib/cart-store';
+import { useCartStore, useVariantInCart } from '@/lib/cart-store';
 import { Button } from '@/components/ui/button';
 import { ORDERS_OPEN, ORDERS_CLOSED_LABEL } from '@/lib/orders-open';
 
 interface AddToCartButtonProps {
   variant: ShopifyProductVariant;
   id?: string;
+  /** Entry title, for the screen-reader confirmation. */
+  title?: string;
+  /** One-of-one pieces can be in the cart at most once. */
+  oneOfOne?: boolean;
+  /** Label when the variant can't be bought (entry voice, e.g. "Sold — one of one"). */
+  soldLabel?: string;
 }
 
 const subscribeNoop = () => () => {};
@@ -16,45 +22,58 @@ const subscribeNoop = () => () => {};
 export default function AddToCartButton({
   variant,
   id,
+  title = 'This piece',
+  oneOfOne = false,
+  soldLabel = 'Sold',
 }: AddToCartButtonProps) {
-  const { addToCart } = useCartStore();
+  const { addToCart, openCart } = useCartStore();
   const [isLoading, setIsLoading] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [status, setStatus] = useState('');
   const [error, setError] = useState<string | null>(null);
   // Disabled until hydration so pre-hydration clicks can't silently no-op.
   // Server snapshot false, client snapshot true: flips once on hydration
   // without a setState-in-effect re-render.
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const inCart = useVariantInCart(variant.id);
+  // A one-of-one already gathered: the button opens the cart instead of
+  // adding a second unit of a piece that exists once.
+  const alreadyGathered = mounted && oneOfOne && inCart;
 
   const handleAddToCart = async () => {
+    if (alreadyGathered) {
+      openCart();
+      return;
+    }
     setIsLoading(true);
     setError(null);
+    setStatus('');
 
     try {
+      // The store opens the cart drawer on success: that is the visible
+      // confirmation. The status line below announces it to screen readers.
       await addToCart(variant.id, 1);
-      setShowSuccess(true);
-
-      // Reset success message after 3 seconds
-      setTimeout(() => setShowSuccess(false), 3000);
+      setStatus(`${title} is in your gathering.`);
     } catch (err) {
       console.error('Failed to add to cart:', err);
-      setError('Failed to add to cart. Please try again.');
+      setError("That didn't reach your gathering. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
+
+  const unavailable = !ORDERS_OPEN || !variant.availableForSale;
 
   return (
     <div className="space-y-3">
       <Button
         id={id}
         onClick={handleAddToCart}
-        disabled={!ORDERS_OPEN || !mounted || !variant.availableForSale || isLoading}
+        disabled={unavailable || !mounted || isLoading}
         fullWidth
         size="lg"
         className={
-          !ORDERS_OPEN || !variant.availableForSale
-            ? '!bg-neutral-300 !text-neutral-600 cursor-not-allowed'
+          unavailable
+            ? '!bg-parchment-deep !text-earth cursor-not-allowed'
             : isLoading
               ? 'cursor-wait'
               : ''
@@ -63,10 +82,11 @@ export default function AddToCartButton({
         {isLoading ? (
           <span className="flex items-center justify-center gap-2">
             <svg
-              className="animate-spin h-5 w-5"
+              className="animate-spin h-5 w-5 motion-reduce:animate-none"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <circle
                 className="opacity-25"
@@ -85,31 +105,28 @@ export default function AddToCartButton({
             Adding...
           </span>
         ) : !variant.availableForSale ? (
-          'Out of Stock'
+          soldLabel
         ) : !ORDERS_OPEN ? (
           ORDERS_CLOSED_LABEL
+        ) : alreadyGathered ? (
+          'In your gathering · view'
         ) : (
           'Add to Cart'
         )}
       </Button>
 
-      {showSuccess && (
-        <div className="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg flex items-center gap-2">
-          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-            <path
-              fillRule="evenodd"
-              d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-              clipRule="evenodd"
-            />
-          </svg>
-          <span className="font-medium">Added to cart!</span>
-        </div>
-      )}
+      {/* Announced, not shown: the opening drawer is the visible signal. */}
+      <p role="status" className="sr-only">
+        {status}
+      </p>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
+        <p
+          role="alert"
+          className="rounded-lg border border-terracotta/40 bg-cream px-4 py-3 text-sm text-ink-brown"
+        >
           {error}
-        </div>
+        </p>
       )}
     </div>
   );

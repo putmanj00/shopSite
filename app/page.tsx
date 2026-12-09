@@ -62,12 +62,12 @@ export default function Home() {
         ]}
       />
 
-      <BotanicalDivider variant="wildflower" />
-
       {/* Category Cards */}
       <CategoryCards />
 
-      <BotanicalDivider variant="fern-mushroom" />
+      {/* One divider only: this is the one parchment-to-parchment join on the page.
+          Elsewhere the section colour change already separates sections. */}
+      <BotanicalDivider variant="wildflower" />
 
       {/* Personalized Recommendations (Client-side only) */}
       <div>
@@ -78,8 +78,6 @@ export default function Home() {
       <Suspense fallback={<FeaturedProductsSkeleton />}>
         <FeaturedProducts />
       </Suspense>
-
-      <BotanicalDivider variant="fern-spiral" />
 
       {/* Brand Story */}
       <div id="brand-story">
