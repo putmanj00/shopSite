@@ -101,45 +101,10 @@ export default function EnhancedHero({
             </div>
           )}
 
-          {/* Trust Badges */}
-          <div className="mt-8 flex flex-wrap gap-6 text-ink-brown/80 text-sm">
-            <div className="flex items-center gap-2">
-              <svg className="w-5 h-5 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-              <span>Free Shipping Over ${FREE_SHIPPING_THRESHOLD}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <svg className="w-5 h-5 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-              <span>Made by Hand</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <svg className="w-5 h-5 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-              <span>Lifetime Repair</span>
-            </div>
-          </div>
+          <p className="mt-8 text-sm text-ink-brown/80">
+            Free shipping over ${FREE_SHIPPING_THRESHOLD}. Lifetime repair on leather, tie-dye, and jewelry.
+          </p>
         </div>
-      </div>
-
-      {/* Scroll Indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-        <svg
-          className="w-6 h-6 text-white/60"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 14l-7 7m0 0l-7-7m7 7V3"
-          />
-        </svg>
       </div>
     </section>
   );

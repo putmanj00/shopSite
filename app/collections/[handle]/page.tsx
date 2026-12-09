@@ -8,7 +8,6 @@ import type { Metadata } from 'next';
 import type { ShopifyCollection } from '@/types/shopify';
 import { BotanicalHeader } from '@/components/ui/botanical-header';
 import { buildBreadcrumbList, SITE_URL } from '@/lib/structured-data';
-import Link from 'next/link';
 
 interface CollectionPageProps {
   params: Promise<{
@@ -143,15 +142,6 @@ export default async function CollectionPage({
       {/* Collection Header */}
       <section className="bg-parchment pt-12 pb-8 lg:pt-16 lg:pb-12 text-center">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb Navigation */}
-          <nav className="flex items-center justify-center gap-2 text-sm mb-8" aria-label="Breadcrumb">
-            <Link href="/" className="text-ink-brown/80 hover:text-ink-brown transition-colors">Home</Link>
-            <span className="text-ink-brown/80" aria-hidden="true">/</span>
-            <Link href="/collections/all" className="text-ink-brown/80 hover:text-ink-brown transition-colors">Shop</Link>
-            <span className="text-ink-brown/80" aria-hidden="true">/</span>
-            <span className="text-ink-brown font-medium line-clamp-1">{collection.title}</span>
-          </nav>
-
           {handle === 'all' && (
             <div className="flex justify-center mb-6">
               <BotanicalHeader variant="small" />

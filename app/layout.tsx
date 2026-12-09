@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant, Lora } from "next/font/google";
+import { IM_Fell_English, Literata } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
@@ -18,21 +18,33 @@ import { CurrencyProvider } from "@/lib/currency-context";
 import GeolocationHandler from "@/components/geolocation-handler";
 import { getNavMenu } from "@/lib/shopify-helpers";
 
-// Display font: Cormorant — field-journal display serif (AGENTS.md: NOT Playfair)
-const cormorant = Cormorant({
-  variable: "--font-cormorant",
+// Display font: IM Fell English, a revival of the 1670s Fell types used in early
+// natural-history books (the field-journal frame). One weight, so headings must not
+// be faux-bolded (see font-synthesis-weight in globals.css). AGENTS.md: NOT Playfair.
+const fell = IM_Fell_English({
+  variable: "--font-fell",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: "400",
   display: "swap",
 });
 
-// Body font: Lora — warm, readable serif for brand voice
-const lora = Lora({
-  variable: "--font-lora",
+// Body/UI font: Literata (variable wght). Weight omitted so next/font ships one
+// variable file. No opsz axis: it doubles the file (52 -> 110 KB) for little gain.
+const literata = Literata({
+  variable: "--font-literata",
   subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
+  style: "normal",
   display: "swap",
+});
+
+// Italic is used in a handful of body spots only, so it is not preloaded and does
+// not compete with the LCP image. Wired up via em/i/.italic in globals.css.
+const literataItalic = Literata({
+  variable: "--font-literata-italic",
+  subsets: ["latin"],
+  style: "italic",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -124,7 +136,7 @@ export default async function RootLayout({
 }>) {
   const navItems = await getNavMenu('main-menu');
   return (
-    <html lang="en" className={`${cormorant.variable} ${lora.variable} antialiased`}>
+    <html lang="en" className={`${fell.variable} ${literata.variable} ${literataItalic.variable} antialiased`}>
       <body>
         <CurrencyProvider>
           <GeolocationHandler />

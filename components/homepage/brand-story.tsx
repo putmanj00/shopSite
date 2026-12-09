@@ -8,18 +8,15 @@ export default function BrandStory() {
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
           {/* Image Section */}
           <div className="relative">
-            <div className="aspect-[4/3] relative overflow-hidden rounded-2xl bg-neutral-200">
-              {/* Placeholder image - replace with actual artisan workshop image */}
+            <div className="aspect-[4/3] relative overflow-hidden rounded-2xl bg-forest-mid">
               <Image
                 src="/assets/images/about/love.jpeg"
-                alt="Artisan crafting handmade products in workshop"
+                alt="Hand-tooled leather card wallet painted in rainbow stripes with LOVE lettering"
                 fill
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />
             </div>
-            {/* Decorative element */}
-            <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-gold/20 rounded-2xl -z-10 hidden lg:block" />
           </div>
 
           {/* Content Section */}
@@ -28,8 +25,7 @@ export default function BrandStory() {
               Made by Hand
             </span>
             <h2 className="mt-3 text-3xl font-bold text-cream sm:text-4xl lg:text-5xl font-heading">
-              Found by the heart{' '}
-              <span className="text-gold">that needs it</span>
+              Found by the heart that needs it
             </h2>
             <div className="mt-6 space-y-4 text-parchment/80 text-lg leading-relaxed">
               <p>
@@ -43,18 +39,6 @@ export default function BrandStory() {
                 the person who made it — and supporting a slower, more
                 considered way of making things.
               </p>
-            </div>
-
-            {/* Features */}
-            <div className="mt-8 grid grid-cols-2 gap-6">
-              <div>
-                <div className="text-3xl font-bold text-gold font-heading">100%</div>
-                <div className="text-sm text-parchment/70">Handmade by Us</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-gold font-heading">Lifetime</div>
-                <div className="text-sm text-parchment/70">Repair Promise</div>
-              </div>
             </div>
 
             <Link

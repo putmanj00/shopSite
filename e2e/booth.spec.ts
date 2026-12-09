@@ -8,11 +8,14 @@ test.describe('Booth route', { tag: '@smoke' }, () => {
     ).toBeVisible();
   });
 
-  test('market ribbon links to the booth route', async ({ page }) => {
+  // The market ribbon only renders while an upcoming market is on file
+  // (components/market-ribbon.tsx), so the stable route in is the homepage
+  // Field Log section.
+  test('homepage Field Log links to the booth route', async ({ page }) => {
     await page.goto('/');
-    const ribbonLink = page.getByRole('link', { name: 'Booth details' });
-    await expect(ribbonLink).toBeVisible();
-    await ribbonLink.click();
+    const boothLink = page.getByRole('link', { name: 'Booth details and past markets' });
+    await expect(boothLink).toBeVisible();
+    await boothLink.click();
     await expect(page).toHaveURL(/\/booth$/);
     await expect(
       page.getByRole('heading', { name: /Find Us in the Wild/i, level: 1 })

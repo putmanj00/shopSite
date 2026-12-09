@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import eventsData from '@/data/events.json';
 
 interface WildenflowerEvent {
@@ -69,6 +70,19 @@ export default function FindUsInTheWild({ headingLevel = 2 }: { headingLevel?: 1
               </div>
             ))}
           </div>
+        )}
+
+        {/* On the homepage, the section points at the full booth page. With no upcoming
+            market the ribbon above the header is hidden, so this is the desktop route in. */}
+        {headingLevel === 2 && (
+          <p className="mt-8">
+            <Link
+              href="/booth"
+              className="text-primary-700 underline underline-offset-4 hover:text-terracotta transition-colors"
+            >
+              Booth details and past markets
+            </Link>
+          </p>
         )}
       </div>
     </section>
