@@ -134,7 +134,13 @@ export default function ProductInfo({ product }: ProductInfoProps) {
 
       {/* Actions */}
       <div className="flex gap-4 items-center">
-        <AddToCartButton variant={selectedVariant} id="main-add-to-cart" />
+        <AddToCartButton
+          variant={selectedVariant}
+          id="main-add-to-cart"
+          title={product.title}
+          oneOfOne={oneOfOne}
+          soldLabel={soldStateLabel(entry)}
+        />
         <WishlistButton
           product={product}
           className="flex-none h-12 w-12 flex items-center justify-center"
@@ -179,7 +185,12 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       />
 
       {/* Sticky Add to Cart (Mobile) */}
-      <StickyAddToCart product={product} selectedVariant={selectedVariant} />
+      <StickyAddToCart
+        product={product}
+        selectedVariant={selectedVariant}
+        oneOfOne={oneOfOne}
+        soldLabel={soldStateLabel(entry)}
+      />
     </div>
   );
 }

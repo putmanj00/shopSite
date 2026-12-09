@@ -35,7 +35,9 @@ const callers = [...walk('app'), ...walk('components')].filter((f) => {
   const src = readFileSync(f, 'utf8');
   return /\baddToCart\(|\bcheckoutUrl\b/.test(src);
 });
-assert.ok(callers.length >= 6, `expected the known callers, found ${callers.length}`);
+// Floor of known callers (5 since the mobile sticky bar renders
+// AddToCartButton instead of calling addToCart itself).
+assert.ok(callers.length >= 5, `expected the known callers, found ${callers.length}`);
 const ungated = callers.filter((f) => !/\bORDERS_OPEN\b/.test(readFileSync(f, 'utf8')));
 assert.deepEqual(ungated, [], `add-to-cart/checkout callers without an ORDERS_OPEN gate: ${ungated.join(', ')}`);
 
