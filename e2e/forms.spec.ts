@@ -5,9 +5,6 @@ import { TEST_PRODUCT_HANDLE } from './support/shopify-test-product';
 // Phase 3D — form states. Every POST is answered by page.route, so no real
 // subscriber or review is ever created. Belt and braces: never run against a
 // deployed BASE_URL, where a mock that failed to match would hit the live API.
-//
-// Not covered: BackInStockForm (components/cro/back-in-stock-form.tsx) is not
-// mounted on any page yet. Add a spec here when it is.
 
 type Body = Record<string, unknown>;
 
