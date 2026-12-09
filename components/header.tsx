@@ -71,7 +71,8 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
                   alt="Wildenflower"
                   fill
                   className="object-contain"
-                  priority
+                  sizes="48px"
+                  loading="eager"
                 />
               </div>
             </Link>

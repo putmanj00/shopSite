@@ -110,16 +110,20 @@ export default function CartDrawer() {
 
           {/* Header — forest with botanical image */}
           <div className="relative flex items-center justify-between px-6 py-5 bg-forest overflow-hidden flex-shrink-0">
-            {/* Botanical backdrop */}
-            <div className="absolute inset-0 opacity-20 pointer-events-none" aria-hidden="true">
-              <Image
-                src="/assets/images/headers/botanical-header-small.png"
-                alt=""
-                fill
-                className="object-cover object-top"
-                priority
-              />
-            </div>
+            {/* Botanical backdrop. Mounted only while open: the closed drawer is
+                translated offscreen, not hidden, so lazy-load still fetched it on
+                first visit and it competed with the page's LCP image. */}
+            {isOpen && (
+              <div className="absolute inset-0 opacity-20 pointer-events-none" aria-hidden="true">
+                <Image
+                  src="/assets/images/headers/botanical-header-small.png"
+                  alt=""
+                  fill
+                  className="object-cover object-top"
+                  sizes="448px"
+                />
+              </div>
+            )}
             <div className="relative">
               <p className="text-gold font-medium text-xs uppercase tracking-widest mb-0.5">
                 Wildenflower
@@ -148,13 +152,17 @@ export default function CartDrawer() {
           {/* Cart Contents */}
           {isEmpty ? (
             <div className="flex-1 flex flex-col items-center justify-center px-6 text-center">
+              {/* Mounted only while open (see backdrop above). */}
               <div className="relative w-56 h-36 mb-2 opacity-50">
-                <Image
-                  src="/assets/images/empty-states/empty-cart.png"
-                  alt="Botanical illustration"
-                  fill
-                  className="object-contain"
-                />
+                {isOpen && (
+                  <Image
+                    src="/assets/images/empty-states/empty-cart.png"
+                    alt="Botanical illustration"
+                    fill
+                    className="object-contain"
+                    sizes="224px"
+                  />
+                )}
               </div>
               <h3 className="text-xl font-semibold text-forest font-heading mb-2">
                 Your basket is empty

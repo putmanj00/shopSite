@@ -417,10 +417,10 @@ export default function CollectionContent({
               >
                 {paginatedProducts.map((product, index) => (
                   <div key={product.id} role="listitem">
-                    {/* First card is the mobile LCP; the rest of the desktop first row (3 cols) skip lazy-load. */}
+                    {/* First card is the LCP; the rest stay lazy (offscreen on phones, see ProductCard). */}
                     <ProductCard
                       product={product}
-                      loadHint={index === 0 ? 'lcp' : index < 3 ? 'eager' : undefined}
+                      loadHint={index === 0 ? 'lcp' : undefined}
                     />
                   </div>
                 ))}

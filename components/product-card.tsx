@@ -13,11 +13,11 @@ import WishlistButton from './wishlist-button';
 interface ProductCardProps {
   product: ShopifyProduct;
   /**
-   * Above-the-fold hint for grid pages. 'lcp' = likely LCP image (preload +
-   * fetchpriority=high; use on at most one card). 'eager' = visible on first
-   * paint but not the LCP, so skip lazy-loading without boosting priority.
+   * 'lcp' = likely LCP image (preload + fetchpriority=high; use on at most one
+   * card). Other cards stay lazy: an eager card that is offscreen on a 1-col
+   * phone grid splits Slow-4G bandwidth with the LCP image.
    */
-  loadHint?: 'lcp' | 'eager';
+  loadHint?: 'lcp';
 }
 
 export default function ProductCard({ product, loadHint }: ProductCardProps) {
@@ -52,10 +52,15 @@ export default function ProductCard({ product, loadHint }: ProductCardProps) {
             alt={firstImage.altText || product.title}
             fill
             className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            // Phones: the slot is the grid width (100vw minus px-4 gutters).
+            // On >=2.5dppx phones the slot is under-declared by 0.66 to cap
+            // fetched density at ~2x: 412px @2.625 picks w=750 (102 KB)
+            // instead of w=1200 (316 KB); 430px @3 drops from w=1920 to 828.
+            // Cold Slow-4G collection LCP is bandwidth-bound on this image.
+            // Tablet/desktop clauses unchanged.
+            sizes="(max-width: 640px) and (min-resolution: 2.5dppx) calc((100vw - 2rem) * 0.66), (max-width: 640px) calc(100vw - 2rem), (max-width: 1024px) 50vw, 33vw"
             preload={loadHint === 'lcp'}
             fetchPriority={loadHint === 'lcp' ? 'high' : undefined}
-            loading={loadHint === 'eager' ? 'eager' : undefined}
           />
         )}
 
