@@ -11,7 +11,7 @@ const events: TimelineEvent[] = [
     {
         year: '2021',
         title: 'The shop starts',
-        description: "Wildenflower started in 2021. We're a family shop in Northern Kentucky.",
+        description: 'Wildenflower started in 2021.',
     },
 ];
 

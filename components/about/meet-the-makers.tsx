@@ -43,9 +43,6 @@ export default function MeetTheMakers() {
                     <h2 className="text-3xl font-bold font-heading text-ink-brown sm:text-4xl">
                         Meet the Makers
                     </h2>
-                    <p className="mt-4 text-lg text-earth max-w-2xl mx-auto">
-                        We&apos;re a family shop in Northern Kentucky.
-                    </p>
                 </div>
 
                 <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -65,7 +62,7 @@ export default function MeetTheMakers() {
                                     <h3 className="font-heading text-2xl text-ink-brown">
                                         {maker.name}
                                     </h3>
-                                    <p className="text-terracotta text-sm">
+                                    <p className="text-primary-700 text-sm">
                                         {maker.role}
                                     </p>
                                 </div>

@@ -132,7 +132,7 @@ export default function ContactPage() {
                                 <Button type="submit" fullWidth>
                                     Send Message
                                 </Button>
-                                <p className="text-earth/60 text-xs text-center">
+                                <p className="text-earth text-xs text-center">
                                     We reply within 2 business days, usually sooner.
                                 </p>
                             </form>
