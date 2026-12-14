@@ -7,7 +7,7 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
 
   test('hero heading is visible', async ({ page }) => {
     await expect(
-      page.getByRole('heading', { name: /Made by hand\. Found by heart\./i, level: 1 })
+      page.getByRole('heading', { name: /Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals\./i, level: 1 })
     ).toBeVisible();
   });
 
@@ -40,31 +40,25 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
       await expect(link.getByRole('heading', { name: title, level: 3 })).toBeVisible();
     }
     // Descriptions are always shown (they used to appear on hover only).
-    await expect(section.getByText('Original pieces — no prints, no copies.')).toBeVisible();
+    await expect(section.getByText('Ink drawings by us, sold as prints and stickers.')).toBeVisible();
   });
 
-  test('lifetime-repair band is visible and links to the policy', async ({ page }) => {
-    await expect(
-      page.getByRole('heading', { name: /We repair it/i })
-    ).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: /Read the full promise/i })
-    ).toHaveAttribute('href', '/shipping-returns');
+  test('lifetime-repair band is gone (removed Dec 14)', async ({ page }) => {
+    await expect(page.getByText(/lifetime repair/i)).toHaveCount(0);
+    await expect(page.getByText(/free shipping/i)).toHaveCount(0);
   });
 
-  test('Inner Circle signup is visible', async ({ page }) => {
+  test('newsletter signup is visible', async ({ page }) => {
     await expect(
-      page.getByRole('heading', { name: /Join the Inner Circle/i })
+      page.getByRole('heading', { name: /Get our newsletter/i })
     ).toBeVisible();
   });
 });
 
 test.describe('Shipping & Returns policy', { tag: '@smoke' }, () => {
-  test('publishes the lifetime-repair promise and 14-day returns', async ({ page }) => {
+  test('publishes 14-day returns and no lifetime-repair promise', async ({ page }) => {
     await page.goto('/shipping-returns');
-    await expect(
-      page.getByRole('heading', { name: /Lifetime Repair/i })
-    ).toBeVisible();
+    await expect(page.getByText(/lifetime repair/i)).toHaveCount(0);
     await expect(
       page.getByRole('heading', { name: /14-Day Returns/i })
     ).toBeVisible();

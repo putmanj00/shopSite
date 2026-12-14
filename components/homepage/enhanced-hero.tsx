@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping';
 
 interface CTA {
   label: string;
@@ -107,10 +106,6 @@ export default function EnhancedHero({
               ))}
             </div>
           )}
-
-          <p className="mt-8 text-sm text-ink-brown/80">
-            Free shipping over ${FREE_SHIPPING_THRESHOLD}. Lifetime repair on leather, tie-dye, and jewelry.
-          </p>
         </div>
       </div>
     </section>

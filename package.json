@@ -29,6 +29,7 @@
     "test:catalog-sync": "npx tsx scripts/catalog-sync.test.ts",
     "test:category-filters": "npx tsx scripts/category-filters.test.ts",
     "test:size-preference": "npx tsx scripts/size-preference.test.ts",
+    "test:shirt-measurements": "npx tsx scripts/shirt-measurements.test.ts",
     "test:signup": "npx tsx scripts/customer-signup.test.ts",
     "test:customer-address": "npx tsx scripts/customer-address.test.ts",
     "test:sage-text": "npx tsx scripts/sage-text.test.ts",

@@ -6,12 +6,17 @@ interface TimelineEvent {
 
 // Only facts James has confirmed (Dec 14): the shop started in 2021.
 // The old 2018–2026 entries were invented and are gone.
-// TODO(james): add a "Where we're headed" entry once you've written it.
+// TODO(james): replace the "Where we're headed" placeholder with real text.
 const events: TimelineEvent[] = [
     {
         year: '2021',
         title: 'The shop starts',
         description: 'Wildenflower started in 2021.',
+    },
+    {
+        year: 'Next',
+        title: "Where we're headed",
+        description: 'Coming soon.',
     },
 ];
 

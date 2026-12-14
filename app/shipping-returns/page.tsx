@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { PageHero } from '@/components/ui/page-hero';
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping';
 
 export const metadata: Metadata = {
     title: 'Shipping & Returns',
@@ -30,8 +29,8 @@ export default function ShippingReturnsPage() {
                             package rather than a one-size flat rate.
                         </p>
                         <p>
-                            You&apos;ll see the available options and their exact cost before you pay. US orders
-                            over ${FREE_SHIPPING_THRESHOLD} ship free.
+                            You&apos;ll see the available options and their exact cost before you pay. We ship
+                            within the US only.
                         </p>
                     </div>
                     <p className="mt-4 text-earth/60 text-sm">
@@ -91,43 +90,6 @@ export default function ShippingReturnsPage() {
                 </div>
             </section>
 
-            {/* Lifetime Repair — the Deep Woods promise */}
-            <section className="bg-parchment pb-16 lg:pb-24">
-                <div className="container mx-auto px-4 max-w-3xl">
-                    <span className="catalog-label text-ink-brown/80">Made to Be Kept</span>
-                    <h2 className="mt-3 text-2xl font-bold font-heading text-ink-brown mb-6">
-                        Lifetime Repair
-                    </h2>
-                    <div className="bg-cream p-8 rounded-2xl shadow-sm space-y-6">
-                        <div>
-                            <h3 className="font-semibold text-ink-brown mb-2">Craftsmanship, for the life of the piece</h3>
-                            <p className="text-earth text-sm leading-relaxed">
-                                We stand behind how our work is made. If a piece fails at the craftsmanship —
-                                stitching, hardware, a dye set that lifts, a seam that gives — we&apos;ll repair it
-                                for the life of the piece. This covers our handmade leather, tie-dye, and jewelry.
-                                Crystals and artwork have nothing to repair, so this promise doesn&apos;t apply to
-                                them.
-                            </p>
-                        </div>
-                        <div>
-                            <h3 className="font-semibold text-ink-brown mb-2">How it works</h3>
-                            <ol className="text-earth text-sm leading-relaxed list-decimal list-inside space-y-2">
-                                <li>Email <span className="text-primary-700">wildenflowercreations@gmail.com</span> with photos of the issue and your order number <em>before</em> shipping anything</li>
-                                <li>We confirm the repair is covered and tell you where to send it</li>
-                                <li>You ship the piece in; we cover the repair and return shipping back to you</li>
-                            </ol>
-                        </div>
-                        <div>
-                            <h3 className="font-semibold text-ink-brown mb-2">What it is — and isn&apos;t</h3>
-                            <p className="text-earth text-sm leading-relaxed">
-                                This is a repair promise, not a refund or replacement guarantee. We&apos;ll always
-                                try to repair first. It doesn&apos;t cover normal wear, accidental damage, loss, or
-                                the natural one-of-a-kind dye variation described above.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
         </>
     );
 }

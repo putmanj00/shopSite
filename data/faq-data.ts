@@ -15,10 +15,10 @@ export const faqItems: FaqItem[] = [
     category: 'Getting Started',
   },
   {
-    // TODO(james): add measurements to listings, then point this answer at them.
+    // TODO(james): add onesie and long-sleeve measurements once their blanks are confirmed.
     id: '2',
     question: 'How do I know which size to choose?',
-    answer: "Email us and we'll help you pick a size.",
+    answer: "Each tee listing shows the shirt's chest width and length. For onesies and long sleeves, email us and we'll help you pick a size.",
     category: 'Getting Started',
   },
   {

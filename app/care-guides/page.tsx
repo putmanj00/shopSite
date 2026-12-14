@@ -206,23 +206,6 @@ export default function CareGuidesPage() {
                 </div>
             </section>
 
-            {/* Repair reassurance */}
-            <section className="bg-parchment pb-16 lg:pb-24">
-                <div className="container mx-auto px-4 max-w-3xl">
-                    <div className="bg-cream p-8 rounded-2xl shadow-sm text-center">
-                        <p className="text-earth text-sm leading-relaxed">
-                            Cared for and something still isn&apos;t right? Our handmade leather, tie-dye, and
-                            jewelry are covered by our{' '}
-                            <a href="/shipping-returns" className="text-primary-700 font-medium underline">
-                                Lifetime Repair promise
-                            </a>
-                            . Email{' '}
-                            <span className="text-primary-700">wildenflowercreations@gmail.com</span> and
-                            we&apos;ll help.
-                        </p>
-                    </div>
-                </div>
-            </section>
         </>
     );
 }

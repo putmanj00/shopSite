@@ -7,6 +7,7 @@ import { normalizeVendor } from '@/lib/product-filters';
 import { productFacets } from '@/lib/category-filters';
 
 import { parseEntry, formatEntryNo, isOneOfOne, soldStateLabel } from '@/lib/product-entry';
+import TeeMeasurements from '@/components/tee-measurements';
 import Price from '@/components/price';
 import VariantSelector from '@/components/variant-selector';
 import ProductProvenance from '@/components/product-provenance';
@@ -128,6 +129,9 @@ export default function ProductInfo({ product }: ProductInfoProps) {
           View Size Guide
         </button>
       )}
+
+      {/* Tee measurements (laid flat), from the blank maker's chart. */}
+      <TeeMeasurements tags={product.tags} />
 
       {/* Provenance — the entry's facts, above the CTA (concept note 10). */}
       <ProductProvenance entry={entry} variant={selectedVariant} oneOfOne={oneOfOne} />

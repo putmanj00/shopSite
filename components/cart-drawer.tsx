@@ -8,12 +8,10 @@ import { useModalDrawer } from '@/lib/use-modal-drawer';
 import { useAuthStore } from '@/lib/auth-store';
 import Price from '@/components/price';
 import CartItem from './cart-item';
-import FreeShippingBar from './cart/free-shipping-bar';
 import CartCrossSell from './cart/cart-cross-sell';
 import { TrustBadgesCompact } from './checkout/trust-badges';
 import GiftMessageInput from './checkout/gift-message-input';
 import { Button } from '@/components/ui/button';
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping';
 import { ORDERS_OPEN, ORDERS_CLOSED_LABEL } from '@/lib/orders-open';
 
 export default function CartDrawer() {
@@ -82,11 +80,6 @@ export default function CartDrawer() {
 
   const lines = useMemo(() => cart?.lines.edges || [], [cart?.lines.edges]);
   const isEmpty = lines.length === 0;
-
-  const cartSubtotal = useMemo(() => {
-    if (!cart?.cost.subtotalAmount) return 0;
-    return parseFloat(cart.cost.subtotalAmount.amount);
-  }, [cart]);
 
   const cartProductTypes = useMemo(() => {
     return lines
@@ -223,13 +216,6 @@ export default function CartDrawer() {
 
                 {/* Order summary (scrolls with items) */}
                 <div className="border-t border-gold/30 bg-parchment px-6 py-4 space-y-4">
-                  {/* Free Shipping Progress Bar */}
-                  <FreeShippingBar
-                    currentTotal={cartSubtotal}
-                    threshold={FREE_SHIPPING_THRESHOLD}
-                    currencyCode={cart?.cost.subtotalAmount.currencyCode}
-                  />
-
                   {/* Gift Message Option */}
                   <GiftMessageInput
                     onMessageChange={handleGiftMessageChange}

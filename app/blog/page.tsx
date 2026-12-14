@@ -5,7 +5,7 @@ import { blogPosts } from '@/data/blog-posts';
 
 export const metadata: Metadata = {
     title: 'Journal',
-    description: 'Stories from the artisan community, craft techniques, and bohemian lifestyle tips.',
+    description: 'Stories from Wildenflower. Coming soon.',
 };
 
 export default function BlogPage() {
@@ -33,7 +33,7 @@ export default function BlogPage() {
                             Stories & Inspiration
                         </h1>
                         <p className="mt-6 text-xl text-parchment/80 leading-relaxed">
-                            Behind every piece is a story — of the maker, the material, and the tradition.
+                            Coming soon.
                         </p>
                     </div>
                 </div>
@@ -47,6 +47,11 @@ export default function BlogPage() {
             {/* Blog Grid */}
             <section className="bg-parchment py-12 lg:py-16 -mt-px">
                 <div className="container mx-auto px-4">
+                    {blogPosts.length === 0 && (
+                        <p className="text-center text-lg text-earth py-8">
+                            No entries yet. Coming soon.
+                        </p>
+                    )}
                     <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto">
                         {blogPosts.map((post) => (
                             <Link

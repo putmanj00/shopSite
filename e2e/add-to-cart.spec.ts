@@ -22,7 +22,7 @@ test.describe('Add to cart', { tag: '@full' }, () => {
     // Cart store sets isOpen: true on addItem — drawer opens automatically
     // Wait for drawer heading to confirm both the API call completed and the drawer opened
     await expect(
-      page.getByRole('heading', { name: /Your Gathering/i })
+      page.getByRole('heading', { name: /Your cart/i })
     ).toBeVisible();
 
     // Cart count badge appears once Zustand hydrates and itemCount > 0
@@ -45,7 +45,7 @@ test.describe('Cart drawer on a phone-sized screen', { tag: '@full' }, () => {
     await page.locator('#main-add-to-cart').click();
 
     await expect(
-      page.getByRole('heading', { name: /Your Gathering/i })
+      page.getByRole('heading', { name: /Your cart/i })
     ).toBeVisible();
 
     // Field-journal line-item plate (S6): the entry title reads in the catalog
@@ -79,7 +79,7 @@ test.describe('Cart drawer on a phone-sized screen', { tag: '@full' }, () => {
     // actionability (visible, stable, not obscured by another element), so this
     // fails if the footer overlaps the item row again.
     await remove.click();
-    await expect(page.getByText(/basket is empty/i)).toBeVisible();
+    await expect(page.getByText(/cart is empty/i)).toBeVisible();
     await expect(page.getByTestId('cart-count')).toHaveCount(0);
   });
 });

@@ -28,7 +28,7 @@ async function addFromPdp(page: Page, path: string, size?: string) {
 // screen-reader status line); returning early lets the next page.goto abort
 // the in-flight Storefront request.
 async function waitForAdded(page: Page) {
-  await expect(page.locator('#main-add-to-cart ~ [role="status"]')).toHaveText(/is in your gathering/);
+  await expect(page.locator('#main-add-to-cart ~ [role="status"]')).toHaveText(/is in your cart/);
   await expect(page.getByTestId('cart-drawer')).toHaveAttribute('data-state', 'open');
 }
 
@@ -151,7 +151,7 @@ test.describe('Cart journeys', { tag: '@full' }, () => {
     await expect(drawer.getByText('CI Simple Product', { exact: true })).toBeVisible();
 
     await drawer.getByRole('button', { name: /^Remove$/ }).click();
-    await expect(drawer.getByText(/basket is empty/i)).toBeVisible();
+    await expect(drawer.getByText(/cart is empty/i)).toBeVisible();
     await expect(page.getByTestId('cart-count')).toHaveCount(0);
   });
 
@@ -172,7 +172,7 @@ test.describe('Cart journeys', { tag: '@full' }, () => {
     const button = page.locator('#main-add-to-cart');
     await expect(button).toBeDisabled();
     // Entry voice from soldStateLabel (lib/product-entry), not "Out of Stock".
-    await expect(button).toHaveText(/^(Sold|Returns to the field)/);
+    await expect(button).toHaveText('Found a home');
   });
 
   // A one-of-one exists once: after it is gathered, the CTA opens the cart
@@ -181,7 +181,7 @@ test.describe('Cart journeys', { tag: '@full' }, () => {
     await addFromPdp(page, ONE_OF_ONE);
     await closeDrawer(page);
     const button = page.locator('#main-add-to-cart');
-    await expect(button).toHaveText('In your gathering · view');
+    await expect(button).toHaveText('In your cart · view');
     await button.click();
     await expect(page.getByTestId('cart-drawer')).toHaveAttribute('data-state', 'open');
     // The line itself can't go to 2 either (store guard, mirrored in the UI).
@@ -203,7 +203,7 @@ test.describe('Cart journeys', { tag: '@full' }, () => {
     await card.hover();
     await card.getByRole('button', { name: /^Quick view / }).click();
     const dialog = page.getByRole('dialog', { name: /CI One of One/ });
-    await expect(dialog.getByRole('button', { name: 'In your gathering · view' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'In your cart · view' })).toBeVisible();
   });
 
   test('edge: first variant is preselected, so add never lacks a size', async ({ page }) => {
@@ -265,7 +265,7 @@ test.describe('Cart journeys', { tag: '@full' }, () => {
 
     await expect(page.getByTestId('cart-count')).toHaveCount(0);
     await page.getByRole('button', { name: 'Open cart' }).first().click();
-    await expect(page.getByTestId('cart-drawer').getByText(/basket is empty/i)).toBeVisible();
+    await expect(page.getByTestId('cart-drawer').getByText(/cart is empty/i)).toBeVisible();
   });
 
   test.describe('refresh failure', () => {
