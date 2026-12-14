@@ -21,28 +21,28 @@ const categories: Category[] = [
   {
     handle: 'tie-dye',
     title: 'Tie-Dye',
-    description: 'Hand-dyed in small batches. Each piece blooms differently.',
+    description: 'Hand-dyed in small batches. No two alike.',
     image: '/assets/images/categories/tie-dye.jpg',
     alt: 'Tie-dye tee with a mushroom design',
   },
   {
     handle: 'leather',
     title: 'Leather',
-    description: 'Tooled by hand, worn for decades.',
+    description: 'Tooled by hand.',
     image: '/assets/images/categories/leather.jpg',
     alt: 'Rainbow leather card wallet with the word LOVE',
   },
   {
     handle: 'jewelry',
     title: 'Jewelry',
-    description: 'Foraged shapes, gathered light.',
+    description: 'Rings, pendants and bracelets.',
     image: '/assets/images/categories/jewelry.jpg',
     alt: 'Oval sunstone pendant',
   },
   {
     handle: 'crystals',
     title: 'Crystals',
-    description: 'Earth-kept for years. Yours now.',
+    description: 'Crystals and stone carvings.',
     image: '/assets/images/categories/crystals.jpg',
     alt: 'Amethyst bead bracelet',
   },
@@ -96,7 +96,7 @@ export default function CategoryCards() {
             Find Your Wild
           </h2>
           <p className="mt-2 text-lg text-ink-brown max-w-2xl mx-auto">
-            Each collection is a gathering — wild-crafted things made slowly and meant to last.
+            Shop by category.
           </p>
         </div>
 

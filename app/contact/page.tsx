@@ -14,8 +14,8 @@ export default function ContactPage() {
             <PageHero
                 backgroundImage="/assets/images/headers/botanical-header-faq.png"
                 label="Get in Touch"
-                title="We'd Love to Hear From You"
-                subtitle="Whether you have a question about an order, need help finding the perfect piece, or just want to say hello — we're here for you."
+                title="Contact us"
+                subtitle="Questions about an order or a custom piece? Email us. We reply within 2 business days, usually sooner."
             />
 
             {/* Contact Info + Form */}

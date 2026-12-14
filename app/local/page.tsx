@@ -16,11 +16,11 @@ export const metadata: Metadata = {
 };
 
 const categories = [
-  { name: 'Tie-Dye', href: '/collections/tie-dye', description: 'Hand-dyed in small batches' },
-  { name: 'Leather', href: '/collections/leather', description: 'Tooled by hand, worn for decades' },
-  { name: 'Jewelry', href: '/collections/jewelry', description: 'Foraged shapes, gathered light' },
-  { name: 'Crystals', href: '/collections/crystals', description: 'Earth-kept for years' },
-  { name: 'Artwork', href: '/collections/artwork', description: 'Original pieces — no prints' },
+  { name: 'Tie-Dye', href: '/collections/tie-dye', description: 'Hand-dyed in small batches. No two alike.' },
+  { name: 'Leather', href: '/collections/leather', description: 'Tooled by hand.' },
+  { name: 'Jewelry', href: '/collections/jewelry', description: 'Rings, pendants and bracelets.' },
+  { name: 'Crystals', href: '/collections/crystals', description: 'Crystals and stone carvings.' },
+  { name: 'Artwork', href: '/collections/artwork', description: 'Ink drawings by us, sold as prints and stickers.' },
 ];
 
 export default function LocalPage() {
@@ -44,9 +44,7 @@ export default function LocalPage() {
               Visit Wildenflower
             </h1>
             <p className="mt-4 text-lg text-earth max-w-2xl mx-auto">
-              We are rooted in Northern Kentucky — a corner of the country where
-              things are still made slowly and meant to last. Wildenflower brings
-              handcrafted goods from makers who work with their hands.
+              Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals.
             </p>
           </div>
         </section>
