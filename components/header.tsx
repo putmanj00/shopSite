@@ -78,13 +78,13 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             <MobileDrawer navItems={navItems} />
             {/* Logo */}
             <Link href="/" className="flex items-center">
-              {/* Rectangle mark, one colour (cream on the forest header). */}
+              {/* Mushroom-only mark, one colour (cream on the forest header). */}
               <Image
-                src="/assets/images/logo/wildenflower-logo-rect.svg"
+                src="/assets/images/logo/wildenflower-mushroom.svg"
                 alt="Wildenflower"
-                width={66}
-                height={40}
-                className="h-10 w-auto"
+                width={38}
+                height={44}
+                className="h-11 w-auto"
                 loading="eager"
                 unoptimized
               />
