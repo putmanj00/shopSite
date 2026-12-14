@@ -52,12 +52,11 @@ export default function Home() {
 
       {/* Enhanced Hero with background image */}
       <EnhancedHero
-        heading="Made by hand. Found by heart."
-        subheading="Gathered from maker hands and meadow roots. Every piece finds the heart that needs it."
+        heading="Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals."
         backgroundImage="/assets/images/headers/botanical-hero2.png"
         overlayOpacity={15}
         ctas={[
-          { label: 'Wander the Shop', href: '/collections/all', variant: 'primary' },
+          { label: 'Shop now', href: '/collections/all', variant: 'primary' },
           { label: 'Our Story', href: '/about', variant: 'secondary' },
         ]}
       />

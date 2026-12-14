@@ -224,7 +224,7 @@ export function OrderConfirmationEmail({
             You&apos;ll receive a shipping notification when your order is on its way
           </li>
           <li style={{ marginBottom: '0' }}>
-            Your treasures will arrive at your door!
+            Your order arrives at your door.
           </li>
         </ol>
       </div>

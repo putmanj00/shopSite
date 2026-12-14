@@ -24,7 +24,7 @@ export default function AddToCartButton({
   id,
   title = 'This piece',
   oneOfOne = false,
-  soldLabel = 'Sold',
+  soldLabel = 'Found a home',
 }: AddToCartButtonProps) {
   const { addToCart, openCart } = useCartStore();
   const [isLoading, setIsLoading] = useState(false);
@@ -52,10 +52,10 @@ export default function AddToCartButton({
       // The store opens the cart drawer on success: that is the visible
       // confirmation. The status line below announces it to screen readers.
       await addToCart(variant.id, 1);
-      setStatus(`${title} is in your gathering.`);
+      setStatus(`${title} is in your cart.`);
     } catch (err) {
       console.error('Failed to add to cart:', err);
-      setError("That didn't reach your gathering. Please try again.");
+      setError("That didn't reach your cart. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -109,7 +109,7 @@ export default function AddToCartButton({
         ) : !ORDERS_OPEN ? (
           ORDERS_CLOSED_LABEL
         ) : alreadyGathered ? (
-          'In your gathering · view'
+          'In your cart · view'
         ) : (
           'Add to Cart'
         )}

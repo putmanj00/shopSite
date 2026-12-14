@@ -45,12 +45,12 @@ export async function generateMetadata({
   // Handle virtual "all" collection
   if (handle === 'all') {
     return {
-      title: 'All Treasures',
-      description: 'Every handmade treasure in one place',
+      title: 'Shop all',
+      description: 'Everything in the shop',
       alternates: { canonical: '/collections/all' },
       openGraph: {
-        title: 'All Treasures',
-        description: 'Every handmade treasure in one place',
+        title: 'Shop all',
+        description: 'Everything in the shop',
       },
     };
   }
@@ -98,10 +98,10 @@ export default async function CollectionPage({
       // Create a virtual collection with all products
       collection = {
         id: 'all-products',
-        title: 'All Treasures',
+        title: 'Shop all',
         handle: 'all',
-        description: 'Every handmade treasure in one place',
-        descriptionHtml: '<p>Every handmade treasure in one place</p>',
+        description: 'Everything in the shop',
+        descriptionHtml: '<p>Everything in the shop</p>',
         image: null,
         products: productsData.products,
       };

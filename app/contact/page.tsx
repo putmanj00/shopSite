@@ -133,7 +133,7 @@ export default function ContactPage() {
                                     Send Message
                                 </Button>
                                 <p className="text-earth/60 text-xs text-center">
-                                    We typically respond within 24 hours.
+                                    We reply within 2 business days, usually sooner.
                                 </p>
                             </form>
                         </div>

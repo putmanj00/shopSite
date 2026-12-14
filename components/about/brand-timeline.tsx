@@ -4,42 +4,14 @@ interface TimelineEvent {
     description: string;
 }
 
+// Only facts James has confirmed (Dec 14): the shop started in 2021.
+// The old 2018–2026 entries were invented and are gone.
+// TODO(james): add a "Where we're headed" entry once you've written it.
 const events: TimelineEvent[] = [
     {
-        year: '2018',
-        title: 'A Seed is Planted',
-        description:
-            'Wildenflower began at a local crystal and artisan market, born from a passion for handcrafted treasures and spiritual connection.',
-    },
-    {
-        year: '2019',
-        title: 'Roots Take Hold',
-        description:
-            'Expanded our handmade collection to include leather goods and bohemian jewelry, finding our full range.',
-    },
-    {
-        year: '2020',
-        title: 'Blooming Online',
-        description:
-            'Launched our digital home, bringing handcrafted treasures to people across the country.',
-    },
-    {
-        year: '2022',
-        title: 'Sustainable Spirit',
-        description:
-            'Committed to ethical sourcing and earth-friendly practices, honoring the natural world that inspires us.',
-    },
-    {
-        year: '2024',
-        title: 'A Growing Garden',
-        description:
-            'Our collection and community grew, with new designs and deeper craft in every category.',
-    },
-    {
-        year: '2026',
-        title: 'Ever Untamed',
-        description:
-            'Continuing to bloom wild and free, expanding our collection while staying true to our roots.',
+        year: '2021',
+        title: 'The shop starts',
+        description: "Wildenflower started in 2021. We're a family shop in Northern Kentucky.",
     },
 ];
 
@@ -49,7 +21,7 @@ export default function BrandTimeline() {
             <div className="container mx-auto px-4">
                 <div className="text-center mb-12">
                     <h2 className="text-3xl font-bold text-ink-brown sm:text-4xl font-heading">
-                        The Wildenflower Story
+                        Our story
                     </h2>
                 </div>
 

@@ -98,19 +98,16 @@ check('blank text values collapse to null', () => {
   assert.equal(e.maker, null);
 });
 
-check('soldStateLabel never invents a restock promise', () => {
-  // Explicit small-run may promise a return; nothing else may (Codex P1).
-  assert.equal(
-    soldStateLabel(parseEntry(product([mf('edition', 'small_run')]))),
-    'Returns to the field soon'
-  );
-  assert.equal(
-    soldStateLabel(parseEntry(product([mf('edition', 'one_of_one')]))),
-    'Sold — one of one'
-  );
-  // Unknown edition AND the zero-metafield fallback → neutral, no restock promise.
-  assert.equal(soldStateLabel(parseEntry(product([mf('edition', 'limited')]))), 'Sold out');
-  assert.equal(soldStateLabel(parseEntry(product(undefined))), 'Sold out');
+check('soldStateLabel is "Found a home" for every sold piece (fix 9)', () => {
+  // Every piece is one of a kind: no restock promise, no stock wording.
+  for (const fields of [
+    [mf('edition', 'small_run')],
+    [mf('edition', 'one_of_one')],
+    [mf('edition', 'limited')],
+    undefined,
+  ]) {
+    assert.equal(soldStateLabel(parseEntry(product(fields))), 'Found a home');
+  }
 });
 
 check('formatEntryNo renders № prefix or empty string', () => {

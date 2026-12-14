@@ -146,7 +146,7 @@ export default function CartDrawer() {
                 Wildenflower
               </p>
               <h2 className="text-xl font-bold text-white font-heading leading-tight">
-                Your Gathering
+                Your cart
                 {!isEmpty && (
                   <span className="ml-2 text-base font-normal text-parchment/70">
                     ({cart?.totalQuantity} {cart?.totalQuantity === 1 ? 'item' : 'items'})
@@ -182,13 +182,13 @@ export default function CartDrawer() {
                 )}
               </div>
               <h3 className="text-xl font-semibold text-forest font-heading mb-2">
-                Your basket is empty
+                Your cart is empty
               </h3>
               <p className="text-earth mb-6 max-w-xs leading-relaxed">
-                Wander the shop and find something made for you.
+                Everything in the shop is one of a kind.
               </p>
               <Button href="/collections/all" onClick={closeCart} variant="primary">
-                Explore the Shop
+                Shop now
               </Button>
             </div>
           ) : (

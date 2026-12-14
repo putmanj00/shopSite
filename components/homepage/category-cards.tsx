@@ -6,53 +6,52 @@ interface Category {
   title: string;
   description: string;
   image: string;
-  imageClassName?: string;
-  cardClassName?: string;
+  alt: string;
 }
 
 // The 5 launch categories (see AGENTS.md) — handles must match Shopify collections.
 // Ceramics deferred (C2 2026-06-14): not a launch line yet; re-add when the
 // 'ceramics' collection exists in Shopify.
+// Real product photos (decision 4, Dec 14 brief) — taken from each product's own
+// image in the store, cropped to the 3:4 plate. No AI art on the cards.
+//   Tie-Dye: Tie-Dye Tee No. 01 (mushroom) · Leather: Rainbow LOVE card wallet
+//   Jewelry: Sunstone Pendant, oval · Crystals: Amethyst Bead Bracelet
+//   Artwork: snails and mushrooms ink drawing
 const categories: Category[] = [
   {
     handle: 'tie-dye',
     title: 'Tie-Dye',
     description: 'Hand-dyed in small batches. Each piece blooms differently.',
-    image: '/assets/images/icons/categories/icon-sunburst-v2.png',
-    imageClassName: 'object-cover',
-    cardClassName: 'bg-[#EFE8D6]',
+    image: '/assets/images/categories/tie-dye.jpg',
+    alt: 'Tie-dye tee with a mushroom design',
   },
   {
     handle: 'leather',
     title: 'Leather',
     description: 'Tooled by hand, worn for decades.',
-    image: '/assets/images/icons/categories/icon-leather-v2.png',
-    imageClassName: 'object-0',
-    cardClassName: 'bg-[#EFE8D6]',
+    image: '/assets/images/categories/leather.jpg',
+    alt: 'Rainbow leather card wallet with the word LOVE',
   },
   {
     handle: 'jewelry',
     title: 'Jewelry',
     description: 'Foraged shapes, gathered light.',
-    image: '/assets/images/icons/categories/icon-jewelry.jpeg',
-    imageClassName: 'object-0',
-    cardClassName: 'bg-[#EFE8D6]',
+    image: '/assets/images/categories/jewelry.jpg',
+    alt: 'Oval sunstone pendant',
   },
   {
     handle: 'crystals',
     title: 'Crystals',
     description: 'Earth-kept for years. Yours now.',
-    image: '/assets/images/icons/categories/icon-crystal-v2.jpeg',
-    imageClassName: 'object-0',
-    cardClassName: 'bg-[#EFE8D6]',
+    image: '/assets/images/categories/crystals.jpg',
+    alt: 'Amethyst bead bracelet',
   },
   {
     handle: 'artwork',
     title: 'Artwork',
-    description: 'Original pieces — no prints, no copies.',
-    image: '/assets/images/icons/categories/icon-artwork.png',
-    imageClassName: 'object-0',
-    cardClassName: 'bg-[#EFE8D6]',
+    description: 'Ink drawings by us, sold as prints and stickers.',
+    image: '/assets/images/categories/artwork.jpg',
+    alt: 'Ink drawing of snails and mushrooms',
   },
 ];
 
@@ -66,13 +65,13 @@ function CategoryPlate({ category, index }: { category: Category; index: number 
   return (
     <Link href={`/collections/${category.handle}`} className="group block">
       <div
-        className={`relative aspect-[3/4] overflow-hidden rounded-sm border border-gold/50 ${category.cardClassName || 'bg-parchment-deep'}`}
+        className="relative aspect-[3/4] overflow-hidden rounded-sm border border-gold/50 bg-parchment-deep"
       >
         <Image
           src={category.image}
-          alt=""
+          alt={category.alt}
           fill
-          className={`motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03] ${category.imageClassName || 'object-cover'}`}
+          className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
         />
       </div>

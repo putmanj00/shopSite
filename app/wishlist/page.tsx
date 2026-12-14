@@ -33,7 +33,7 @@ export default function WishlistPage() {
                     Browse our collections and tap the heart icon to save products you love.
                 </p>
                 <Button href="/collections/all" variant="primary" size="lg" className="hover:scale-105">
-                    Wander the Shop
+                    Shop now
                 </Button>
             </div>
         );

@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     template: '%s | Wildenflower',
   },
   description:
-    'Made by hand. Found by heart. Wildenflower offers tie-dye apparel, leather goods, handcrafted jewelry, and original art — each piece made with care, found by the person it was meant for.',
+    'Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals.',
   keywords: [
     'tie-dye',
     'leather goods',
@@ -71,6 +71,15 @@ export const metadata: Metadata = {
   authors: [{ name: 'Wildenflower' }],
   creator: 'Wildenflower',
   manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: '/favicon-16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
@@ -89,13 +98,13 @@ export const metadata: Metadata = {
     siteName: 'Wildenflower',
     title: 'Wildenflower | Tie-Dye, Leather Goods, Jewelry & Art',
     description:
-      'Made by hand. Found by heart. Tie-dye, leather goods, handcrafted jewelry, and original art crafted with care.',
+      'Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals.',
     images: [
       {
         url: '/assets/images/logo/logo-OG.png',
         width: 1200,
         height: 630,
-        alt: 'Wildenflower — Made by hand. Found by heart.',
+        alt: 'Wildenflower logo',
       },
     ],
   },
@@ -103,7 +112,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Wildenflower | Tie-Dye, Leather Goods, Jewelry & Art',
     description:
-      'Made by hand. Found by heart. Tie-dye, leather goods, jewelry, and original art from Wildenflower.',
+      'Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals.',
     images: ['/assets/images/logo/logo-OG.png'],
   },
   robots: {

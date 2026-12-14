@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 const footerLinks = {
   shop: [
-    { name: 'All Treasures', href: '/collections/all' },
+    { name: 'Shop all', href: '/collections/all' },
     { name: 'Tie-Dye', href: '/collections/tie-dye' },
     { name: 'Leather', href: '/collections/leather' },
     { name: 'Jewelry', href: '/collections/jewelry' },

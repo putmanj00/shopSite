@@ -6,24 +6,22 @@ import MeetTheMakers from '@/components/about/meet-the-makers';
 import VideoShowcase from '@/components/about/video-showcase';
 import BehindTheScenes from '@/components/about/behind-the-scenes';
 import MissionValues from '@/components/about/mission-values';
-import Sustainability from '@/components/about/sustainability';
-import PressMentions from '@/components/about/press-mentions';
 
 export const metadata: Metadata = {
     title: 'Our Story',
     description:
-        'Born from a love of the untamed. Discover the Wildenflower story, meet the makers, and explore our commitment to handpicked treasures crafted with intention.',
+        'Meet the family behind Wildenflower. We make tie-dye, leather, ink drawings and most of our jewelry ourselves in Northern Kentucky.',
     openGraph: {
         title: 'Our Story | Wildenflower',
         description:
-            'Born from a love of the untamed. Discover the Wildenflower story and meet the makers.',
+            'Meet the family behind Wildenflower.',
         type: 'website',
         images: [
             {
                 url: '/assets/images/logo/logo-OG.png',
                 width: 1200,
                 height: 630,
-                alt: 'Wildenflower — Made by hand. Found by heart.',
+                alt: 'Wildenflower logo',
             },
         ],
     },
@@ -31,7 +29,7 @@ export const metadata: Metadata = {
         card: 'summary_large_image',
         title: 'Our Story | Wildenflower',
         description:
-            'Born from a love of the untamed. Discover the Wildenflower story and meet the makers.',
+            'Meet the family behind Wildenflower.',
     },
 };
 
@@ -68,11 +66,6 @@ export default function AboutPage() {
                 />
             </div>
 
-            {/* Sustainability */}
-            <Sustainability />
-
-            {/* Press Mentions — hidden until press coverage exists */}
-            {/* <PressMentions /> */}
         </>
     );
 }

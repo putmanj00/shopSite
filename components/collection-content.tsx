@@ -18,6 +18,12 @@ import {
   productMatchesFilters,
 } from '@/lib/category-filters';
 import { isShowableProduct } from '@/lib/product-filters';
+import {
+  isApparelCollection,
+  readSizePreference,
+  sizeToRestore,
+  writeSizePreference,
+} from '@/lib/size-preference';
 import type { ShopifyCollection } from '@/types/shopify';
 
 interface CollectionContentProps {
@@ -58,6 +64,13 @@ export default function CollectionContent({
       : undefined;
   }, [collection]);
   const hasSpecificFilters = hasCategoryFilters(collection.handle);
+
+  // Fix 5: tees and onesies — pick a size once, keep it while browsing.
+  const isApparel = isApparelCollection(collection.handle);
+  const sizeOptions = useMemo(
+    () => (isApparel ? categoryConfig?.filters.find((f) => f.id === 'size')?.options ?? [] : []),
+    [isApparel, categoryConfig]
+  );
 
   // Parse category-specific filters from URL
   const categoryFilters = useMemo(() => {
@@ -211,9 +224,23 @@ export default function CollectionContent({
     [router, pathname, urlSearchParams]
   );
 
+  // Re-apply the remembered size on arrival (a size already in the URL wins).
+  const sizeRestoredRef = useRef(false);
+  useEffect(() => {
+    if (sizeRestoredRef.current || sizeOptions.length === 0) return;
+    sizeRestoredRef.current = true;
+    const restore = sizeToRestore(
+      searchParams.size,
+      readSizePreference(),
+      sizeOptions.map((o) => o.value)
+    );
+    if (restore) updateSearchParams({ size: restore });
+  }, [sizeOptions, searchParams.size, updateSearchParams]);
+
   // Handle category filter changes
   const handleCategoryFilterChange = useCallback(
     (filterId: string, values: string[]) => {
+      if (filterId === 'size' && isApparel) writeSizePreference(values);
       updateSearchParams({ [filterId]: values.join(',') });
       const filterLabel = categoryConfig?.filters.find((f) => f.id === filterId)?.label || filterId;
       if (values.length > 0) {
@@ -222,14 +249,15 @@ export default function CollectionContent({
         announceChange(`${filterLabel} filter cleared.`);
       }
     },
-    [updateSearchParams, categoryConfig, announceChange]
+    [updateSearchParams, categoryConfig, announceChange, isApparel]
   );
 
   const clearFilters = useCallback(() => {
+    if (isApparel) writeSizePreference([]);
     router.replace(pathname, { scroll: false });
     setSearchQuery('');
     announceChange('All filters cleared.');
-  }, [router, pathname, announceChange]);
+  }, [router, pathname, announceChange, isApparel]);
 
   // Check for active filters
   const hasActiveFilters = useMemo(() => {
@@ -390,6 +418,47 @@ export default function CollectionContent({
 
         {/* Product Grid */}
         <div className="flex-1" id="product-grid">
+          {/* Size quick-pick (fix 5): near the top of the list, remembered across visits. */}
+          {sizeOptions.length > 0 && (
+            <div className="mb-5" role="group" aria-labelledby="size-pick-label">
+              <p id="size-pick-label" className="text-sm font-semibold text-ink-brown mb-2">
+                Your size
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  aria-pressed={!categoryFilters.size?.length}
+                  onClick={() => handleCategoryFilterChange('size', [])}
+                  className={`min-h-11 px-4 rounded-lg border text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 ${
+                    !categoryFilters.size?.length
+                      ? 'bg-forest border-forest text-cream'
+                      : 'bg-cream border-ink-brown/40 text-ink-brown hover:border-forest'
+                  }`}
+                >
+                  All sizes
+                </button>
+                {sizeOptions.map((option) => {
+                  const selected = categoryFilters.size?.includes(option.value) ?? false;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => handleCategoryFilterChange('size', [option.value])}
+                      className={`min-h-11 px-4 rounded-lg border text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 ${
+                        selected
+                          ? 'bg-forest border-forest text-cream'
+                          : 'bg-cream border-ink-brown/40 text-ink-brown hover:border-forest'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Results Count */}
           <div className="mb-4 text-sm text-earth" aria-live="polite">
             Showing {paginatedProducts.length} of {filteredProducts.length}{' '}

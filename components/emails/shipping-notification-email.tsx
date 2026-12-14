@@ -49,7 +49,7 @@ export function ShippingNotificationEmail({
       </h1>
 
       <p style={{ textAlign: 'center', color: '#64748b', marginBottom: '32px' }}>
-        Great news, {firstName}! Your handcrafted treasures have shipped and are heading your way.
+        Great news, {firstName}! Your order has shipped and are heading your way.
       </p>
 
       {/* Tracking info card */}

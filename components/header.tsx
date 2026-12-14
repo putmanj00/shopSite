@@ -78,16 +78,16 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             <MobileDrawer navItems={navItems} />
             {/* Logo */}
             <Link href="/" className="flex items-center">
-              <div className="relative h-12 w-12">
-                <Image
-                  src="/assets/images/logo/logo-mark.png"
-                  alt="Wildenflower"
-                  fill
-                  className="object-contain"
-                  sizes="48px"
-                  loading="eager"
-                />
-              </div>
+              {/* Rectangle mark, one colour (cream on the forest header). */}
+              <Image
+                src="/assets/images/logo/wildenflower-logo-rect.svg"
+                alt="Wildenflower"
+                width={66}
+                height={40}
+                className="h-10 w-auto"
+                loading="eager"
+                unoptimized
+              />
             </Link>
           </div>
 
@@ -158,10 +158,18 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1 sm:gap-4">
             <div className="hidden lg:block">
               <CurrencySelector />
             </div>
+
+            {/* Shop all — visible in the header on every page, at every width (fix 8) */}
+            <Link
+              href="/collections/all"
+              className="min-h-11 px-2 flex items-center text-sm sm:text-base font-medium text-parchment hover:text-gold whitespace-nowrap transition-colors"
+            >
+              Shop all
+            </Link>
 
             {/* Search — visible at all widths, routes to the searchable catalog */}
             <Link
@@ -214,7 +222,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             {isMounted && isAuthenticated ? (
               <Link
                 href="/account"
-                className="min-w-11 min-h-11 p-2 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
+                className="hidden sm:flex min-w-11 min-h-11 p-2 items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
                 aria-label="Account"
               >
                 <svg
@@ -234,7 +242,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             ) : (
               <Link
                 href="/login"
-                className="min-h-11 px-3 flex items-center text-sm font-medium text-parchment hover:text-gold transition-colors"
+                className="hidden sm:flex min-h-11 px-3 items-center text-sm font-medium text-parchment hover:text-gold transition-colors"
               >
                 Sign In
               </Link>

@@ -27,7 +27,7 @@ export const onlineStoreSchema = {
   '@type': 'OnlineStore',
   name: 'Wildenflower',
   description:
-    'Made by hand. Found by heart. Handcrafted tie-dye, leather goods, jewelry, crystals, and original art from Northern Kentucky.',
+    'Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals.',
   url: SITE_URL,
   areaServed: 'Northern Kentucky',
   priceRange: '$$',
@@ -45,7 +45,7 @@ export const organizationSchema = {
   name: 'Wildenflower',
   url: SITE_URL,
   description:
-    'Made by hand. Found by heart. Handcrafted goods from independent artisans.',
+    'Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals.',
   sameAs: ['https://instagram.com/wildenflower/'],
 };
 

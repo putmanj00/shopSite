@@ -18,10 +18,10 @@ interface EnhancedHeroProps {
 }
 
 export default function EnhancedHero({
-  heading = 'Made by hand. Found by heart.',
-  subheading = 'Gathered from maker hands and meadow roots. Every piece finds the heart that needs it.',
+  heading = 'Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals.',
+  subheading,
   ctas = [
-    { label: 'Wander the Shop', href: '/collections/all', variant: 'primary' },
+    { label: 'Shop now', href: '/collections/all', variant: 'primary' },
     { label: 'Our Story', href: '/about', variant: 'secondary' },
   ],
   backgroundImage = '/images/hero-background.png',
@@ -67,11 +67,18 @@ export default function EnhancedHero({
         aria-hidden="true"
       />
 
+      {/* Bottom edge: a plain fade into the parchment section below.
+          No line, border or flower strip between hero and category cards. */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-24 md:h-32 bg-gradient-to-b from-transparent to-parchment pointer-events-none"
+        aria-hidden="true"
+      />
+
       {/* Content — parchment card floating left */}
       <div className="relative z-10 container mx-auto px-4 py-16 md:py-24">
         <div className="max-w-xl bg-parchment/90 backdrop-blur-sm border border-gold/50 rounded-2xl shadow-xl p-8 md:p-10">
           <span className="catalog-label text-ink-brown/80">The Wildenflower Field Journal</span>
-          <h1 className="mt-4 text-4xl md:text-5xl font-bold text-forest leading-tight mb-4 font-heading">
+          <h1 className="mt-4 text-3xl md:text-4xl font-bold text-forest leading-tight mb-6 font-heading">
             {heading}
           </h1>
 

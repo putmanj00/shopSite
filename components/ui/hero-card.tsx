@@ -26,7 +26,7 @@ export function HeroCard({
                             onClick={onExploreClick}
                             className="px-6 py-2 bg-primary-600 text-white rounded-full font-medium hover:bg-primary-700 transition-colors"
                         >
-                            Wander the Shop
+                            Shop now
                         </button>
                     </div>
                 )}
