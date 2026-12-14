@@ -42,7 +42,7 @@ export default function ShippingReturnsPage() {
             {/* Returns Policy */}
             <section className="bg-parchment py-12 lg:py-16">
                 <div className="container mx-auto px-4 max-w-3xl">
-                    <span className="catalog-label text-ink-brown/80">The Field Guarantee</span>
+                    <span className="catalog-label text-ink-brown/80">Returns</span>
                     <h2 className="mt-3 text-2xl font-bold font-heading text-ink-brown mb-6">
                         Returns
                     </h2>

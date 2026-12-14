@@ -12,7 +12,7 @@ const legalPages = {
         description: 'Terms governing use of the Wildenflower store.',
     },
     'refund-policy': {
-        title: 'Artisan Guarantee & Returns',
+        title: 'Returns Policy',
         description: 'Wildenflower refund and return policy — 14-day window, handmade item guidelines.',
     },
 } as const;
