@@ -113,7 +113,7 @@ export default function ContactPage() {
                                         <option value="">Select a topic...</option>
                                         <option value="order">Order Question</option>
                                         <option value="product">Product Inquiry</option>
-                                        <option value="returns">Returns & Exchanges</option>
+                                        <option value="returns">Returns</option>
                                         <option value="wholesale">Wholesale / Partnerships</option>
                                         <option value="other">Other</option>
                                     </select>

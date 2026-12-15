@@ -74,9 +74,8 @@ export default function ShippingReturnsPage() {
                         <div>
                             <h3 className="font-semibold text-ink-brown mb-2">Exchanges</h3>
                             <p className="text-earth text-sm leading-relaxed">
-                                Need a different size within the 14-day window? Email us and we&apos;ll help. Because
-                                most pieces are one of a kind, an exact swap isn&apos;t always possible — we&apos;ll
-                                find the closest fit or process a return.
+                                We don&apos;t do exchanges. If something isn&apos;t right, you can return an unworn
+                                piece within 14 days and place a new order.
                             </p>
                         </div>
                         <div>

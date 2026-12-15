@@ -174,12 +174,9 @@ export default function CartDrawer() {
                   />
                 )}
               </div>
-              <h3 className="text-xl font-semibold text-forest font-heading mb-2">
+              <h3 className="text-xl font-semibold text-forest font-heading mb-6">
                 Your cart is empty
               </h3>
-              <p className="text-earth mb-6 max-w-xs leading-relaxed">
-                Everything in the shop is one of a kind.
-              </p>
               <Button href="/collections/all" onClick={closeCart} variant="primary">
                 Shop now
               </Button>

@@ -11,7 +11,7 @@ export const faqItems: FaqItem[] = [
   {
     id: '1',
     question: 'What makes Wildenflower products unique?',
-    answer: 'We make the tie-dye, the leather, the ink drawings and most of the jewelry ourselves in Northern Kentucky. The crystals, stone carvings and some gemstone bracelets are carved by craftspeople overseas.',
+    answer: 'We make the tie-dye, the leather, the ink drawings and most of the jewelry ourselves in Northern Kentucky.',
     category: 'Getting Started',
   },
   {
@@ -47,8 +47,8 @@ export const faqItems: FaqItem[] = [
   },
   {
     id: '7',
-    question: 'Can I exchange an item?',
-    answer: 'Absolutely! We are happy to help with exchanges. Simply initiate a return and place a new order for the item you would like. If you need help choosing, our team is always available to assist.',
+    question: 'Do you do exchanges?',
+    answer: "We don't do exchanges. Unworn pieces can be returned within 14 days. Full details on Shipping & Returns.",
     category: 'Returns',
   },
 ];

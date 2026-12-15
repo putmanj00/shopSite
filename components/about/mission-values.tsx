@@ -24,7 +24,7 @@ const values: Value[] = [
         ),
         title: 'Made by Us',
         description:
-            'We make the tie-dye, leather, ink drawings and most of the jewelry ourselves. Our crystals, stone carvings and some gemstone bracelets are carved by craftspeople overseas.',
+            'We make the tie-dye, leather, ink drawings and most of the jewelry ourselves.',
     },
     {
         icon: (
