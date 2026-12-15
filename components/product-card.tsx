@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { ShopifyProduct } from '@/types/shopify';
 import { isProductOnSale } from '@/lib/shopify-helpers';
 import { normalizeVendor } from '@/lib/product-filters';
-import { parseEntry, formatEntryNo, soldStateLabel } from '@/lib/product-entry';
+import { parseEntry, soldStateLabel } from '@/lib/product-entry';
 import Price from '@/components/price';
 import { useQuickViewStore } from '@/lib/quick-view-store';
 import WishlistButton from './wishlist-button';
@@ -45,7 +45,6 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
 
   // Entry model — nullable; renders sanely when a product has no metafields.
   const entry = parseEntry(product);
-  const entryLabel = formatEntryNo(entry.entryNo);
   const soldOut = !product.availableForSale;
 
   // Stretched-link card (Modern Web Guidance: card): the title is the only
@@ -92,11 +91,6 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
 
       {/* Entry body — no white box; text sits on the page. */}
       <div className="flex flex-grow flex-col gap-1.5 px-1 pt-3">
-        {entryLabel && (
-          <span className="text-[11px] uppercase tracking-[0.2em] text-gold-ink">
-            Entry {entryLabel}
-          </span>
-        )}
         <h3
           className={`font-heading font-semibold leading-tight text-ink-brown group-hover:text-terracotta ${
             twoUp ? 'text-base sm:text-xl' : 'text-xl'

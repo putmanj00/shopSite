@@ -61,10 +61,8 @@ test.describe('Cart drawer on a phone-sized screen', { tag: '@full' }, () => {
     // that a rendered eyebrow is well-formed (never a bare "№" / dangling
     // "Entry"). The deterministic null→empty fallback is covered in
     // scripts/product-entry.test.ts, not against mutable Shopify data.
-    const entryEyebrow = drawer.getByTestId('cart-entry-no');
-    if (await entryEyebrow.count()) {
-      await expect(entryEyebrow.first()).toHaveText(/Entry № \d+/);
-    }
+    // No "Entry №" eyebrow any more (Dec 14): the title already says "No. 01".
+    await expect(drawer.getByText(/Entry №/)).toHaveCount(0);
 
     // Regression guard (drawer items pane collapsing to 0 height behind the
     // tall pinned footer on short viewports): the Remove control and the

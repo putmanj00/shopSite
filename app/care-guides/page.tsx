@@ -46,7 +46,7 @@ export default function CareGuidesPage() {
                 backgroundImage="/assets/images/headers/botanical-header-blog.png"
                 label="Care Guides"
                 title="Caring for Your Pieces"
-                subtitle="Every Wildenflower piece is handmade to be kept. A little care keeps the leather supple, the dye vivid, and the metal bright for years to come."
+                subtitle="A little care keeps the leather supple, the dye bright, and the metal shiny."
             />
 
             {/* Jump nav */}

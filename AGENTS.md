@@ -1,13 +1,23 @@
 # Wildenflower shopSite — Agent Instructions
 
-## Brand Identity — Field journal frame
+## Copy rule — plain wording (James, 2026-12-14; overrides the frame below)
+All user-facing text is plain and factual. The "field journal" frame below is a
+*visual* style only — never put its vocabulary in copy. Banned in visible text,
+labels, headings and metadata: "Plate I/II…", "Entry №", "Field Journal", "Field Log",
+"Find Your Wild", "Find Us in the Wild", "Freshly Gathered", "gathered", "catalogued",
+"returns to the field", "treasures", "pour our hearts", "artisans", "intention",
+"wild-crafted", "made slowly", the tagline "Made by hand. Found by heart.", lifetime
+repair, and free-shipping thresholds. Don't invent facts (years, shipping, makers,
+press, practices): ask James. Source of truth for wording: the Dec 14 brief (PR #161).
+
+## Brand Identity — Field journal frame (visual only; see Copy rule)
 Canonical vocabulary lives in `../CONTEXT.md` (glossary); these rules derive from it.
 Frame: a naturalist's field journal — sunlit, alive, wild-gathered. Every product is an
 entry found in the field and catalogued with care. The site is the journal, not the
 entries: chrome stays quiet, product photography carries the color.
 
-Kept from the old brand: name Wildenflower, tagline "Made by Hand. Found by Heart.",
-line-art poppy logo. Everything else below is the 2026-06 overhaul.
+Kept from the old brand: name Wildenflower (tagline cut 2026-12-14),
+mushroom logo (2026-12-14). Everything else below is the 2026-06 overhaul.
 
 Two registers (every surface belongs to exactly one):
 - **Open Field** (light): parchment #F5EDD6 base — browse/read/buy surfaces

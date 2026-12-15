@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { blogPosts } from '@/data/blog-posts';
 
 export const metadata: Metadata = {
-    title: 'Journal',
+    title: 'Blog',
     description: 'Stories from Wildenflower. Coming soon.',
 };
 
@@ -27,10 +27,10 @@ export default function BlogPage() {
                 <div className="relative container mx-auto px-4 py-24 lg:py-32">
                     <div className="max-w-3xl">
                         <span className="text-gold font-medium text-sm uppercase tracking-wider">
-                            The Journal
+                            Blog
                         </span>
                         <h1 className="mt-4 text-4xl font-bold font-heading sm:text-5xl lg:text-6xl leading-tight">
-                            Stories & Inspiration
+                            Stories from Wildenflower
                         </h1>
                         <p className="mt-6 text-xl text-parchment/80 leading-relaxed">
                             Coming soon.

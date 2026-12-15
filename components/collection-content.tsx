@@ -583,7 +583,7 @@ export default function CollectionContent({
               <p className="mt-2 text-earth">
                 {hasActiveFilters
                   ? 'Try adjusting your filters or search query'
-                  : 'New pieces are being gathered. Check back soon!'}
+                  : 'Nothing here yet. Check back soon.'}
               </p>
               {hasActiveFilters && (
                 <Button

@@ -83,7 +83,7 @@ export default function Home() {
       </div>
 
 
-      {/* Find Us in the Wild — upcoming markets */}
+      {/* Markets and events — upcoming markets */}
       <FindUsInTheWild />
 
       {/* Instagram Gallery */}

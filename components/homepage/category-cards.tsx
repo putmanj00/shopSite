@@ -55,13 +55,12 @@ const categories: Category[] = [
   },
 ];
 
-const PLATE_NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 
-// Each category is a captioned specimen plate, as in a naturalist's field journal:
+// Each category card: real product photo, plain title and one plain line.
 // the illustration framed on its own, the caption below it. No dark scrim over the art,
 // and the description is always visible (it used to appear on hover only, so touch
 // visitors never saw it).
-function CategoryPlate({ category, index }: { category: Category; index: number }) {
+function CategoryPlate({ category }: { category: Category }) {
   return (
     <Link href={`/collections/${category.handle}`} className="group block">
       <div
@@ -75,10 +74,7 @@ function CategoryPlate({ category, index }: { category: Category; index: number 
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
         />
       </div>
-      <p className="catalog-label text-ink-brown/70 mt-4">
-        Plate {PLATE_NUMERALS[index]}
-      </p>
-      <h3 className="font-heading text-2xl text-ink-brown mt-2 group-hover:text-terracotta transition-colors">
+      <h3 className="font-heading text-2xl text-ink-brown mt-4 group-hover:text-terracotta transition-colors">
         {category.title}
       </h3>
       <p className="text-earth text-sm mt-1">{category.description}</p>
@@ -93,23 +89,20 @@ export default function CategoryCards() {
         {/* Header */}
         <div className="text-center mb-10">
           <h2 className="text-3xl font-bold text-forest sm:text-4xl font-heading">
-            Find Your Wild
+            Shop by category
           </h2>
-          <p className="mt-2 text-lg text-ink-brown max-w-2xl mx-auto">
-            Shop by category.
-          </p>
         </div>
 
         {/* Category Grid */}
         {/* Flex-wrap so an odd plate centers instead of leaving an orphan gap.
             Widths subtract the gaps: gap-x-4 = 1rem, sm:gap-x-6 = 1.5rem. */}
         <ul className="flex flex-wrap justify-center gap-x-4 gap-y-10 sm:gap-x-6">
-          {categories.map((category, index) => (
+          {categories.map((category) => (
             <li
               key={category.handle}
               className="w-[calc((100%-1rem)/2)] sm:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-6rem)/5)]"
             >
-              <CategoryPlate category={category} index={index} />
+              <CategoryPlate category={category} />
             </li>
           ))}
         </ul>

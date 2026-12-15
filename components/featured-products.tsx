@@ -8,7 +8,7 @@ function EmptyProducts() {
     <section className="container mx-auto px-4 py-16">
       <div className="text-center">
         <h2 className="mb-4 text-3xl font-bold text-forest font-heading">
-          Freshly Gathered
+          Featured
         </h2>
         <p className="text-earth">
           No products available at the moment. Check back soon!
@@ -58,9 +58,8 @@ export default async function FeaturedProducts() {
     <section className="container mx-auto px-4 py-16">
       <div className="mb-8 flex items-end justify-between">
         <div>
-          <span className="catalog-label text-ink-brown/80">The Latest Finds</span>
-          <h2 className="mt-3 text-3xl font-bold text-forest md:text-4xl font-heading">
-            Freshly Gathered
+          <h2 className="text-3xl font-bold text-forest md:text-4xl font-heading">
+            Featured
           </h2>
         </div>
         <Link

@@ -6,7 +6,7 @@ import type { ShopifyProduct, ShopifyProductVariant } from '@/types/shopify';
 import { normalizeVendor } from '@/lib/product-filters';
 import { productFacets } from '@/lib/category-filters';
 
-import { parseEntry, formatEntryNo, isOneOfOne, soldStateLabel } from '@/lib/product-entry';
+import { parseEntry, isOneOfOne, soldStateLabel } from '@/lib/product-entry';
 import TeeMeasurements from '@/components/tee-measurements';
 import Price from '@/components/price';
 import VariantSelector from '@/components/variant-selector';
@@ -32,7 +32,6 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   // small-run keeps variant chips. Empty entry → renders as before (fallback).
   const entry = parseEntry(product);
   const oneOfOne = isOneOfOne(entry);
-  const entryLabel = formatEntryNo(entry.entryNo);
   const facets = productFacets(product.tags, product.productType);
 
   // Determine if this product type should show size guide
@@ -56,9 +55,6 @@ export default function ProductInfo({ product }: ProductInfoProps) {
     <div className="space-y-6">
       {/* Product Title */}
       <div>
-        {entryLabel && (
-          <span className="catalog-label text-gold-ink mb-3">Entry {entryLabel}</span>
-        )}
         <h1 className="text-3xl sm:text-4xl font-bold text-ink-brown mb-2">
           {product.title}
         </h1>
@@ -151,11 +147,11 @@ export default function ProductInfo({ product }: ProductInfoProps) {
         />
       </div>
 
-      {/* Catalogued under — the entry's facets, each a link to its filtered
+      {/* Browse similar — the product facets, each a link to its filtered
           category. Raw Shopify tags (group:value) never render. */}
       {facets.length > 0 && (
         <div className="border-t border-gold/30 pt-6">
-          <p id="catalogued-under" className="catalog-label text-gold-ink mb-2">Catalogued under</p>
+          <p id="catalogued-under" className="catalog-label text-gold-ink mb-2">Browse similar</p>
           <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink-brown" aria-labelledby="catalogued-under">
             {facets.map((facet, i) => (
               <li key={facet.href} className="flex items-center gap-3">

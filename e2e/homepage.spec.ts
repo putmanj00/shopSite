@@ -19,13 +19,13 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
 
   test('featured products section is visible', async ({ page }) => {
     await expect(
-      page.getByRole('heading', { name: /Freshly Gathered/i })
+      page.getByRole('heading', { name: /^Featured$/i })
     ).toBeVisible();
   });
 
   test('category plates link to all five collections with visible captions', async ({ page }) => {
     const section = page.locator('section', {
-      has: page.getByRole('heading', { name: 'Find Your Wild' }),
+      has: page.getByRole('heading', { name: 'Shop by category' }),
     });
     const plates = section.getByRole('listitem');
     await expect(plates).toHaveCount(5);

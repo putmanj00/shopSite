@@ -76,8 +76,7 @@ export default function EnhancedHero({
       {/* Content — parchment card floating left */}
       <div className="relative z-10 container mx-auto px-4 py-16 md:py-24">
         <div className="max-w-xl bg-parchment/90 backdrop-blur-sm border border-gold/50 rounded-2xl shadow-xl p-8 md:p-10">
-          <span className="catalog-label text-ink-brown/80">The Wildenflower Field Journal</span>
-          <h1 className="mt-4 text-3xl md:text-4xl font-bold text-forest leading-tight mb-6 font-heading">
+          <h1 className="text-3xl md:text-4xl font-bold text-forest leading-tight mb-6 font-heading">
             {heading}
           </h1>
 
