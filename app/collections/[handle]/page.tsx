@@ -180,13 +180,14 @@ export default async function CollectionPage({
       </Suspense>
 
       {handle === 'all' && (
-        <div className="w-full flex justify-center pb-16 pt-8 px-4">
+        <div className="w-full flex justify-center pb-8 pt-8 px-4 md:pb-16">
+          {/* Same fern art with a shorter line, so the ferns and mushrooms read larger. */}
           <Image
-            src="/assets/images/dividers/divider-fern-mushroom.png"
+            src="/assets/images/dividers/divider-fern-mushroom-compact.png"
             alt=""
-            width={400}
-            height={40}
-            className="opacity-70 object-contain"
+            width={642}
+            height={79}
+            className="w-full max-w-[560px] h-auto"
           />
         </div>
       )}
