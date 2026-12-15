@@ -13,7 +13,7 @@ const legalPages = {
     },
     'refund-policy': {
         title: 'Returns Policy',
-        description: 'Wildenflower refund and return policy — 14-day window, handmade item guidelines.',
+        description: 'Wildenflower returns policy: all sales are final.',
     },
 } as const;
 

@@ -49,7 +49,7 @@ export default function BlogPage() {
                 <div className="container mx-auto px-4">
                     {blogPosts.length === 0 && (
                         <p className="text-center text-lg text-earth py-8">
-                            No entries yet. Coming soon.
+                            No posts yet.
                         </p>
                     )}
                     <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto">

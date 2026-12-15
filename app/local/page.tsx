@@ -7,7 +7,7 @@ import { onlineStoreSchema } from '@/lib/structured-data';
 export const metadata: Metadata = {
   title: 'Visit Wildenflower | Northern Kentucky Handmade Shop',
   description:
-    'Wildenflower is a handmade goods shop rooted in Northern Kentucky. Find tie-dye, leather, jewelry, crystals, and artwork — all made by hand.',
+    'Handmade tie-dye, leather and jewelry from Northern Kentucky, plus crystals and ink drawings.',
   openGraph: {
     title: 'Visit Wildenflower | Northern Kentucky Handmade Shop',
     description:

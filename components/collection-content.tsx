@@ -224,18 +224,31 @@ export default function CollectionContent({
     [router, pathname, urlSearchParams]
   );
 
-  // Re-apply the remembered size on arrival (a size already in the URL wins).
-  const sizeRestoredRef = useRef(false);
+  // Search icon/links land here with ?focus=search: put the cursor in the box.
+  const focusSearch = urlSearchParams.get('focus') === 'search';
   useEffect(() => {
-    if (sizeRestoredRef.current || sizeOptions.length === 0) return;
-    sizeRestoredRef.current = true;
+    if (focusSearch) document.getElementById('search-input')?.focus();
+  }, [focusSearch]);
+
+  // Re-apply the remembered size on a plain visit (once per collection; a size,
+  // another filter or a search already in the URL wins).
+  const sizeRestoredForRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (sizeOptions.length === 0 || sizeRestoredForRef.current === collection.handle) return;
+    sizeRestoredForRef.current = collection.handle;
+    const params = new URLSearchParams(urlSearchParams.toString());
+    params.delete('size');
+    params.delete('focus');
+    params.delete('page');
+    params.delete('sort');
     const restore = sizeToRestore(
-      searchParams.size,
+      urlSearchParams.get('size') ?? undefined,
       readSizePreference(),
-      sizeOptions.map((o) => o.value)
+      sizeOptions.map((o) => o.value),
+      params.toString() !== ''
     );
     if (restore) updateSearchParams({ size: restore });
-  }, [sizeOptions, searchParams.size, updateSearchParams]);
+  }, [sizeOptions, collection.handle, urlSearchParams, updateSearchParams]);
 
   // Handle category filter changes
   const handleCategoryFilterChange = useCallback(
@@ -418,44 +431,28 @@ export default function CollectionContent({
 
         {/* Product Grid */}
         <div className="flex-1" id="product-grid">
-          {/* Size quick-pick (fix 5): near the top of the list, remembered across visits. */}
+          {/* Size pick (fix 5): one compact dropdown at the top of the list,
+              remembered across visits. */}
           {sizeOptions.length > 0 && (
-            <div className="mb-5" role="group" aria-labelledby="size-pick-label">
-              <p id="size-pick-label" className="text-sm font-semibold text-ink-brown mb-2">
+            <div className="mb-5 flex items-center gap-3">
+              <label htmlFor="size-pick" className="text-sm font-semibold text-ink-brown">
                 Your size
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  aria-pressed={!categoryFilters.size?.length}
-                  onClick={() => handleCategoryFilterChange('size', [])}
-                  className={`min-h-11 px-4 rounded-lg border text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 ${
-                    !categoryFilters.size?.length
-                      ? 'bg-forest border-forest text-cream'
-                      : 'bg-cream border-ink-brown/40 text-ink-brown hover:border-forest'
-                  }`}
-                >
-                  All sizes
-                </button>
-                {sizeOptions.map((option) => {
-                  const selected = categoryFilters.size?.includes(option.value) ?? false;
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => handleCategoryFilterChange('size', [option.value])}
-                      className={`min-h-11 px-4 rounded-lg border text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 ${
-                        selected
-                          ? 'bg-forest border-forest text-cream'
-                          : 'bg-cream border-ink-brown/40 text-ink-brown hover:border-forest'
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
-              </div>
+              </label>
+              <select
+                id="size-pick"
+                value={categoryFilters.size?.length === 1 ? categoryFilters.size[0] : ''}
+                onChange={(e) =>
+                  handleCategoryFilterChange('size', e.target.value ? [e.target.value] : [])
+                }
+                className="min-h-11 px-3 pr-8 rounded-lg border border-ink-brown/40 bg-cream text-ink-brown text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2"
+              >
+                <option value="">All sizes</option>
+                {sizeOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
           )}
 

@@ -116,7 +116,7 @@ export function getProductAccordionSections(product: {
         <div>
           <h4 class="font-medium text-neutral-900 mb-1">Returns</h4>
           <ul class="list-disc list-inside space-y-1">
-            <li>14-day returns on unworn pieces. Full details on <a href="/shipping-returns" class="underline">Shipping &amp; Returns</a>.</li>
+            <li>All sales are final: no returns or refunds. <a href="/shipping-returns" class="underline">Details</a>.</li>
           </ul>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { PageHero } from '@/components/ui/page-hero';
 
 export const metadata: Metadata = {
     title: 'Shipping & Returns',
-    description: 'Information about our shipping policies, delivery timelines, and easy return process.',
+    description: 'How we ship, and our all-sales-final policy.',
 };
 
 export default function ShippingReturnsPage() {
@@ -13,7 +13,7 @@ export default function ShippingReturnsPage() {
                 backgroundImage="/assets/images/headers/botanical-header-blog.png"
                 label="Policies"
                 title="Shipping & Returns"
-                subtitle="We want you to love every piece. Here's everything you need to know about getting your order and our hassle-free return policy."
+                subtitle="How we ship your order, and our all-sales-final policy."
             />
 
             {/* Shipping Rates */}
@@ -48,41 +48,23 @@ export default function ShippingReturnsPage() {
                     </h2>
                     <div className="bg-cream p-8 rounded-2xl shadow-sm space-y-6">
                         <div>
-                            <h3 className="font-semibold text-ink-brown mb-2">14-Day Returns</h3>
+                            <h3 className="font-semibold text-ink-brown mb-2">All sales are final</h3>
                             <p className="text-earth text-sm leading-relaxed">
-                                You have 14 days from the day your order arrives to request a return. Items must be
-                                unworn, unwashed, and in original condition.
+                                We don&apos;t accept returns or exchanges, and we don&apos;t offer refunds.
                             </p>
                         </div>
                         <div>
                             <h3 className="font-semibold text-ink-brown mb-2">One of a Kind</h3>
                             <p className="text-earth text-sm leading-relaxed">
-                                Many pieces are truly one of a kind. Small differences in dye pattern, color, and
-                                texture between the photo and your piece are natural — they are what make it yours,
-                                not defects.
+                                Many pieces are one of a kind. Small differences in dye pattern, color, and texture
+                                between the photo and your piece are natural, not defects.
                             </p>
                         </div>
                         <div>
-                            <h3 className="font-semibold text-ink-brown mb-2">How to Return</h3>
-                            <ol className="text-earth text-sm leading-relaxed list-decimal list-inside space-y-2">
-                                <li>Email us at <span className="text-primary-700">wildenflowercreations@gmail.com</span> with your order number and a brief note</li>
-                                <li>We reply within 2 business days to confirm your return</li>
-                                <li>Pack the piece securely and ship it back — return shipping is the customer&apos;s unless the item arrived damaged or was our mistake, in which case we cover it</li>
-                                <li>Refund to your original payment method within 5–7 business days of receipt</li>
-                            </ol>
-                        </div>
-                        <div>
-                            <h3 className="font-semibold text-ink-brown mb-2">Exchanges</h3>
+                            <h3 className="font-semibold text-ink-brown mb-2">Questions about an order?</h3>
                             <p className="text-earth text-sm leading-relaxed">
-                                We don&apos;t do exchanges. If something isn&apos;t right, you can return an unworn
-                                piece within 14 days and place a new order.
-                            </p>
-                        </div>
-                        <div>
-                            <h3 className="font-semibold text-ink-brown mb-2">Non-Returnable Items</h3>
-                            <p className="text-earth text-sm leading-relaxed">
-                                Custom or personalized orders, earrings (for hygiene reasons), and final sale items
-                                (marked at purchase) cannot be returned. Gift cards are non-refundable.
+                                Email us at <span className="text-primary-700">wildenflowercreations@gmail.com</span> with
+                                your order number. We reply within 2 business days, usually sooner.
                             </p>
                         </div>
                     </div>

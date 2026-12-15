@@ -66,7 +66,7 @@ const values: Value[] = [
         ),
         title: 'Returns',
         description:
-            '14-day returns on unworn pieces. Full details on Shipping & Returns.',
+            "All sales are final. We don't accept returns or offer refunds.",
     },
 ];
 

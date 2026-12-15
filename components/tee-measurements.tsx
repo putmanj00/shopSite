@@ -20,7 +20,7 @@ export default function TeeMeasurements({ tags }: { tags: string[] }) {
         Chest {m.chestWidth} in across, laid flat. Length {m.bodyLength} in.
       </p>
       <details className="mt-3 text-sm text-earth">
-        <summary className="cursor-pointer font-medium text-ink-brown underline min-h-11 flex items-center">
+        <summary className="cursor-pointer font-medium text-ink-brown underline min-h-11 py-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2">
           All tee sizes
         </summary>
         <table className="mt-2 w-full text-left">
@@ -35,7 +35,7 @@ export default function TeeMeasurements({ tags }: { tags: string[] }) {
           <tbody>
             {Object.entries(TEE_MEASUREMENTS).map(([key, row]) => (
               <tr key={key} className={key === size ? 'font-semibold text-ink-brown' : ''}>
-                <th scope="row" className="py-1 pr-3 font-normal">{row.label}</th>
+                <th scope="row" className={`py-1 pr-3 ${key === size ? 'font-semibold' : 'font-normal'}`}>{row.label}</th>
                 <td className="py-1 pr-3">{row.chestWidth} in</td>
                 <td className="py-1">{row.bodyLength} in</td>
               </tr>

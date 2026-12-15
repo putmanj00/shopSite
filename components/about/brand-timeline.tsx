@@ -68,7 +68,7 @@ export default function BrandTimeline() {
                                         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sage shadow-md">
                                             <span className="h-2 w-2 rounded-full bg-parchment" />
                                         </span>
-                                        <span className="relative z-10 mt-2 bg-parchment px-2 text-sm font-bold text-terracotta">
+                                        <span className="relative z-10 mt-2 bg-parchment px-2 text-sm font-bold text-primary-700">
                                             {event.year}
                                         </span>
                                         {index < events.length - 1 && (
@@ -81,7 +81,7 @@ export default function BrandTimeline() {
                                 </div>
 
                                 {/* Mobile: Year badge */}
-                                <time className="mb-2 text-sm font-bold text-terracotta lg:hidden">
+                                <time className="mb-2 text-sm font-bold text-primary-700 lg:hidden">
                                     {event.year}
                                 </time>
 

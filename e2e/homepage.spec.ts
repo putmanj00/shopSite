@@ -56,11 +56,11 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
 });
 
 test.describe('Shipping & Returns policy', { tag: '@smoke' }, () => {
-  test('publishes 14-day returns and no lifetime-repair promise', async ({ page }) => {
+  test('publishes all-sales-final and no lifetime-repair promise', async ({ page }) => {
     await page.goto('/shipping-returns');
     await expect(page.getByText(/lifetime repair/i)).toHaveCount(0);
     await expect(
-      page.getByRole('heading', { name: /14-Day Returns/i })
+      page.getByRole('heading', { name: /All sales are final/i })
     ).toBeVisible();
   });
 });

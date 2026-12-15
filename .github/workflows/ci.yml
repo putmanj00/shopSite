@@ -56,6 +56,8 @@ jobs:
           npm run test:catalog-lint
           npm run test:catalog-sync
           npm run test:category-filters
+          npm run test:size-preference
+          npm run test:shirt-measurements
           npm run test:sage-text
           npm run test:orders-open
           npm run test:signup

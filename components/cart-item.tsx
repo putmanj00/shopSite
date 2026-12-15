@@ -45,10 +45,6 @@ export default function CartItem({ line }: CartItemProps) {
   const imageUrl = merchandise.image?.url || '/placeholder.png';
   const imageAlt = merchandise.image?.altText || merchandise.product.title;
 
-  // Entry № for the plate language. null (zero-metafield seed catalog) →
-  // empty string → the eyebrow is not rendered at all. Once SHOP-01 data entry
-  // sets `custom.entry_no`, the cart line shows the same № as the PDP/card.
-
   const onSale =
     merchandise.compareAtPrice &&
     parseFloat(merchandise.compareAtPrice.amount) >

@@ -27,16 +27,19 @@ export function parseSizePreference(raw: string | null | undefined): string[] {
 
 /**
  * The size filter to apply on arrival, or null to leave the URL alone.
- * A size already in the URL always wins (shared links, back button), and a
- * remembered size the collection doesn't stock is ignored so the grid never
- * opens empty.
+ * A size already in the URL always wins (shared links, back button). Only a
+ * plain visit is changed: if the URL already carries another filter or a
+ * search (e.g. a "Browse similar" link for onesies), the size is not added,
+ * so it can't combine into an empty grid. A remembered size the collection
+ * has no listing for is ignored.
  */
 export function sizeToRestore(
   urlSize: string | undefined,
   stored: string[],
-  availableSizes: string[]
+  availableSizes: string[],
+  hasOtherFilters = false
 ): string | null {
-  if (urlSize) return null;
+  if (urlSize || hasOtherFilters) return null;
   const usable = stored.filter((s) => availableSizes.includes(s));
   return usable.length > 0 ? usable.join(',') : null;
 }

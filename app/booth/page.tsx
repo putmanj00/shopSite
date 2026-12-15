@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     'Where to find Wildenflower in person: the markets and fairs we bring our booth to.',
 };
 
-// The booth → online funnel: the "Find Us in the Wild" section, promoted from a
+// The booth → online funnel: the "Markets and events" section, promoted from a
 // homepage strip to its own destination so the market ribbon and the mobile Booth
 // tab have somewhere real to point (redesign concept 01, note 01).
 export default function BoothPage() {

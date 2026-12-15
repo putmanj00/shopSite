@@ -6,7 +6,6 @@ import { useCartStore } from '@/lib/cart-store';
 import { useAuthStore } from '@/lib/auth-store';
 import { useWishlistStore } from '@/lib/wishlist-store';
 import { useState, useEffect, useRef } from 'react';
-import CurrencySelector from '@/components/currency-selector';
 import MobileDrawer from '@/components/mobile-drawer';
 import type { NavItem } from '@/lib/shopify-helpers';
 
@@ -77,17 +76,20 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
           <div className="flex items-center gap-2">
             <MobileDrawer navItems={navItems} />
             {/* Logo */}
-            <Link href="/" className="flex items-center">
-              {/* Mushroom-only mark, one colour (cream on the forest header). */}
+            <Link href="/" className="flex items-center gap-1.5 sm:gap-2" aria-label="Wildenflower home">
+              {/* Mushroom mark + wordmark, one colour (cream on the forest header). */}
               <Image
                 src="/assets/images/logo/wildenflower-mushroom.svg"
-                alt="Wildenflower"
+                alt=""
                 width={38}
                 height={44}
-                className="h-11 w-auto"
+                className="h-9 sm:h-11 w-auto"
                 loading="eager"
                 unoptimized
               />
+              <span className="hidden min-[360px]:inline font-heading text-parchment text-lg sm:text-2xl leading-none">
+                Wildenflower
+              </span>
             </Link>
           </div>
 
@@ -159,10 +161,6 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
           </nav>
 
           <div className="flex items-center gap-1 sm:gap-4">
-            <div className="hidden lg:block">
-              <CurrencySelector />
-            </div>
-
             {/* Shop all — visible in the header on every page, at every width (fix 8) */}
             <Link
               href="/collections/all"
@@ -171,9 +169,9 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
               Shop all
             </Link>
 
-            {/* Search — visible at all widths, routes to the searchable catalog */}
+            {/* Search — visible at all widths; opens the catalog with the search box focused */}
             <Link
-              href="/collections/all"
+              href="/collections/all?focus=search"
               className="min-w-11 min-h-11 p-2 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
               aria-label="Search"
             >
@@ -195,7 +193,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             {/* Wishlist Link */}
             <Link
               href="/wishlist"
-              className="relative min-w-11 min-h-11 p-2 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
+              className="relative hidden sm:flex min-w-11 min-h-11 p-2 items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
               aria-label="Wishlist"
             >
               <svg

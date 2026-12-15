@@ -42,13 +42,13 @@ export const faqItems: FaqItem[] = [
   {
     id: '6',
     question: 'What is your return policy?',
-    answer: '14-day returns on unworn pieces. Full details on Shipping & Returns.',
+    answer: "All sales are final. We don't accept returns or offer refunds. If there's a problem with your order, email us with your order number.",
     category: 'Returns',
   },
   {
     id: '7',
     question: 'Do you do exchanges?',
-    answer: "We don't do exchanges. Unworn pieces can be returned within 14 days. Full details on Shipping & Returns.",
+    answer: "No. All sales are final.",
     category: 'Returns',
   },
 ];
