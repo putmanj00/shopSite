@@ -65,11 +65,11 @@ export default function Home() {
 
       {/* One divider only: this is the one parchment-to-parchment join on the page.
           Elsewhere the section colour change already separates sections. */}
-      {/* Phones: taller strip, sides trimmed (cover) so the flowers read larger. */}
+      {/* Whole strip, never cropped: edge to edge on phones (largest that fits). */}
       <BotanicalDivider
         variant="wildflower"
-        heightClassName="h-20 sm:h-28 lg:h-32"
-        imageClassName="object-cover sm:object-contain"
+        heightClassName="h-12 sm:h-28 lg:h-32"
+        imageClassName="object-contain"
       />
 
       {/* Personalized Recommendations (Client-side only) */}
