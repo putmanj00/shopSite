@@ -6,6 +6,10 @@ import Image from 'next/image';
 interface BotanicalDividerProps {
     variant?: 'fern-mushroom' | 'wildflower' | 'vine-trail' | 'mushroom-cluster' | 'fern-spiral';
     className?: string;
+    /** Height of the strip; default h-32. */
+    heightClassName?: string;
+    /** How the art fits the strip; default object-contain. */
+    imageClassName?: string;
 }
 
 const DIVIDER_ASSETS = {
@@ -16,11 +20,16 @@ const DIVIDER_ASSETS = {
     'fern-spiral': '/assets/images/dividers/divider-fern-spiral.png',
 };
 
-export function BotanicalDivider({ variant = 'fern-mushroom', className = '' }: BotanicalDividerProps) {
+export function BotanicalDivider({
+    variant = 'fern-mushroom',
+    className = '',
+    heightClassName = 'h-32',
+    imageClassName = 'object-contain',
+}: BotanicalDividerProps) {
     return (
         <div
             aria-hidden="true"
-            className={`w-full h-32 my-6 flex items-center justify-center mx-auto max-w-[1500px] relative ${className}`}
+            className={`w-full ${heightClassName} my-6 flex items-center justify-center mx-auto max-w-[1500px] relative overflow-hidden ${className}`}
         >
             {/* Decorative: empty alt so screen readers skip it. */}
             <Image
@@ -28,7 +37,7 @@ export function BotanicalDivider({ variant = 'fern-mushroom', className = '' }: 
                 alt=""
                 fill
                 sizes="(max-width: 1500px) 100vw, 1500px"
-                className="object-contain"
+                className={imageClassName}
             />
         </div>
     );
