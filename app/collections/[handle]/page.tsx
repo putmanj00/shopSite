@@ -180,7 +180,7 @@ export default async function CollectionPage({
       </Suspense>
 
       {handle === 'all' && (
-        <div className="w-full flex justify-center pb-8 pt-8 px-4 md:pb-16">
+        <div className="w-full flex justify-center pb-16 pt-8 px-4">
           {/* Same fern art with a shorter line, so the ferns and mushrooms read larger. */}
           <Image
             src="/assets/images/dividers/divider-fern-mushroom-compact.png"

@@ -159,7 +159,7 @@ export default async function RootLayout({
           <Header navItems={navItems} />
           <CartDrawer />
           <QuickViewModal />
-          <main id="main-content" tabIndex={-1} className="pb-16 md:pb-0">
+          <main id="main-content" tabIndex={-1}>
             {children}
           </main>
           <Footer />
