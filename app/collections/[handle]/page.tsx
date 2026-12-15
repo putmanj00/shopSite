@@ -140,10 +140,10 @@ export default async function CollectionPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
       />
       {/* Collection Header */}
-      <section className="bg-parchment pt-12 pb-8 lg:pt-16 lg:pb-12 text-center">
+      <section className="bg-parchment pt-6 pb-4 sm:pt-12 sm:pb-8 lg:pt-16 lg:pb-12 text-center">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {handle === 'all' && (
-            <div className="flex justify-center mb-6">
+            <div className="flex justify-center mb-3 sm:mb-6">
               <BotanicalHeader variant="small" />
             </div>
           )}
