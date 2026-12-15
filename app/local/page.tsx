@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Visit Wildenflower | Northern Kentucky Handmade Shop',
     description:
-      'Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals.',
+      'Handmade tie-dye, leather and jewelry from Northern Kentucky.',
   },
 };
 
@@ -44,7 +44,7 @@ export default function LocalPage() {
               Visit Wildenflower
             </h1>
             <p className="mt-4 text-lg text-earth max-w-2xl mx-auto">
-              Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals.
+              Handmade tie-dye, leather and jewelry from Northern Kentucky.
             </p>
           </div>
         </section>

@@ -49,11 +49,9 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
       />
 
-      {/* Enhanced Hero with background image */}
+      {/* Hero: picture first, text never over the art */}
       <EnhancedHero
-        heading="Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals."
-        backgroundImage="/assets/images/headers/botanical-hero2.png"
-        overlayOpacity={15}
+        heading="Handmade tie-dye, leather and jewelry from Northern Kentucky."
         ctas={[
           { label: 'Shop now', href: '/collections/all', variant: 'primary' },
           { label: 'Our Story', href: '/about', variant: 'secondary' },

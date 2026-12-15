@@ -7,7 +7,7 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
 
   test('hero heading is visible', async ({ page }) => {
     await expect(
-      page.getByRole('heading', { name: /Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals\./i, level: 1 })
+      page.getByRole('heading', { name: /Handmade tie-dye, leather and jewelry from Northern Kentucky\./i, level: 1 })
     ).toBeVisible();
   });
 

@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     template: '%s | Wildenflower',
   },
   description:
-    'Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals.',
+    'Handmade tie-dye, leather and jewelry from Northern Kentucky.',
   keywords: [
     'tie-dye',
     'leather goods',
@@ -98,7 +98,7 @@ export const metadata: Metadata = {
     siteName: 'Wildenflower',
     title: 'Wildenflower | Tie-Dye, Leather Goods, Jewelry & Art',
     description:
-      'Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals.',
+      'Handmade tie-dye, leather and jewelry from Northern Kentucky.',
     images: [
       {
         url: '/assets/images/logo/logo-OG.png',
@@ -112,7 +112,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Wildenflower | Tie-Dye, Leather Goods, Jewelry & Art',
     description:
-      'Tie-dye, leather and jewelry we make in Northern Kentucky, plus crystals.',
+      'Handmade tie-dye, leather and jewelry from Northern Kentucky.',
     images: ['/assets/images/logo/logo-OG.png'],
   },
   robots: {
