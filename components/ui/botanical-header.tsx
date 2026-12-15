@@ -36,7 +36,7 @@ export function BotanicalHeader({ variant = 'large', className = '' }: Botanical
     <div
       aria-hidden="true"
       className={`w-full overflow-hidden mx-auto ${
-        cutout ? 'max-w-[240px] sm:max-w-[480px]' : 'max-w-[800px] bg-[#e6e2da]'
+        cutout ? 'max-w-[340px] sm:max-w-[600px]' : 'max-w-[800px] bg-[#e6e2da]'
       } ${className}`}
       style={{ aspectRatio: `${ratio}` }}
     >
@@ -47,7 +47,7 @@ export function BotanicalHeader({ variant = 'large', className = '' }: Botanical
           alt=""
           fill
           priority
-          sizes={cutout ? '(max-width: 640px) 240px, 480px' : '(max-width: 800px) 100vw, 800px'}
+          sizes={cutout ? '(max-width: 640px) 340px, 600px' : '(max-width: 800px) 100vw, 800px'}
           className={cutout ? 'object-contain' : 'object-cover'}
         />
       </div>
