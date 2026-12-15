@@ -65,10 +65,10 @@ export function FaqPageContent() {
             {/* Still Curious? Contact Section */}
             <section className="bg-parchment py-16 lg:py-20">
                 <div className="container mx-auto px-4 max-w-3xl text-center">
-                    <h2 className="text-2xl font-bold font-heading text-ink-brown mb-2">Still curious?</h2>
-                    <p className="text-earth mb-6">We&apos;d love to hear from you</p>
+                    <h2 className="text-2xl font-bold font-heading text-ink-brown mb-2">More questions?</h2>
+                    <p className="text-earth mb-6">We reply within 2 business days, usually sooner.</p>
                     <Button href="/contact" variant="primary" className="font-medium">
-                        Get in Touch
+                        Contact us
                     </Button>
                 </div>
             </section>
