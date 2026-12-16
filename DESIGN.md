@@ -164,6 +164,11 @@ Two registers, one per surface:
   headings are never bold: no `font-bold` or `font-semibold` on them. Use size and color for
   emphasis. `globals.css` already blocks the browser's fake bold.
 - **Literata** for everything else. It has real bold: 600 for buttons, prices and key words.
+- **Page titles:** 30px on phones, 36px from 768px, 42px from 1024px
+  (`text-3xl md:text-4xl lg:text-[2.6rem]`). Login, account and other utility pages stay at
+  30px. Product titles stop at 36px because they share the row with photos.
+- **Section headings:** 30px on phones, 36px from 640px (`text-3xl sm:text-4xl`).
+- **Small headings and card titles:** 24px (`text-2xl`).
 - Body text is 16px or larger. 14px is for captions.
 - **Catalog label** (small capitals with a thin gold rule) is an existing style for short
   labels such as footer column titles. Its wording must still be plain.
@@ -209,6 +214,7 @@ its list of banned words. Don't invent facts; ask James.
 ## Components
 
 - **Header:** forest, 64px tall, thin gold line below, cream mushroom mark and wordmark.
+  Links are parchment and turn gold on hover (5.2:1).
 - **Hero:** picture first, on parchment with no visible edge. Text never covers the art.
   Phones stack art above text; desktop puts text left and art right.
 - **Buttons:** primary is terracotta with cream text. The hero's second button is a forest
@@ -216,6 +222,9 @@ its list of banned words. Don't invent facts; ask James.
 - **Plate cards:** the whole plate at 768:1376, thin gold border at half strength, then a
   plain title and one plain line below. Never crop the twig border or put text on the art.
 - **Product cards:** real photo at 4:5, sitting directly on the page with no box around it.
+- **Sale badge:** cream text on primary (4.9:1), fully round.
+- **Emails:** parchment background and panels, cream card, earth and text-secondary text, warm borders.
+  Links use primary-hover; buttons use primary.
 - **Dividers:** one botanical strip where two parchment sections meet. Never cropped.
 - **Focus ring:** 3px in primary, 2px offset.
 
@@ -276,7 +285,4 @@ The Target rules describe where the site is going. As of 2026-12-16:
 
 ## To decide
 
-- **Sale badge:** white on dusty rose is 2.7:1, below the 4.5:1 minimum for small text.
-- **Header link hover:** terracotta on forest is 3.1:1, below the same minimum.
-- **Type scale for inner pages:** headings there use several sizes with no written rule.
-- **Emails:** order and shipping emails use their own cool slate colors.
+Nothing open. If a value is missing from this file, ask James and add the answer here.
