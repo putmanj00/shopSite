@@ -48,15 +48,21 @@ test.describe('Favorite button', { tag: '@smoke' }, () => {
     const card = page.getByRole('list', { name: 'Products' }).getByRole('listitem').first();
     const title = (await card.getByRole('heading', { level: 3 }).innerText()).trim();
     await card.getByRole('button', { name: 'Add to wishlist' }).click();
+    await settle(page);
     await page.reload();
     await expect(card.getByRole('button', { name: 'Remove from wishlist' })).toBeVisible();
 
+    await settle(page);
     await page.goto('/wishlist');
     await expect(page.getByRole('heading', { level: 3, name: title })).toBeVisible();
     await page.getByRole('button', { name: 'Remove from wishlist' }).click();
     await expect(page.getByRole('heading', { name: 'Your wishlist is empty' })).toBeVisible();
   });
 });
+
+// WebKit logs link prefetches cancelled by a navigation as page errors, which
+// the shared guard fails on. Let them finish before leaving the page.
+const settle = (page: Page) => page.waitForLoadState('networkidle');
 
 const money = { amount: '35.0', currencyCode: 'USD' };
 const wishlistItem = (n: number) => ({
@@ -87,11 +93,13 @@ async function openAccountWishlist(page: Page) {
     }),
   );
   await page.route('**/api/customer/orders**', (route) => route.fulfill({ json: { orders: [] } }));
-  // Seed once: a reload must keep what the test removed.
-  await page.goto('/faq');
-  await page.evaluate(
-    (items) =>
-      localStorage.setItem('shopsite-wishlist', JSON.stringify({ state: { items }, version: 0 })),
+  // Seed once per tab: a reload must keep what the test removed.
+  await page.addInitScript(
+    (items) => {
+      if (sessionStorage.getItem('wishlist-seeded')) return;
+      sessionStorage.setItem('wishlist-seeded', '1');
+      localStorage.setItem('shopsite-wishlist', JSON.stringify({ state: { items }, version: 0 }));
+    },
     [wishlistItem(1), wishlistItem(2)],
   );
   await page.goto('/account');
@@ -99,7 +107,11 @@ async function openAccountWishlist(page: Page) {
 }
 
 test.describe('Account wishlist on a phone', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
+  test.use({
+    viewport: { width: 390, height: 844 },
+    // The seeded items are made up, so Next's link prefetch to them 404s.
+    allowedConsoleErrors: [/\/products\/sample-\d/],
+  });
 
   test('each item has a visible Remove button that removes only that item', async ({ page }) => {
     await openAccountWishlist(page);
@@ -123,6 +135,7 @@ test.describe('Account wishlist on a phone', () => {
     await expect(page.getByText('Sample piece 2')).toBeVisible();
     await expect(page.getByText('1 item saved')).toBeVisible();
 
+    await settle(page);
     await page.reload();
     await page.getByRole('button', { name: 'Wishlist' }).click();
     await expect(page.getByText('1 item saved')).toBeVisible();
