@@ -100,6 +100,10 @@ throttled mobile; trace before/after any hero, image or animation change.
   scan), and `npm audit`. commit-msg enforces Conventional Commits
   (`feat|fix|docs|style|refactor|test|chore|build|ci|perf|revert`, scope optional).
 - CI: `.github/workflows/ci.yml`.
+- Claude Code runs `scripts/claude-check-edit.sh` after each TypeScript edit (types + lint). Other
+  agents: run `npm run typecheck && npm run lint` after editing. Everyone: run `npm run build`
+  once before calling a task done.
+- Design: read `DESIGN.md` before any visual change.
 - New behavior ships with focused tests proving the smallest changed contract. An untested
   change to an **existing** contract is **P0**; missing tests on **new** code are **P1**.
 
