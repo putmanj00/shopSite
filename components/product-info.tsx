@@ -143,7 +143,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
         />
         <WishlistButton
           product={product}
-          className="flex-none h-12 w-12 flex items-center justify-center"
+          className="flex-none"
         />
       </div>
 

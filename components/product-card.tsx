@@ -72,7 +72,7 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
           </span>
         )}
 
-        <div className="absolute right-2 top-2 z-20">
+        <div className="absolute right-1.5 top-1.5 z-20">
           <WishlistButton product={product} />
         </div>
 

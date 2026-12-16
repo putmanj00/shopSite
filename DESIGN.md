@@ -221,6 +221,9 @@ its list of banned words. Don't invent facts; ask James.
 - **Plate cards:** the whole plate at 768:1376, thin gold border at half strength, then a
   plain title and one plain line below. Never crop the twig border or put text on the art.
 - **Product cards:** real photo at 4:5, sitting directly on the page with no box around it.
+- **Favorite icon:** a heart outline that fills with terracotta when saved. Nothing else changes:
+  no box, border or ring on tap or hover. Keyboard focus keeps the round focus ring. Tap area
+  is 44px. Covered by `e2e/wishlist.spec.ts`.
 - **Sale badge:** cream text on primary (4.9:1), fully round, top left of the photo so it clears the wishlist heart.
 - **Emails:** parchment background and panels, cream card, earth and text-secondary text, warm borders.
   Links use primary-hover; buttons use primary.

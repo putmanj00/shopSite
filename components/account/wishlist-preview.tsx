@@ -53,8 +53,7 @@ export default function WishlistPreview() {
     );
   }
 
-  const handleAddToCart = async (productId: string, e: React.MouseEvent) => {
-    e.preventDefault();
+  const handleAddToCart = async (productId: string) => {
     const product = items.find((item) => item.id === productId);
     if (!product) return;
 
@@ -64,15 +63,12 @@ export default function WishlistPreview() {
     }
   };
 
-  const handleRemove = (productId: string, e: React.MouseEvent) => {
-    e.preventDefault();
-    removeItem(productId);
-  };
-
   return (
     <div>
       <div className="flex justify-between items-center mb-4">
-        <p className="text-sm text-ink-brown/80">{items.length} items saved</p>
+        <p className="text-sm text-ink-brown/80" aria-live="polite">
+          {items.length} {items.length === 1 ? 'item' : 'items'} saved
+        </p>
         {items.length > 8 && (
           <Link
             href="/wishlist"
@@ -107,29 +103,6 @@ export default function WishlistPreview() {
                       </svg>
                     </div>
                   )}
-
-                  {/* Action buttons overlay */}
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-end justify-center pb-2 opacity-0 group-hover:opacity-100">
-                    <div className="flex gap-1">
-                      {ORDERS_OPEN && (
-                        <button
-                          onClick={(e) => handleAddToCart(product.id, e)}
-                          className="px-3 py-1.5 bg-white text-earth text-xs font-medium rounded-lg shadow hover:bg-neutral-200 transition-colors"
-                        >
-                          Add to Cart
-                        </button>
-                      )}
-                      <button
-                        onClick={(e) => handleRemove(product.id, e)}
-                        className="p-1.5 bg-white text-red-500 rounded-lg shadow hover:bg-red-50 transition-colors"
-                        aria-label="Remove from wishlist"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
                 </div>
 
                 <h4 className="text-sm font-medium text-earth truncate group-hover:text-primary-600">
@@ -139,6 +112,27 @@ export default function WishlistPreview() {
                   <Price amount={price.amount} currencyCode={price.currencyCode} />
                 </p>
               </Link>
+
+              {/* Always visible, outside the link: hover-only controls can't be reached on touch. */}
+              <div className="flex flex-wrap gap-x-4">
+                {ORDERS_OPEN && (
+                  <button
+                    type="button"
+                    onClick={() => handleAddToCart(product.id)}
+                    className="min-h-11 text-sm font-medium text-primary-700 hover:text-primary-800"
+                  >
+                    Add to Cart
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => removeItem(product.id)}
+                  className="min-h-11 text-sm font-medium text-primary-700 underline hover:text-primary-800"
+                  aria-label={`Remove ${product.title} from wishlist`}
+                >
+                  Remove
+                </button>
+              </div>
             </div>
           );
         })}
