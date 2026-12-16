@@ -129,6 +129,19 @@ test.describe('Shop all filters', { tag: '@smoke' }, () => {
   });
 });
 
+test.describe('Collection breadcrumb', { tag: '@smoke' }, () => {
+  test('categories link back to Shop all; Shop all never links to itself', async ({ page }) => {
+    const crumb = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await page.goto('/collections/all');
+    await expect(crumb.getByRole('link')).toHaveText(['Home']);
+    await page.goto('/collections/tie-dye');
+    await expect(crumb.getByRole('link')).toHaveText(['Home', 'Shop all']);
+    await page.waitForLoadState('networkidle');
+    await crumb.getByRole('link', { name: 'Shop all' }).click();
+    await expect(page).toHaveURL(/\/collections\/all$/);
+  });
+});
+
 test.describe('Page edges', { tag: '@smoke' }, () => {
   test('the closed cart drawer casts no shadow onto the page', async ({ page }) => {
     await page.goto('/about');

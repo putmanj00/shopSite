@@ -129,7 +129,7 @@ export default async function CollectionPage({
 
   const breadcrumbData = buildBreadcrumbList([
     { name: 'Home', url: SITE_URL },
-    { name: 'Shop', url: `${SITE_URL}/collections/all` },
+    ...(handle === 'all' ? [] : [{ name: 'Shop all', url: `${SITE_URL}/collections/all` }]),
     { name: collection.title, url: `${SITE_URL}/collections/${handle}` },
   ]);
 
