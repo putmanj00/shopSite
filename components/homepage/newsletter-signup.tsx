@@ -69,7 +69,7 @@ export default function NewsletterSignup() {
           </div>
 
           <h2 className="text-3xl font-bold text-cream sm:text-4xl font-heading">
-            Join the Inner Circle
+            Get our newsletter
           </h2>
           <p className="mt-4 text-lg text-parchment/80">
             Early word on new drops, notes from the workbench, and where to find us at market —

@@ -9,28 +9,28 @@ interface Maker {
 // No photos until the makers supply their own. Stock portraits under real names were
 // removed (AGENTS.md content rule: no stock headshots). Each maker is shown as a
 // catalog entry: a large initial, name, role and craft.
-// TODO(james): rewrite the bios in your own words; optionally add real photos.
+// Bios: Dec 14 brief, verbatim. Ashley is the only founder/owner listed.
 
 const makers: Maker[] = [
     {
-        name: 'Karen Sifford',
-        role: 'Co-Founder & Lead Artisan',
-        specialty: 'Tie-Dye, Jewelry, and more',
-        bio: 'With 20+ years of experience, Karen is a badass artisan who pours her heart and soul into every piece she creates.',
+        name: 'Ashley',
+        role: 'Founder & Owner',
+        specialty: 'Tie-Dye, Drawings, and Jewelry',
+        bio: 'Taught high school for eight years, three in math and five in art, covering ceramics, painting, drawing and fabrics. Dyes our shirts, draws, and makes jewelry.',
         collectionHandle: 'tie-dye',
     },
     {
-        name: 'James Putman',
-        role: 'Co-Founder & Lead Artisan',
-        specialty: 'Tie-Dye, Leather Goods, and more',
-        bio: 'A maker of all things cool.',
+        name: 'James',
+        role: 'Leatherworker',
+        specialty: 'Leather Goods and Custom Pieces',
+        bio: 'Software engineer for 12 years. Does most of our leatherwork, including custom pieces, and helps with the tie-dye, art and jewelry.',
         collectionHandle: 'leather',
     },
     {
-        name: 'Terry Sifford',
+        name: 'Terry',
         role: 'Jewelry Maker',
-        specialty: 'Artisan Jewelry',
-        bio: 'Terry is a badass artisan who pours his heart and soul into every piece he creates.',
+        specialty: 'Rings and Metal Pendants',
+        bio: "Ashley's dad. A former tool and die maker who has also worked in construction, IT and aerospace manufacturing. Makes our rings and metal pendants.",
         collectionHandle: 'jewelry',
     },
 ];
@@ -43,10 +43,6 @@ export default function MeetTheMakers() {
                     <h2 className="text-3xl font-bold font-heading text-ink-brown sm:text-4xl">
                         Meet the Makers
                     </h2>
-                    <p className="mt-4 text-lg text-earth max-w-2xl mx-auto">
-                        We are Wildenflower. Everything you find in our shop is made by our
-                        own hands — poured with skill, intention, and a love for the craft.
-                    </p>
                 </div>
 
                 <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -66,7 +62,7 @@ export default function MeetTheMakers() {
                                     <h3 className="font-heading text-2xl text-ink-brown">
                                         {maker.name}
                                     </h3>
-                                    <p className="text-terracotta text-sm">
+                                    <p className="text-primary-700 text-sm">
                                         {maker.role}
                                     </p>
                                 </div>

@@ -45,12 +45,12 @@ export async function generateMetadata({
   // Handle virtual "all" collection
   if (handle === 'all') {
     return {
-      title: 'All Treasures',
-      description: 'Every handmade treasure in one place',
+      title: 'Shop all',
+      description: 'Everything in the shop',
       alternates: { canonical: '/collections/all' },
       openGraph: {
-        title: 'All Treasures',
-        description: 'Every handmade treasure in one place',
+        title: 'Shop all',
+        description: 'Everything in the shop',
       },
     };
   }
@@ -98,10 +98,10 @@ export default async function CollectionPage({
       // Create a virtual collection with all products
       collection = {
         id: 'all-products',
-        title: 'All Treasures',
+        title: 'Shop all',
         handle: 'all',
-        description: 'Every handmade treasure in one place',
-        descriptionHtml: '<p>Every handmade treasure in one place</p>',
+        description: 'Everything in the shop',
+        descriptionHtml: '<p>Everything in the shop</p>',
         image: null,
         products: productsData.products,
       };
@@ -140,10 +140,10 @@ export default async function CollectionPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
       />
       {/* Collection Header */}
-      <section className="bg-parchment pt-12 pb-8 lg:pt-16 lg:pb-12 text-center">
+      <section className="bg-parchment pt-6 pb-4 sm:pt-12 sm:pb-8 lg:pt-16 lg:pb-12 text-center">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {handle === 'all' && (
-            <div className="flex justify-center mb-6">
+            <div className="flex justify-center mb-3 sm:mb-6">
               <BotanicalHeader variant="small" />
             </div>
           )}
@@ -181,12 +181,13 @@ export default async function CollectionPage({
 
       {handle === 'all' && (
         <div className="w-full flex justify-center pb-16 pt-8 px-4">
+          {/* Same fern art with a shorter line, so the ferns and mushrooms read larger. */}
           <Image
-            src="/assets/images/dividers/divider-fern-mushroom.png"
+            src="/assets/images/dividers/divider-fern-mushroom-compact.png"
             alt=""
-            width={400}
-            height={40}
-            className="opacity-70 object-contain"
+            width={642}
+            height={79}
+            className="w-full max-w-[560px] h-auto"
           />
         </div>
       )}

@@ -56,7 +56,7 @@ test.describe('Product detail page', { tag: '@smoke' }, () => {
     await expect(main.getByText(/^Tags:$/)).toHaveCount(0);
     const text = await main.innerText();
     expect(text).not.toMatch(/\b(color|design|garment|size|material|stone|style):[a-z0-9-]+\b/);
-    const facets = page.getByRole('list', { name: 'Catalogued under' }).getByRole('link');
+    const facets = page.getByRole('list', { name: 'Browse similar' }).getByRole('link');
     if ((await facets.count()) === 0) return; // fixture without catalog tags
     const href = await facets.first().getAttribute('href');
     expect(href).toMatch(/^\/collections\/[a-z-]+\?[a-z]+=/);

@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     }
 
     return {
-        title: `${post.title} | Artisan Journal`,
+        title: `${post.title} | Blog`,
         description: post.excerpt,
         openGraph: {
             title: post.title,
@@ -99,7 +99,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                         <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>
-                        Back to Journal
+                        Back to Blog
                     </Link>
                     <div className="flex flex-wrap gap-2 mb-4">
                         {post.tags.map((tag) => (

@@ -121,7 +121,7 @@ export default function MobileDrawer({ navItems }: { navItems: NavItem[] }) {
                                     <div className="flex flex-col gap-1">
                                         {/* Search — first in the drawer (concept 01 mobile nav) */}
                                         <Link
-                                            href="/collections/all"
+                                            href="/collections/all?focus=search"
                                             className="text-lg font-heading font-semibold text-parchment hover:text-gold transition-colors flex items-center gap-2 py-1"
                                             onClick={closeDrawer}
                                         >
@@ -135,6 +135,15 @@ export default function MobileDrawer({ navItems }: { navItems: NavItem[] }) {
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
                                             </svg>
                                             Search
+                                        </Link>
+
+                                        {/* Wishlist — phones reach it here (hidden in the phone header) */}
+                                        <Link
+                                            href="/wishlist"
+                                            className="text-lg font-heading font-semibold text-parchment hover:text-gold transition-colors block py-1"
+                                            onClick={closeDrawer}
+                                        >
+                                            Wishlist
                                         </Link>
 
                                         {/* Home */}

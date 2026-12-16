@@ -61,9 +61,9 @@ export default function ThankYouPage() {
                 2
               </span>
               <div>
-                <p className="font-medium text-neutral-900">Crafting Your Items</p>
+                <p className="font-medium text-neutral-900">Packing Your Order</p>
                 <p className="text-sm text-neutral-600">
-                  Our artisans will carefully prepare your handcrafted items with love.
+                  Everything is made before it&apos;s listed, so we pack your order and get it ready to ship.
                 </p>
               </div>
             </li>

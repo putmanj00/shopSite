@@ -11,43 +11,44 @@ export const faqItems: FaqItem[] = [
   {
     id: '1',
     question: 'What makes Wildenflower products unique?',
-    answer: 'Every item in our shop is handcrafted by independent artisans who pour their hearts into their work. We personally vet each maker to ensure quality, authenticity, and ethical practices. No mass production — just genuine craftsmanship.',
+    answer: 'We make the tie-dye, the leather, the ink drawings and most of the jewelry ourselves in Northern Kentucky.',
     category: 'Getting Started',
   },
   {
+    // TODO(james): add onesie and long-sleeve measurements once their blanks are confirmed.
     id: '2',
     question: 'How do I know which size to choose?',
-    answer: 'Each product listing includes detailed measurements and a size guide. If you are between sizes, we recommend sizing up for a comfortable fit. You can also reach out to us directly and we will help you find the perfect fit.',
+    answer: "Each tee listing shows the shirt's chest width and length. For onesies and long sleeves, email us and we'll help you pick a size.",
     category: 'Getting Started',
   },
   {
     id: '3',
     question: 'How long does shipping take?',
-    answer: 'Shipping cost is calculated at checkout from the weight of your order and its destination, and you will see each option with its delivery time before you pay. Standard shipping takes 5–7 business days within the US. International orders typically arrive within 10–14 business days. Because many items are made to order, please allow an additional 3–5 days for crafting.',
+    answer: "Everything in the shop is made before it's listed, so it's ready to ship. You'll see each shipping option, its cost and its delivery time at checkout. For a custom order, contact us.",
     category: 'Shipping',
   },
   {
     id: '4',
     question: 'Do you ship internationally?',
-    answer: 'Yes! We ship to over 40 countries. International shipping rates and delivery times vary by destination. Customs duties and taxes may apply and are the responsibility of the buyer.',
+    answer: 'We ship within the US only.',
     category: 'Shipping',
   },
   {
     id: '5',
     question: 'Who are your makers?',
-    answer: 'Our makers are independent artisans from around the world — ceramicists, weavers, woodworkers, jewelers, and more. We build long-term relationships with each maker and ensure they receive fair compensation. You can learn more about individual makers on each product page.',
+    answer: "We're a family shop. James does most of the leatherwork, including custom pieces. Ashley and James dye the shirts and make the ink drawings. Ashley makes jewelry, and her dad Terry makes the rings and metal pendants.",
     category: 'Makers',
   },
   {
     id: '6',
     question: 'What is your return policy?',
-    answer: 'We offer a 14-day return policy for unused items in their original condition. Handmade items may have slight variations that are part of their charm and are not considered defects. If you receive a damaged item, contact us within 48 hours for a full refund or replacement.',
+    answer: "All sales are final. We don't accept returns or offer refunds. If there's a problem with your order, email us with your order number.",
     category: 'Returns',
   },
   {
     id: '7',
-    question: 'Can I exchange an item?',
-    answer: 'Absolutely! We are happy to help with exchanges. Simply initiate a return and place a new order for the item you would like. If you need help choosing, our team is always available to assist.',
+    question: 'Do you do exchanges?',
+    answer: "No. All sales are final.",
     category: 'Returns',
   },
 ];

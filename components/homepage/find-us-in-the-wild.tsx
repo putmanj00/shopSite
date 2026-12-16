@@ -34,9 +34,8 @@ export default function FindUsInTheWild({ headingLevel = 2 }: { headingLevel?: 1
   return (
     <section className="bg-parchment py-16 lg:py-24">
       <div className="container mx-auto px-4">
-        <span className="catalog-label text-ink-brown/80">The Field Log</span>
-        <Heading className="text-ink-brown font-heading font-bold text-3xl sm:text-4xl mt-3">
-          Find Us in the Wild
+        <Heading className="text-ink-brown font-heading font-bold text-3xl sm:text-4xl">
+          Markets and events
         </Heading>
         <p className="text-earth mt-3 mb-10">
           We take Wildenflower to the markets — come say hello.

@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ShopifyCartLine } from '@/types/shopify';
 import { useCartStore } from '@/lib/cart-store';
-import { entryNoFromMetafields, formatEntryNo } from '@/lib/product-entry';
 
 import Price from '@/components/price';
 import { isOneOfOneLine } from '@/lib/cart-guards';
@@ -46,13 +45,6 @@ export default function CartItem({ line }: CartItemProps) {
   const imageUrl = merchandise.image?.url || '/placeholder.png';
   const imageAlt = merchandise.image?.altText || merchandise.product.title;
 
-  // Entry № for the plate language. null (zero-metafield seed catalog) →
-  // empty string → the eyebrow is not rendered at all. Once SHOP-01 data entry
-  // sets `custom.entry_no`, the cart line shows the same № as the PDP/card.
-  const entryLabel = formatEntryNo(
-    entryNoFromMetafields(merchandise.product.metafields)
-  );
-
   const onSale =
     merchandise.compareAtPrice &&
     parseFloat(merchandise.compareAtPrice.amount) >
@@ -82,14 +74,6 @@ export default function CartItem({ line }: CartItemProps) {
       {/* Entry body — text sits on the parchment, no inner box. */}
       <div className="flex min-w-0 flex-1 flex-col justify-between">
         <div className="flex flex-col gap-1">
-          {entryLabel && (
-            <span
-              data-testid="cart-entry-no"
-              className="text-[11px] uppercase tracking-[0.2em] text-gold-ink"
-            >
-              Entry {entryLabel}
-            </span>
-          )}
 
           <Link
             href={`/products/${merchandise.product.handle}`}

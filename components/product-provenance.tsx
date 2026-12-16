@@ -10,7 +10,7 @@ interface ProductProvenanceProps {
 
 const EDITION_COPY: Record<NonNullable<ProductEntry['edition']>, string> = {
   one_of_one: 'one of one',
-  small_run: 'small run — returns to the field',
+  small_run: 'small run',
 };
 
 interface Row {
@@ -41,7 +41,7 @@ export default function ProductProvenance({
   }
 
   if (entry.maker) rows.push({ key: 'Maker', value: entry.maker });
-  if (entry.gathered) rows.push({ key: 'Gathered', value: entry.gathered });
+  if (entry.gathered) rows.push({ key: 'Made', value: entry.gathered });
   if (entry.technique) rows.push({ key: 'Technique', value: entry.technique });
   if (entry.edition) rows.push({ key: 'Edition', value: EDITION_COPY[entry.edition] });
 

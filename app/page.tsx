@@ -6,7 +6,6 @@ import { BotanicalDivider } from '@/components/ui/botanical-divider';
 import CategoryCards from '@/components/homepage/category-cards';
 import FeaturedProducts from '@/components/featured-products';
 import BrandStory from '@/components/homepage/brand-story';
-import RepairPromise from '@/components/homepage/repair-promise';
 import FindUsInTheWild from '@/components/homepage/find-us-in-the-wild';
 import InstagramGallery from '@/components/homepage/instagram-gallery';
 import NewsletterSignup from '@/components/homepage/newsletter-signup';
@@ -50,14 +49,11 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
       />
 
-      {/* Enhanced Hero with background image */}
+      {/* Hero: picture first, text never over the art */}
       <EnhancedHero
-        heading="Made by hand. Found by heart."
-        subheading="Gathered from maker hands and meadow roots. Every piece finds the heart that needs it."
-        backgroundImage="/assets/images/headers/botanical-hero2.png"
-        overlayOpacity={15}
+        heading="Handmade tie-dye, leather and jewelry from Northern Kentucky."
         ctas={[
-          { label: 'Wander the Shop', href: '/collections/all', variant: 'primary' },
+          { label: 'Shop now', href: '/collections/all', variant: 'primary' },
           { label: 'Our Story', href: '/about', variant: 'secondary' },
         ]}
       />
@@ -67,7 +63,12 @@ export default function Home() {
 
       {/* One divider only: this is the one parchment-to-parchment join on the page.
           Elsewhere the section colour change already separates sections. */}
-      <BotanicalDivider variant="wildflower" />
+      {/* Whole strip, never cropped: edge to edge on phones (largest that fits). */}
+      <BotanicalDivider
+        variant="wildflower"
+        heightClassName="h-12 sm:h-28 lg:h-32"
+        imageClassName="object-contain"
+      />
 
       {/* Personalized Recommendations (Client-side only) */}
       <div>
@@ -84,10 +85,8 @@ export default function Home() {
         <BrandStory />
       </div>
 
-      {/* Lifetime Repair promise — Deep Woods band (policy: /shipping-returns) */}
-      <RepairPromise />
 
-      {/* Find Us in the Wild — upcoming markets */}
+      {/* Markets and events — upcoming markets */}
       <FindUsInTheWild />
 
       {/* Instagram Gallery */}

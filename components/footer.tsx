@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 const footerLinks = {
   shop: [
-    { name: 'All Treasures', href: '/collections/all' },
+    { name: 'Shop all', href: '/collections/all' },
     { name: 'Tie-Dye', href: '/collections/tie-dye' },
     { name: 'Leather', href: '/collections/leather' },
     { name: 'Jewelry', href: '/collections/jewelry' },
@@ -30,7 +30,8 @@ export default function Footer() {
 
   return (
     <footer
-      className="bg-forest text-parchment/90"
+      // Bottom padding clears the fixed phone nav bar (shown below lg).
+      className="bg-forest text-parchment/90 pb-20 lg:pb-0"
       role="contentinfo"
       aria-label="Site footer"
     >

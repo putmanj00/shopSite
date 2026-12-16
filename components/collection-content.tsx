@@ -18,6 +18,12 @@ import {
   productMatchesFilters,
 } from '@/lib/category-filters';
 import { isShowableProduct } from '@/lib/product-filters';
+import {
+  isApparelCollection,
+  readSizePreference,
+  sizeToRestore,
+  writeSizePreference,
+} from '@/lib/size-preference';
 import type { ShopifyCollection } from '@/types/shopify';
 
 interface CollectionContentProps {
@@ -58,6 +64,13 @@ export default function CollectionContent({
       : undefined;
   }, [collection]);
   const hasSpecificFilters = hasCategoryFilters(collection.handle);
+
+  // Fix 5: tees and onesies — pick a size once, keep it while browsing.
+  const isApparel = isApparelCollection(collection.handle);
+  const sizeOptions = useMemo(
+    () => (isApparel ? categoryConfig?.filters.find((f) => f.id === 'size')?.options ?? [] : []),
+    [isApparel, categoryConfig]
+  );
 
   // Parse category-specific filters from URL
   const categoryFilters = useMemo(() => {
@@ -211,9 +224,36 @@ export default function CollectionContent({
     [router, pathname, urlSearchParams]
   );
 
+  // Search icon/links land here with ?focus=search: put the cursor in the box.
+  const focusSearch = urlSearchParams.get('focus') === 'search';
+  useEffect(() => {
+    if (focusSearch) document.getElementById('search-input')?.focus();
+  }, [focusSearch]);
+
+  // Re-apply the remembered size on a plain visit (once per collection; a size,
+  // another filter or a search already in the URL wins).
+  const sizeRestoredForRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (sizeOptions.length === 0 || sizeRestoredForRef.current === collection.handle) return;
+    sizeRestoredForRef.current = collection.handle;
+    const params = new URLSearchParams(urlSearchParams.toString());
+    params.delete('size');
+    params.delete('focus');
+    params.delete('page');
+    params.delete('sort');
+    const restore = sizeToRestore(
+      urlSearchParams.get('size') ?? undefined,
+      readSizePreference(),
+      sizeOptions.map((o) => o.value),
+      params.toString() !== ''
+    );
+    if (restore) updateSearchParams({ size: restore });
+  }, [sizeOptions, collection.handle, urlSearchParams, updateSearchParams]);
+
   // Handle category filter changes
   const handleCategoryFilterChange = useCallback(
     (filterId: string, values: string[]) => {
+      if (filterId === 'size' && isApparel) writeSizePreference(values);
       updateSearchParams({ [filterId]: values.join(',') });
       const filterLabel = categoryConfig?.filters.find((f) => f.id === filterId)?.label || filterId;
       if (values.length > 0) {
@@ -222,14 +262,15 @@ export default function CollectionContent({
         announceChange(`${filterLabel} filter cleared.`);
       }
     },
-    [updateSearchParams, categoryConfig, announceChange]
+    [updateSearchParams, categoryConfig, announceChange, isApparel]
   );
 
   const clearFilters = useCallback(() => {
+    if (isApparel) writeSizePreference([]);
     router.replace(pathname, { scroll: false });
     setSearchQuery('');
     announceChange('All filters cleared.');
-  }, [router, pathname, announceChange]);
+  }, [router, pathname, announceChange, isApparel]);
 
   // Check for active filters
   const hasActiveFilters = useMemo(() => {
@@ -390,6 +431,31 @@ export default function CollectionContent({
 
         {/* Product Grid */}
         <div className="flex-1" id="product-grid">
+          {/* Size pick (fix 5): one compact dropdown at the top of the list,
+              remembered across visits. */}
+          {sizeOptions.length > 0 && (
+            <div className="mb-5 flex items-center gap-3">
+              <label htmlFor="size-pick" className="text-sm font-semibold text-ink-brown">
+                Your size
+              </label>
+              <select
+                id="size-pick"
+                value={categoryFilters.size?.length === 1 ? categoryFilters.size[0] : ''}
+                onChange={(e) =>
+                  handleCategoryFilterChange('size', e.target.value ? [e.target.value] : [])
+                }
+                className="min-h-11 px-3 pr-8 rounded-lg border border-ink-brown/40 bg-cream text-ink-brown text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2"
+              >
+                <option value="">All sizes</option>
+                {sizeOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {/* Results Count */}
           <div className="mb-4 text-sm text-earth" aria-live="polite">
             Showing {paginatedProducts.length} of {filteredProducts.length}{' '}
@@ -514,7 +580,7 @@ export default function CollectionContent({
               <p className="mt-2 text-earth">
                 {hasActiveFilters
                   ? 'Try adjusting your filters or search query'
-                  : 'New pieces are being gathered. Check back soon!'}
+                  : 'Nothing here yet. Check back soon.'}
               </p>
               {hasActiveFilters && (
                 <Button

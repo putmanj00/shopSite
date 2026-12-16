@@ -8,12 +8,10 @@ import { useModalDrawer } from '@/lib/use-modal-drawer';
 import { useAuthStore } from '@/lib/auth-store';
 import Price from '@/components/price';
 import CartItem from './cart-item';
-import FreeShippingBar from './cart/free-shipping-bar';
 import CartCrossSell from './cart/cart-cross-sell';
 import { TrustBadgesCompact } from './checkout/trust-badges';
 import GiftMessageInput from './checkout/gift-message-input';
 import { Button } from '@/components/ui/button';
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping';
 import { ORDERS_OPEN, ORDERS_CLOSED_LABEL } from '@/lib/orders-open';
 
 export default function CartDrawer() {
@@ -83,11 +81,6 @@ export default function CartDrawer() {
   const lines = useMemo(() => cart?.lines.edges || [], [cart?.lines.edges]);
   const isEmpty = lines.length === 0;
 
-  const cartSubtotal = useMemo(() => {
-    if (!cart?.cost.subtotalAmount) return 0;
-    return parseFloat(cart.cost.subtotalAmount.amount);
-  }, [cart]);
-
   const cartProductTypes = useMemo(() => {
     return lines
       .map((line) => line.node.merchandise.product.productType)
@@ -146,7 +139,7 @@ export default function CartDrawer() {
                 Wildenflower
               </p>
               <h2 className="text-xl font-bold text-white font-heading leading-tight">
-                Your Gathering
+                Your cart
                 {!isEmpty && (
                   <span className="ml-2 text-base font-normal text-parchment/70">
                     ({cart?.totalQuantity} {cart?.totalQuantity === 1 ? 'item' : 'items'})
@@ -181,14 +174,11 @@ export default function CartDrawer() {
                   />
                 )}
               </div>
-              <h3 className="text-xl font-semibold text-forest font-heading mb-2">
-                Your basket is empty
+              <h3 className="text-xl font-semibold text-forest font-heading mb-6">
+                Your cart is empty
               </h3>
-              <p className="text-earth mb-6 max-w-xs leading-relaxed">
-                Wander the shop and find something made for you.
-              </p>
               <Button href="/collections/all" onClick={closeCart} variant="primary">
-                Explore the Shop
+                Shop now
               </Button>
             </div>
           ) : (
@@ -223,13 +213,6 @@ export default function CartDrawer() {
 
                 {/* Order summary (scrolls with items) */}
                 <div className="border-t border-gold/30 bg-parchment px-6 py-4 space-y-4">
-                  {/* Free Shipping Progress Bar */}
-                  <FreeShippingBar
-                    currentTotal={cartSubtotal}
-                    threshold={FREE_SHIPPING_THRESHOLD}
-                    currencyCode={cart?.cost.subtotalAmount.currencyCode}
-                  />
-
                   {/* Gift Message Option */}
                   <GiftMessageInput
                     onMessageChange={handleGiftMessageChange}

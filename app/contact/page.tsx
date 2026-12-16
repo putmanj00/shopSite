@@ -14,8 +14,8 @@ export default function ContactPage() {
             <PageHero
                 backgroundImage="/assets/images/headers/botanical-header-faq.png"
                 label="Get in Touch"
-                title="We'd Love to Hear From You"
-                subtitle="Whether you have a question about an order, need help finding the perfect piece, or just want to say hello — we're here for you."
+                title="Contact us"
+                subtitle="Questions about an order or a custom piece? Email us. We reply within 2 business days, usually sooner."
             />
 
             {/* Contact Info + Form */}
@@ -113,7 +113,7 @@ export default function ContactPage() {
                                         <option value="">Select a topic...</option>
                                         <option value="order">Order Question</option>
                                         <option value="product">Product Inquiry</option>
-                                        <option value="returns">Returns & Exchanges</option>
+                                        <option value="custom">Custom Order</option>
                                         <option value="wholesale">Wholesale / Partnerships</option>
                                         <option value="other">Other</option>
                                     </select>
@@ -132,8 +132,8 @@ export default function ContactPage() {
                                 <Button type="submit" fullWidth>
                                     Send Message
                                 </Button>
-                                <p className="text-earth/60 text-xs text-center">
-                                    We typically respond within 24 hours.
+                                <p className="text-earth text-xs text-center">
+                                    We reply within 2 business days, usually sooner.
                                 </p>
                             </form>
                         </div>

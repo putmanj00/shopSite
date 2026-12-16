@@ -22,7 +22,7 @@ test.describe('Add to cart', { tag: '@full' }, () => {
     // Cart store sets isOpen: true on addItem — drawer opens automatically
     // Wait for drawer heading to confirm both the API call completed and the drawer opened
     await expect(
-      page.getByRole('heading', { name: /Your Gathering/i })
+      page.getByRole('heading', { name: 'Your cart', exact: true })
     ).toBeVisible();
 
     // Cart count badge appears once Zustand hydrates and itemCount > 0
@@ -45,7 +45,7 @@ test.describe('Cart drawer on a phone-sized screen', { tag: '@full' }, () => {
     await page.locator('#main-add-to-cart').click();
 
     await expect(
-      page.getByRole('heading', { name: /Your Gathering/i })
+      page.getByRole('heading', { name: 'Your cart', exact: true })
     ).toBeVisible();
 
     // Field-journal line-item plate (S6): the entry title reads in the catalog
@@ -61,10 +61,8 @@ test.describe('Cart drawer on a phone-sized screen', { tag: '@full' }, () => {
     // that a rendered eyebrow is well-formed (never a bare "№" / dangling
     // "Entry"). The deterministic null→empty fallback is covered in
     // scripts/product-entry.test.ts, not against mutable Shopify data.
-    const entryEyebrow = drawer.getByTestId('cart-entry-no');
-    if (await entryEyebrow.count()) {
-      await expect(entryEyebrow.first()).toHaveText(/Entry № \d+/);
-    }
+    // No "Entry №" eyebrow any more (Dec 14): the title already says "No. 01".
+    await expect(drawer.getByText(/Entry №/)).toHaveCount(0);
 
     // Regression guard (drawer items pane collapsing to 0 height behind the
     // tall pinned footer on short viewports): the Remove control and the
@@ -79,7 +77,7 @@ test.describe('Cart drawer on a phone-sized screen', { tag: '@full' }, () => {
     // actionability (visible, stable, not obscured by another element), so this
     // fails if the footer overlaps the item row again.
     await remove.click();
-    await expect(page.getByText(/basket is empty/i)).toBeVisible();
+    await expect(page.getByText(/cart is empty/i)).toBeVisible();
     await expect(page.getByTestId('cart-count')).toHaveCount(0);
   });
 });

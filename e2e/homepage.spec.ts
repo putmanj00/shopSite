@@ -7,7 +7,7 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
 
   test('hero heading is visible', async ({ page }) => {
     await expect(
-      page.getByRole('heading', { name: /Made by hand\. Found by heart\./i, level: 1 })
+      page.getByRole('heading', { name: /Handmade tie-dye, leather and jewelry from Northern Kentucky\./i, level: 1 })
     ).toBeVisible();
   });
 
@@ -19,13 +19,13 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
 
   test('featured products section is visible', async ({ page }) => {
     await expect(
-      page.getByRole('heading', { name: /Freshly Gathered/i })
+      page.getByRole('heading', { name: /^Featured$/i })
     ).toBeVisible();
   });
 
   test('category plates link to all five collections with visible captions', async ({ page }) => {
     const section = page.locator('section', {
-      has: page.getByRole('heading', { name: 'Find Your Wild' }),
+      has: page.getByRole('heading', { name: 'Shop by category' }),
     });
     const plates = section.getByRole('listitem');
     await expect(plates).toHaveCount(5);
@@ -40,33 +40,27 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
       await expect(link.getByRole('heading', { name: title, level: 3 })).toBeVisible();
     }
     // Descriptions are always shown (they used to appear on hover only).
-    await expect(section.getByText('Original pieces — no prints, no copies.')).toBeVisible();
+    await expect(section.getByText('Ink drawings by us, sold as prints and stickers.')).toBeVisible();
   });
 
-  test('lifetime-repair band is visible and links to the policy', async ({ page }) => {
-    await expect(
-      page.getByRole('heading', { name: /We repair it/i })
-    ).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: /Read the full promise/i })
-    ).toHaveAttribute('href', '/shipping-returns');
+  test('lifetime-repair band is gone (removed Dec 14)', async ({ page }) => {
+    await expect(page.getByText(/lifetime repair/i)).toHaveCount(0);
+    await expect(page.getByText(/free shipping/i)).toHaveCount(0);
   });
 
-  test('Inner Circle signup is visible', async ({ page }) => {
+  test('newsletter signup is visible', async ({ page }) => {
     await expect(
-      page.getByRole('heading', { name: /Join the Inner Circle/i })
+      page.getByRole('heading', { name: /Get our newsletter/i })
     ).toBeVisible();
   });
 });
 
 test.describe('Shipping & Returns policy', { tag: '@smoke' }, () => {
-  test('publishes the lifetime-repair promise and 14-day returns', async ({ page }) => {
+  test('publishes all-sales-final and no lifetime-repair promise', async ({ page }) => {
     await page.goto('/shipping-returns');
+    await expect(page.getByText(/lifetime repair/i)).toHaveCount(0);
     await expect(
-      page.getByRole('heading', { name: /Lifetime Repair/i })
-    ).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: /14-Day Returns/i })
+      page.getByRole('heading', { name: /All sales are final/i })
     ).toBeVisible();
   });
 });

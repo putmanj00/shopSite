@@ -11,6 +11,9 @@ test.describe('Cookie banner', { tag: '@smoke' }, () => {
     await accept.click();
     await expect(accept).toBeHidden();
 
+    // Let link prefetches finish so reload() doesn't abort them (WebKit reports
+    // an aborted prefetch as an uncaught error).
+    await page.waitForLoadState('networkidle');
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Accept' })).toHaveCount(0);

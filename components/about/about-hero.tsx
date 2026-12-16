@@ -20,20 +20,14 @@ export default function AboutHero() {
             <div className="relative container mx-auto px-4 py-24 lg:py-32">
                 <div className="max-w-3xl">
                     <span className="catalog-label text-gold">
-                        Born from a Love of the Untamed
+                        About Wildenflower
                     </span>
                     <h1 className="mt-4 text-4xl font-bold sm:text-5xl lg:text-6xl leading-tight font-heading">
-                        Wild Beauty, Crafted with Intention
+                        What we make
                     </h1>
                     <p className="mt-6 text-xl text-parchment/80 leading-relaxed">
-                        Wildenflower is a handmade shop — every piece of tie-dye, leather
-                        goods, and jewelry is created by us. We pour our own hands and
-                        hearts into each piece, and we wouldn&apos;t have it any other way.
-                    </p>
-                    <p className="mt-4 text-lg text-parchment/60 leading-relaxed">
-                        Every piece we make carries intention. Like the wildflower that
-                        blooms where it chooses, we celebrate the untamed beauty of things
-                        made by hand — slowly, carefully, and with love.
+                        We dye every shirt, cut and tool every leather piece, draw every
+                        print, and make most of the jewelry ourselves.
                     </p>
                 </div>
             </div>

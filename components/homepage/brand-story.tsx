@@ -25,19 +25,12 @@ export default function BrandStory() {
               Made by Hand
             </span>
             <h2 className="mt-3 text-3xl font-bold text-cream sm:text-4xl lg:text-5xl font-heading">
-              Found by the heart that needs it
+              What we make
             </h2>
             <div className="mt-6 space-y-4 text-parchment/80 text-lg leading-relaxed">
               <p>
-                Every piece starts in our hands — dyed in the backyard, tooled
-                at the workbench, set stone by stone. We are the makers, and we
-                pour genuine care into everything we create.
-              </p>
-              <p>
-                When you choose Wildenflower, you&apos;re not just buying
-                something to own. You&apos;re carrying forward the intention of
-                the person who made it — and supporting a slower, more
-                considered way of making things.
+                We make the tie-dye, leather, ink drawings and most of the
+                jewelry ourselves.
               </p>
             </div>
 

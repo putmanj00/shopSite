@@ -1,4 +1,3 @@
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping';
 export interface AccordionSection {
   id: string;
   title: string;
@@ -111,15 +110,13 @@ export function getProductAccordionSections(product: {
           <h4 class="font-medium text-neutral-900 mb-1">Shipping</h4>
           <ul class="list-disc list-inside space-y-1">
             <li>Calculated at checkout by package weight and destination</li>
-            <li>Free shipping on US orders over $${FREE_SHIPPING_THRESHOLD}</li>
+            <li>US only</li>
           </ul>
         </div>
         <div>
           <h4 class="font-medium text-neutral-900 mb-1">Returns</h4>
           <ul class="list-disc list-inside space-y-1">
-            <li>14-day return policy</li>
-            <li>Items must be unused and in original packaging</li>
-            <li>Free returns on defective items</li>
+            <li>All sales are final: no returns or refunds. <a href="/shipping-returns" class="underline">Details</a>.</li>
           </ul>
         </div>
       </div>

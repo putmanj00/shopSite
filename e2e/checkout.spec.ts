@@ -13,7 +13,7 @@ test.describe('Checkout redirect', { tag: '@full' }, () => {
     // Cart store sets isOpen: true on addItem — drawer opens automatically
     // Wait for drawer heading as the signal that the API call completed and drawer is open
     await expect(
-      page.getByRole('heading', { name: /Your Gathering/i })
+      page.getByRole('heading', { name: 'Your cart', exact: true })
     ).toBeVisible();
 
     // Step 3: Click checkout. window.location.href = cart.checkoutUrl navigates
@@ -41,7 +41,7 @@ test.describe('Checkout redirect', { tag: '@full' }, () => {
   test('checkout button re-arms after a back/forward-cache restore', async ({ page }) => {
     await page.goto(`/products/${TEST_PRODUCT_HANDLE}`);
     await page.locator('#main-add-to-cart').click();
-    await expect(page.getByRole('heading', { name: /Your Gathering/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Your cart', exact: true })).toBeVisible();
 
     // Keep the test on the page: a 204 answer to the handoff navigation leaves
     // the document in place (like a stalled redirect) without a network error.

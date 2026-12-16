@@ -45,8 +45,7 @@ export default async function JudgemeReviews({ handle, productId, productTitle }
         </>
       ) : (
         <p className="max-w-prose text-ink-brown/80">
-          Not yet reviewed — this entry is new to the journal. Anyone can leave the first
-          note; no account needed.
+          No reviews yet. Anyone can leave the first one; no account needed.
         </p>
       )}
 

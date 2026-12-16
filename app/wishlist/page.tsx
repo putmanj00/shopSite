@@ -29,11 +29,11 @@ export default function WishlistPage() {
                     className="mx-auto w-64 h-64 object-contain"
                 />
                 <h1 className="text-3xl font-bold text-gray-900 mb-4">Your wishlist is empty</h1>
-                <p className="text-gray-500 mb-8 max-w-md mx-auto">
+                <p className="text-earth mb-8 max-w-md mx-auto">
                     Browse our collections and tap the heart icon to save products you love.
                 </p>
                 <Button href="/collections/all" variant="primary" size="lg" className="hover:scale-105">
-                    Wander the Shop
+                    Shop now
                 </Button>
             </div>
         );

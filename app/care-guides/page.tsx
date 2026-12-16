@@ -46,7 +46,7 @@ export default function CareGuidesPage() {
                 backgroundImage="/assets/images/headers/botanical-header-blog.png"
                 label="Care Guides"
                 title="Caring for Your Pieces"
-                subtitle="Every Wildenflower piece is handmade to be kept. A little care keeps the leather supple, the dye vivid, and the metal bright for years to come."
+                subtitle="A little care keeps the leather supple, the dye bright, and the metal shiny."
             />
 
             {/* Jump nav */}
@@ -70,7 +70,7 @@ export default function CareGuidesPage() {
             {/* Leather */}
             <section id="leather" className="bg-parchment scroll-mt-24 py-12 lg:py-16">
                 <div className="container mx-auto px-4 max-w-3xl">
-                    <span className="catalog-label text-ink-brown/80">Full-Grain Leather</span>
+                    <span className="catalog-label text-ink-brown/80">Leather</span>
                     <h2 className="mt-3 mb-6 text-2xl font-bold font-heading text-ink-brown">
                         Leather Care
                     </h2>
@@ -78,9 +78,8 @@ export default function CareGuidesPage() {
                         <div>
                             <h3 className="font-semibold text-ink-brown mb-2">A living material</h3>
                             <p className="text-earth text-sm leading-relaxed">
-                                Our leather is full-grain and vegetable-tanned, so it ages the way good
-                                leather should — deepening in color and softening with use. Every scratch and
-                                patina mark is part of the story, not a flaw.
+                                Leather changes with use: it darkens and softens over time. Scratches and
+                                patina are normal, not flaws.
                             </p>
                         </div>
                         <div>
@@ -206,23 +205,6 @@ export default function CareGuidesPage() {
                 </div>
             </section>
 
-            {/* Repair reassurance */}
-            <section className="bg-parchment pb-16 lg:pb-24">
-                <div className="container mx-auto px-4 max-w-3xl">
-                    <div className="bg-cream p-8 rounded-2xl shadow-sm text-center">
-                        <p className="text-earth text-sm leading-relaxed">
-                            Cared for and something still isn&apos;t right? Our handmade leather, tie-dye, and
-                            jewelry are covered by our{' '}
-                            <a href="/shipping-returns" className="text-primary-700 font-medium underline">
-                                Lifetime Repair promise
-                            </a>
-                            . Email{' '}
-                            <span className="text-primary-700">wildenflowercreations@gmail.com</span> and
-                            we&apos;ll help.
-                        </p>
-                    </div>
-                </div>
-            </section>
         </>
     );
 }

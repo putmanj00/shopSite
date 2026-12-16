@@ -120,10 +120,10 @@ function QuickViewContent({
         </button>
 
         <div className="grid md:grid-cols-2 max-h-[90vh] overflow-y-auto">
-          {/* Image Section — forest background */}
-          <div className="p-6 bg-forest flex flex-col">
+          {/* Image Section — light background (fix 6: shopping stays on cream) */}
+          <div className="p-6 bg-parchment-deep flex flex-col">
             {/* Main Image */}
-            <div className="relative aspect-square bg-white/10 rounded-xl overflow-hidden mb-4 flex-1">
+            <div className="relative aspect-square bg-cream rounded-xl overflow-hidden mb-4 flex-1">
               {images[selectedImageIndex] ? (
                 <Image
                   src={images[selectedImageIndex].url}
@@ -133,7 +133,7 @@ function QuickViewContent({
                   sizes="(max-width: 768px) 100vw, 50vw"
                 />
               ) : (
-                <div className="flex items-center justify-center h-full text-parchment/40">
+                <div className="flex items-center justify-center h-full text-earth">
                   No image available
                 </div>
               )}
@@ -152,8 +152,8 @@ function QuickViewContent({
                     key={index}
                     onClick={() => setSelectedImageIndex(index)}
                     className={`relative aspect-square rounded-lg overflow-hidden transition-all ${index === selectedImageIndex
-                        ? 'ring-2 ring-gold ring-offset-1 ring-offset-forest'
-                        : 'ring-1 ring-white/20 hover:ring-white/50'
+                        ? 'ring-2 ring-forest ring-offset-1 ring-offset-parchment'
+                        : 'ring-1 ring-ink-brown/30 hover:ring-ink-brown/60'
                       }`}
                   >
                     <Image

@@ -6,7 +6,6 @@ import { useCartStore } from '@/lib/cart-store';
 import { useAuthStore } from '@/lib/auth-store';
 import { useWishlistStore } from '@/lib/wishlist-store';
 import { useState, useEffect, useRef } from 'react';
-import CurrencySelector from '@/components/currency-selector';
 import MobileDrawer from '@/components/mobile-drawer';
 import type { NavItem } from '@/lib/shopify-helpers';
 
@@ -77,17 +76,20 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
           <div className="flex items-center gap-2">
             <MobileDrawer navItems={navItems} />
             {/* Logo */}
-            <Link href="/" className="flex items-center">
-              <div className="relative h-12 w-12">
-                <Image
-                  src="/assets/images/logo/logo-mark.png"
-                  alt="Wildenflower"
-                  fill
-                  className="object-contain"
-                  sizes="48px"
-                  loading="eager"
-                />
-              </div>
+            <Link href="/" className="flex items-center gap-1.5 sm:gap-2" aria-label="Wildenflower home">
+              {/* Mushroom mark + wordmark, one colour (cream on the forest header). */}
+              <Image
+                src="/assets/images/logo/wildenflower-mushroom.svg"
+                alt=""
+                width={38}
+                height={44}
+                className="h-9 sm:h-11 w-auto"
+                loading="eager"
+                unoptimized
+              />
+              <span className="hidden min-[360px]:inline font-heading text-parchment text-lg sm:text-2xl leading-none">
+                Wildenflower
+              </span>
             </Link>
           </div>
 
@@ -158,14 +160,18 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-4">
-            <div className="hidden lg:block">
-              <CurrencySelector />
-            </div>
-
-            {/* Search — visible at all widths, routes to the searchable catalog */}
+          <div className="flex items-center gap-1 sm:gap-4">
+            {/* Shop all — visible in the header on every page, at every width (fix 8) */}
             <Link
               href="/collections/all"
+              className="min-h-11 px-2 flex items-center text-sm sm:text-base font-medium text-parchment hover:text-gold whitespace-nowrap transition-colors"
+            >
+              Shop all
+            </Link>
+
+            {/* Search — visible at all widths; opens the catalog with the search box focused */}
+            <Link
+              href="/collections/all?focus=search"
               className="min-w-11 min-h-11 p-2 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
               aria-label="Search"
             >
@@ -187,7 +193,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             {/* Wishlist Link */}
             <Link
               href="/wishlist"
-              className="relative min-w-11 min-h-11 p-2 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
+              className="relative hidden sm:flex min-w-11 min-h-11 p-2 items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
               aria-label="Wishlist"
             >
               <svg
@@ -214,7 +220,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             {isMounted && isAuthenticated ? (
               <Link
                 href="/account"
-                className="min-w-11 min-h-11 p-2 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
+                className="hidden sm:flex min-w-11 min-h-11 p-2 items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
                 aria-label="Account"
               >
                 <svg
@@ -234,7 +240,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             ) : (
               <Link
                 href="/login"
-                className="min-h-11 px-3 flex items-center text-sm font-medium text-parchment hover:text-gold transition-colors"
+                className="hidden sm:flex min-h-11 px-3 items-center text-sm font-medium text-parchment hover:text-gold transition-colors"
               >
                 Sign In
               </Link>
