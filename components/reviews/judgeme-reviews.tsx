@@ -23,8 +23,7 @@ export default async function JudgemeReviews({ handle, productId, productTitle }
   return (
     <section aria-labelledby="reviews-heading" className="space-y-6">
       <div>
-        <span className="catalog-label text-gold-ink">Field notes</span>
-        <h2 id="reviews-heading" className="mt-2 text-2xl font-bold text-ink-brown">
+        <h2 id="reviews-heading" className="text-2xl font-bold text-ink-brown">
           Reviews
         </h2>
       </div>
