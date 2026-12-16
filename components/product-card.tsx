@@ -67,7 +67,7 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
         )}
 
         {onSale && !soldOut && (
-          <span className="absolute right-3 top-3 rounded-full bg-dusty-rose px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
+          <span className="absolute right-3 top-3 rounded-full bg-primary-600 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-cream">
             Sale
           </span>
         )}

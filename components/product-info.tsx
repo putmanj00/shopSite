@@ -74,7 +74,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
               <span className="text-xl text-sage-ink line-through">
                 <Price amount={compareAtPrice.amount} currencyCode={compareAtPrice.currencyCode} />
               </span>
-              <span className="bg-dusty-rose px-3 py-1 rounded-full text-sm font-semibold text-white">
+              <span className="bg-primary-600 px-3 py-1 rounded-full text-sm font-semibold text-cream">
                 {Math.round(
                   ((parseFloat(compareAtPrice.amount) -
                     parseFloat(price.amount)) /
