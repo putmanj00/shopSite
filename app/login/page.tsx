@@ -56,7 +56,7 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <div className="rounded-md bg-red-50 p-4" role="alert">
+          <div className="rounded-lg bg-red-50 p-4" role="alert">
             <div className="flex">
               <div className="flex-shrink-0">
                 <svg

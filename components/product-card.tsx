@@ -53,7 +53,7 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
   return (
     <article className="group relative flex h-full flex-col text-left">
       {/* Plate — the photograph sits directly on the page, no card box (concept 05). */}
-      <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-parchment-deep">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-parchment-deep">
         {firstImage && (
           <Image
             src={firstImage.url}
@@ -67,12 +67,12 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
         )}
 
         {onSale && !soldOut && (
-          <span className="absolute right-3 top-3 rounded-full bg-dusty-rose px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
+          <span className="absolute left-3 top-3 rounded-full bg-primary-600 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-cream">
             Sale
           </span>
         )}
 
-        <div className="absolute right-2 top-2 z-20">
+        <div className="absolute right-1.5 top-1.5 z-20">
           <WishlistButton product={product} />
         </div>
 
@@ -98,13 +98,13 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
         >
           <Link
             href={`/products/${product.handle}`}
-            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-terracotta focus-visible:after:ring-offset-2"
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-sm focus-visible:after:ring-2 focus-visible:after:ring-terracotta focus-visible:after:ring-offset-2"
           >
             {product.title}
           </Link>
         </h3>
         {entry.technique && (
-          <p className={`italic text-earth/80 ${twoUp ? 'text-xs sm:text-sm' : 'text-sm'}`}>{entry.technique}</p>
+          <p className={`italic text-earth ${twoUp ? 'text-xs sm:text-sm' : 'text-sm'}`}>{entry.technique}</p>
         )}
 
         <div className="mt-1 flex items-baseline gap-2">
@@ -118,7 +118,7 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
                 <Price amount={minPrice.amount} currencyCode={minPrice.currencyCode} />
               </span>
               {onSale && parseFloat(compareAtPrice.amount) > 0 && (
-                <span className="text-sm text-earth/60 line-through">
+                <span className="text-sm text-neutral-600 line-through">
                   <Price
                     amount={compareAtPrice.amount}
                     currencyCode={compareAtPrice.currencyCode}
@@ -131,7 +131,7 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
 
         {/* Maker line — only when no technique already carries the craft story. */}
         {!entry.technique && product.vendor && (
-          <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-earth/60">
+          <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-neutral-600">
             {normalizeVendor(product.vendor)}
           </p>
         )}

@@ -43,7 +43,8 @@ export default function ProductProvenance({
   if (entry.maker) rows.push({ key: 'Maker', value: entry.maker });
   if (entry.gathered) rows.push({ key: 'Made', value: entry.gathered });
   if (entry.technique) rows.push({ key: 'Technique', value: entry.technique });
-  if (entry.edition) rows.push({ key: 'Edition', value: EDITION_COPY[entry.edition] });
+  // One-of-one is already said next to availability.
+  if (entry.edition && !oneOfOne) rows.push({ key: 'Edition', value: EDITION_COPY[entry.edition] });
 
   if (rows.length === 0) return null;
 
@@ -51,7 +52,7 @@ export default function ProductProvenance({
     <dl className="border-t border-gold/30 pt-6 space-y-3">
       {rows.map((row) => (
         <div key={row.key} className="grid grid-cols-[7rem_1fr] gap-3 text-sm">
-          <dt className="uppercase tracking-[0.14em] text-earth/70 text-xs pt-0.5">
+          <dt className="uppercase tracking-[0.14em] text-neutral-600 text-xs pt-0.5">
             {row.key}
           </dt>
           <dd className="text-ink-brown">{row.value}</dd>

@@ -105,6 +105,7 @@ test.describe('auth — account page (Tier 2, mocked)', () => {
   });
 
   test('logged in: profile, orders and addresses render from the API', async ({ page }) => {
+    await page.route('**/api/customer/wishlist', (route) => route.fulfill({ json: { items: [] } }));
     await page.route('**/api/auth/customer/me', (route) =>
       route.fulfill({
         json: {

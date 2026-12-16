@@ -20,7 +20,6 @@ export default function ErrorBoundary({
 
     return (
         <div className="flex flex-col items-center justify-center min-h-[50vh] px-4 py-16 text-center bg-parchment">
-            <span className="catalog-label text-gold-ink mb-4">Field note</span>
             <h1 className="text-3xl font-heading text-ink-brown mb-3">This page didn&apos;t load</h1>
             <p className="text-earth mb-8 max-w-md leading-relaxed">
                 Something interrupted it on our end. Try again, or keep browsing the shop.

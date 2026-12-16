@@ -88,8 +88,8 @@ export default function CartCrossSell({
 
   if (isLoading) {
     return (
-      <div className="py-4 border-t border-neutral-200">
-        <p className="text-sm font-medium text-neutral-700 mb-3">
+      <div className="py-4 border-t border-neutral-300">
+        <p className="text-sm font-medium text-earth mb-3">
           You might also like
         </p>
         <div className="flex gap-3 overflow-x-auto pb-2">
@@ -98,7 +98,7 @@ export default function CartCrossSell({
               key={i}
               className="flex-shrink-0 w-24 animate-pulse"
             >
-              <div className="w-24 h-24 bg-neutral-200 rounded-lg mb-2" />
+              <div className="w-24 h-24 bg-neutral-200 rounded-sm mb-2" />
               <div className="h-3 bg-neutral-200 rounded w-20 mb-1" />
               <div className="h-3 bg-neutral-200 rounded w-12" />
             </div>
@@ -113,8 +113,8 @@ export default function CartCrossSell({
   }
 
   return (
-    <div className="py-4 border-t border-neutral-200">
-      <p className="text-sm font-medium text-neutral-700 mb-3">
+    <div className="py-4 border-t border-neutral-300">
+      <p className="text-sm font-medium text-earth mb-3">
         You might also like
       </p>
       <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1">
@@ -130,7 +130,7 @@ export default function CartCrossSell({
             >
               <Link
                 href={`/products/${product.handle}`}
-                className="block relative w-24 h-24 rounded-lg overflow-hidden bg-neutral-100 mb-2"
+                className="block relative w-24 h-24 rounded-sm overflow-hidden bg-neutral-100 mb-2"
               >
                 {firstImage && (
                   <Image
@@ -144,7 +144,7 @@ export default function CartCrossSell({
               </Link>
               <Link
                 href={`/products/${product.handle}`}
-                className="text-xs font-medium text-neutral-900 line-clamp-2 hover:text-primary-600 transition-colors"
+                className="text-xs font-medium text-earth line-clamp-2 hover:text-primary-600 transition-colors"
               >
                 {product.title}
               </Link>

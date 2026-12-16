@@ -30,7 +30,7 @@ function getStatusColor(status: string): string {
   if (normalizedStatus.includes('refund') || normalizedStatus.includes('cancel')) {
     return 'bg-red-100 text-red-800';
   }
-  return 'bg-gray-100 text-gray-800';
+  return 'bg-neutral-200 text-earth';
 }
 
 function getFulfillmentStatus(order: Order): string {
@@ -52,9 +52,9 @@ function OrderItem({ item, onReorder }: OrderItemProps) {
   const productHandle = item.productId ? item.productId.split('/').pop() : null;
 
   return (
-    <div className="flex items-center gap-4 py-3 border-b border-gray-100 last:border-0">
+    <div className="flex items-center gap-4 py-3 border-b border-neutral-300 last:border-0">
       {item.image ? (
-        <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
+        <div className="relative w-16 h-16 flex-shrink-0 rounded-sm overflow-hidden bg-neutral-200">
           <Image
             src={item.image.url}
             alt={item.image.altText || item.title}
@@ -64,24 +64,24 @@ function OrderItem({ item, onReorder }: OrderItemProps) {
           />
         </div>
       ) : (
-        <div className="w-16 h-16 flex-shrink-0 rounded-lg bg-gray-100 flex items-center justify-center">
-          <svg className="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="w-16 h-16 flex-shrink-0 rounded-sm bg-neutral-200 flex items-center justify-center">
+          <svg className="w-8 h-8 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
         </div>
       )}
 
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-gray-900 truncate">{item.title}</p>
+        <p className="font-medium text-earth truncate">{item.title}</p>
         {item.variantTitle && (
-          <p className="text-sm text-gray-500">{item.variantTitle}</p>
+          <p className="text-sm text-neutral-600">{item.variantTitle}</p>
         )}
-        <p className="text-sm text-gray-500">Qty: {item.quantity}</p>
+        <p className="text-sm text-neutral-600">Qty: {item.quantity}</p>
       </div>
 
       <div className="text-right flex-shrink-0">
         {item.price && (
-          <p className="font-medium text-gray-900">
+          <p className="font-medium text-earth">
             <Price amount={item.price.amount} currencyCode={item.price.currencyCode} />
           </p>
         )}
@@ -130,23 +130,23 @@ function OrderCard({ order, isExpanded, onToggle }: OrderCardProps) {
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+    <div className="bg-white border border-neutral-300 rounded-lg overflow-hidden">
       {/* Order Header */}
       <button
         onClick={onToggle}
-        className="w-full p-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+        className="w-full p-4 flex items-center justify-between hover:bg-neutral-200 transition-colors"
         aria-expanded={isExpanded}
       >
         <div className="flex items-center gap-4">
           <div className="text-left">
-            <p className="font-semibold text-gray-900">Order #{order.number}</p>
-            <p className="text-sm text-gray-500">{formatDate(order.processedAt)}</p>
+            <p className="font-semibold text-earth">Order #{order.number}</p>
+            <p className="text-sm text-neutral-600">{formatDate(order.processedAt)}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <p className="font-semibold text-gray-900">
+            <p className="font-semibold text-earth">
               <Price amount={order.totalPrice.amount} currencyCode={order.totalPrice.currencyCode} />
             </p>
             <div className="flex gap-2 mt-1">
@@ -160,7 +160,7 @@ function OrderCard({ order, isExpanded, onToggle }: OrderCardProps) {
           </div>
 
           <svg
-            className={`w-5 h-5 text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+            className={`w-5 h-5 text-neutral-600 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -172,11 +172,11 @@ function OrderCard({ order, isExpanded, onToggle }: OrderCardProps) {
 
       {/* Order Details */}
       {isExpanded && (
-        <div className="px-4 pb-4 border-t border-gray-100">
+        <div className="px-4 pb-4 border-t border-neutral-300">
           {/* Tracking Info */}
           {trackingInfo && (
-            <div className="py-3 border-b border-gray-100">
-              <p className="text-sm font-medium text-gray-700 mb-1">Tracking</p>
+            <div className="py-3 border-b border-neutral-300">
+              <p className="text-sm font-medium text-earth mb-1">Tracking</p>
               <a
                 href={trackingInfo.url ?? undefined}
                 target="_blank"
@@ -233,15 +233,15 @@ export default function OrderHistory() {
     return (
       <div className="space-y-4">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="bg-white border border-gray-200 rounded-lg p-4 animate-pulse">
+          <div key={i} className="bg-white border border-neutral-300 rounded-lg p-4 animate-pulse">
             <div className="flex justify-between">
               <div>
-                <div className="h-5 w-32 bg-gray-200 rounded mb-2" />
-                <div className="h-4 w-24 bg-gray-200 rounded" />
+                <div className="h-5 w-32 bg-neutral-300 rounded mb-2" />
+                <div className="h-4 w-24 bg-neutral-300 rounded" />
               </div>
               <div className="text-right">
-                <div className="h-5 w-20 bg-gray-200 rounded mb-2" />
-                <div className="h-4 w-16 bg-gray-200 rounded" />
+                <div className="h-5 w-20 bg-neutral-300 rounded mb-2" />
+                <div className="h-4 w-16 bg-neutral-300 rounded" />
               </div>
             </div>
           </div>
@@ -260,12 +260,12 @@ export default function OrderHistory() {
 
   if (orders.length === 0) {
     return (
-      <div className="bg-gray-50 rounded-lg p-8 text-center">
-        <svg className="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="bg-neutral-200 rounded-lg p-8 text-center">
+        <svg className="w-12 h-12 text-neutral-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
         </svg>
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No orders yet</h3>
-        <p className="text-gray-500 mb-4">When you place an order, it will appear here.</p>
+        <h3 className="text-lg font-medium text-earth mb-2">No orders yet</h3>
+        <p className="text-neutral-600 mb-4">When you place an order, it will appear here.</p>
         <Link
           href="/collections/all"
           className="inline-block px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"

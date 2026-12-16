@@ -17,7 +17,7 @@ export function FaqPageContent() {
         <>
             {/* Category Chips + Accordion */}
             <section className="bg-parchment py-16 lg:py-24">
-                <div className="container mx-auto px-4">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Section header matching About page style */}
                     <div className="text-center mb-12">
                         <span className="text-terracotta font-medium text-sm uppercase tracking-wider">
@@ -63,8 +63,8 @@ export function FaqPageContent() {
             </div>
 
             {/* Still Curious? Contact Section */}
-            <section className="bg-parchment py-16 lg:py-20">
-                <div className="container mx-auto px-4 max-w-3xl text-center">
+            <section className="bg-parchment py-16 lg:py-24">
+                <div className="max-w-3xl mx-auto px-4 sm:px-6  text-center">
                     <h2 className="text-2xl font-bold font-heading text-ink-brown mb-2">More questions?</h2>
                     <p className="text-earth mb-6">We reply within 2 business days, usually sooner.</p>
                     <Button href="/contact" variant="primary" className="font-medium">

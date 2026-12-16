@@ -13,7 +13,7 @@ export default function ProductLoading() {
         aria-hidden="true"
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12"
       >
-        <div className="aspect-square animate-pulse rounded-lg bg-parchment-deep motion-reduce:animate-none" />
+        <div className="aspect-square animate-pulse rounded-sm bg-parchment-deep motion-reduce:animate-none" />
         <div className="space-y-5">
           <div className="h-4 w-24 rounded bg-parchment-deep" />
           <div className="h-10 w-4/5 animate-pulse rounded bg-parchment-deep motion-reduce:animate-none" />

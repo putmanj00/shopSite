@@ -129,7 +129,7 @@ export default async function CollectionPage({
 
   const breadcrumbData = buildBreadcrumbList([
     { name: 'Home', url: SITE_URL },
-    { name: 'Shop', url: `${SITE_URL}/collections/all` },
+    ...(handle === 'all' ? [] : [{ name: 'Shop all', url: `${SITE_URL}/collections/all` }]),
     { name: collection.title, url: `${SITE_URL}/collections/${handle}` },
   ]);
 
@@ -147,14 +147,11 @@ export default async function CollectionPage({
               <BotanicalHeader variant="small" />
             </div>
           )}
-          <span className="catalog-label text-ink-brown/80 mb-3">
-            {handle === 'all' ? 'Shop' : 'Collection'}
-          </span>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-ink-brown">
+          <h1 className="text-3xl md:text-4xl lg:text-[2.6rem] font-bold font-heading text-ink-brown">
             {collection.title}
           </h1>
           {collection.description && (
-            <p className="mt-4 text-lg text-earth/80 max-w-2xl mx-auto font-body">
+            <p className="mt-4 text-lg text-earth max-w-2xl mx-auto font-body">
               {collection.description}
             </p>
           )}

@@ -127,3 +127,15 @@ assert.equal(nextCollectionQuery('sort=price-asc', { page: '2' }), 'sort=price-a
 }
 
 console.log(`PASS — exact tag filters; tagged rows checked: ${JSON.stringify(tagged)}, all tags known`);
+
+// Shop all and Crystals offer grouped filters, never raw `group:value` codes, and
+// products still link to their own category rather than to these mixed lists.
+for (const handle of ['all', 'crystals']) {
+  const mixed = getCategoryFilters(handle)!;
+  assert.ok(mixed.priceRange, `${handle} keeps the price filter`);
+  for (const f of mixed.filters)
+    for (const o of f.options ?? []) assert.ok(!o.label.includes(':'), `${handle}: ${o.label}`);
+}
+assert.equal(getCategoryFilters('all')!.filters[0].id, 'size', 'size comes first on Shop all');
+assert.ok(productFacets(guitarS).every((f) => f.href.startsWith('/collections/tie-dye?')));
+assert.ok(productFacets(['jewelry-type:bracelet', 'stone:jade']).every((f) => f.href.startsWith('/collections/jewelry?')));

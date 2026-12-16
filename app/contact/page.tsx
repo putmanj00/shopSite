@@ -20,7 +20,7 @@ export default function ContactPage() {
 
             {/* Contact Info + Form */}
             <section className="bg-parchment py-16 lg:py-24">
-                <div className="container mx-auto px-4 max-w-5xl">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid gap-12 lg:grid-cols-2">
                         {/* Contact Info */}
                         <div>
@@ -75,7 +75,7 @@ export default function ContactPage() {
                         </div>
 
                         {/* Contact Form */}
-                        <div className="bg-white p-8 rounded-2xl shadow-sm">
+                        <div className="bg-white p-8 rounded-xl shadow-sm">
                             <h2 className="text-2xl font-bold font-heading text-ink-brown mb-6">
                                 Send a Message
                             </h2>

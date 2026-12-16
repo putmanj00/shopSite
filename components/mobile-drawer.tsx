@@ -45,7 +45,7 @@ export default function MobileDrawer({ navItems }: { navItems: NavItem[] }) {
         <>
             <button
                 onClick={toggleDrawer}
-                className="lg:hidden p-2 text-parchment hover:text-gold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-md"
+                className="lg:hidden p-2 text-parchment hover:text-gold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-lg"
                 aria-label="Toggle menu"
                 aria-expanded={isOpen}
             >

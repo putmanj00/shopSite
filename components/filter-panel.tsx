@@ -68,7 +68,7 @@ export default function FilterPanel({
     <div className="bg-cream border border-gold/25 rounded-lg p-4 sticky top-4">
       {/* Header */}
       <div className="flex items-center justify-between mb-4 pb-4 border-b border-gold/20">
-        <h3 className="text-lg font-semibold text-ink-brown">Filters</h3>
+        <h2 className="text-lg font-semibold text-ink-brown">Filters</h2>
         {hasActiveFilters && (
           <button
             onClick={onClearFilters}
@@ -85,9 +85,9 @@ export default function FilterPanel({
           onClick={() => toggleSection('price')}
           className="flex items-center justify-between w-full mb-3"
         >
-          <h4 className="text-sm font-semibold text-ink-brown">Price Range</h4>
+          <h3 className="text-sm font-semibold text-ink-brown">Price Range</h3>
           <svg
-            className={`w-5 h-5 text-earth/60 transition-transform ${expandedSections.price ? 'rotate-180' : ''}`}
+            className={`w-5 h-5 text-neutral-600 transition-transform ${expandedSections.price ? 'rotate-180' : ''}`}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -111,7 +111,7 @@ export default function FilterPanel({
                 onChange={(e) => setPriceMin(e.target.value)}
                 className="w-full px-3 py-2 border border-gold/30 rounded-lg text-sm text-ink-brown focus:ring-2 focus:ring-terracotta focus:border-transparent"
               />
-              <span className="text-earth/60">-</span>
+              <span className="text-neutral-600">-</span>
               <input
                 type="number"
                 placeholder="Max"
@@ -140,11 +140,11 @@ export default function FilterPanel({
             onClick={() => toggleSection('type')}
             className="flex items-center justify-between w-full mb-3"
           >
-            <h4 className="text-sm font-semibold text-ink-brown">
+            <h3 className="text-sm font-semibold text-ink-brown">
               Product Type
-            </h4>
+            </h3>
             <svg
-              className={`w-5 h-5 text-earth/60 transition-transform ${expandedSections.type ? 'rotate-180' : ''}`}
+              className={`w-5 h-5 text-neutral-600 transition-transform ${expandedSections.type ? 'rotate-180' : ''}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -186,9 +186,9 @@ export default function FilterPanel({
             onClick={() => toggleSection('tags')}
             className="flex items-center justify-between w-full mb-3"
           >
-            <h4 className="text-sm font-semibold text-ink-brown">Tags</h4>
+            <h3 className="text-sm font-semibold text-ink-brown">Tags</h3>
             <svg
-              className={`w-5 h-5 text-earth/60 transition-transform ${expandedSections.tags ? 'rotate-180' : ''}`}
+              className={`w-5 h-5 text-neutral-600 transition-transform ${expandedSections.tags ? 'rotate-180' : ''}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"

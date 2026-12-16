@@ -33,12 +33,12 @@ export function PageHero({
                 />
                 <div className="absolute inset-0 bg-gradient-to-b from-forest/60 to-forest/90" />
             </div>
-            <div className="relative container mx-auto px-4 py-24 lg:py-32">
+            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
                 <div className="max-w-3xl">
                     <span className="text-gold font-medium text-sm uppercase tracking-wider">
                         {label}
                     </span>
-                    <h1 className="mt-4 text-4xl font-bold font-heading sm:text-5xl lg:text-6xl leading-tight">
+                    <h1 className="mt-4 text-3xl md:text-4xl lg:text-[2.6rem] font-bold font-heading leading-tight">
                         {title}
                     </h1>
                     {subtitle && (

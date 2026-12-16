@@ -7,7 +7,7 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
 
   test('hero heading is visible', async ({ page }) => {
     await expect(
-      page.getByRole('heading', { name: /Handmade tie-dye, leather and jewelry from Northern Kentucky\./i, level: 1 })
+      page.getByRole('heading', { name: /Handmade tie-dye, leather, jewelry and more from Northern Kentucky\./i, level: 1 })
     ).toBeVisible();
   });
 
@@ -40,7 +40,7 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
       await expect(link.getByRole('heading', { name: title, level: 3 })).toBeVisible();
     }
     // Descriptions are always shown (they used to appear on hover only).
-    await expect(section.getByText('Ink drawings by us, sold as prints and stickers.')).toBeVisible();
+    await expect(section.getByText('Handmade art.')).toBeVisible();
   });
 
   test('lifetime-repair band is gone (removed Dec 14)', async ({ page }) => {

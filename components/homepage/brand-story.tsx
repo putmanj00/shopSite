@@ -4,11 +4,11 @@ import Link from 'next/link';
 export default function BrandStory() {
   return (
     <section className="bg-forest text-parchment py-16 lg:py-24">
-      <div className="container mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 items-center">
           {/* Image Section */}
           <div className="relative">
-            <div className="aspect-[4/3] relative overflow-hidden rounded-2xl bg-forest-mid">
+            <div className="aspect-[4/3] relative overflow-hidden rounded-sm bg-forest-mid">
               <Image
                 src="/assets/images/about/love.jpeg"
                 alt="Hand-tooled leather card wallet painted in rainbow stripes with LOVE lettering"
@@ -24,13 +24,12 @@ export default function BrandStory() {
             <span className="catalog-label text-gold">
               Made by Hand
             </span>
-            <h2 className="mt-3 text-3xl font-bold text-cream sm:text-4xl lg:text-5xl font-heading">
+            <h2 className="mt-3 text-3xl font-bold text-cream sm:text-4xl font-heading">
               What we make
             </h2>
             <div className="mt-6 space-y-4 text-parchment/80 text-lg leading-relaxed">
               <p>
-                We make the tie-dye, leather, ink drawings and most of the
-                jewelry ourselves.
+                We make the tie-dye, leather, jewelry and artwork.
               </p>
             </div>
 

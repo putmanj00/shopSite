@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Visit Wildenflower | Northern Kentucky Handmade Shop',
     description:
-      'Handmade tie-dye, leather and jewelry from Northern Kentucky.',
+      'Handmade tie-dye, leather, jewelry and more from Northern Kentucky.',
   },
 };
 
@@ -20,7 +20,7 @@ const categories = [
   { name: 'Leather', href: '/collections/leather', description: 'Tooled by hand.' },
   { name: 'Jewelry', href: '/collections/jewelry', description: 'Rings, pendants and bracelets.' },
   { name: 'Crystals', href: '/collections/crystals', description: 'Crystals and stone carvings.' },
-  { name: 'Artwork', href: '/collections/artwork', description: 'Ink drawings by us, sold as prints and stickers.' },
+  { name: 'Artwork', href: '/collections/artwork', description: 'Handmade art.' },
 ];
 
 export default function LocalPage() {
@@ -35,22 +35,22 @@ export default function LocalPage() {
 
       <div className="min-h-screen bg-parchment">
         {/* Hero */}
-        <section className="py-16 lg:py-20">
+        <section className="py-16 lg:py-24">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <span className="text-terracotta font-medium text-sm uppercase tracking-wider">
               Northern Kentucky
             </span>
-            <h1 className="mt-3 text-4xl sm:text-5xl font-bold font-heading text-ink-brown">
+            <h1 className="mt-3 text-3xl md:text-4xl lg:text-[2.6rem] font-bold font-heading text-ink-brown">
               Visit Wildenflower
             </h1>
             <p className="mt-4 text-lg text-earth max-w-2xl mx-auto">
-              Handmade tie-dye, leather and jewelry from Northern Kentucky.
+              Handmade tie-dye, leather, jewelry and more from Northern Kentucky.
             </p>
           </div>
         </section>
 
         {/* What We Carry */}
-        <section className="bg-white py-16 lg:py-20">
+        <section className="bg-white py-16 lg:py-24">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl font-bold font-heading text-ink-brown mb-8 text-center">
               What You&apos;ll Find
@@ -73,9 +73,9 @@ export default function LocalPage() {
         </section>
 
         {/* Location Info */}
-        <section className="py-16 lg:py-20">
+        <section className="py-16 lg:py-24">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-white rounded-2xl p-8 border border-gold/20 text-center">
+            <div className="bg-white rounded-xl p-8 border border-gold/20 text-center">
               <h2 className="text-2xl font-bold font-heading text-ink-brown mb-4">
                 Find Us
               </h2>
@@ -85,7 +85,7 @@ export default function LocalPage() {
                 <p>Alexandria, Kentucky</p>
                 <p>Northern Kentucky Area</p>
               </address>
-              <p className="mt-6 text-sm text-earth/70">
+              <p className="mt-6 text-sm text-neutral-600">
                 Hours and location details coming soon. Shop online anytime at wildenflower.com.
               </p>
               <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">

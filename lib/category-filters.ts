@@ -25,6 +25,8 @@ export interface CategoryFilterConfig {
   name: string;
   description: string;
   filters: FilterSection[];
+  /** Also offer a min/max price. */
+  priceRange?: boolean;
   // Optional info sections
   sizeGuideUrl?: string;
   careInfoUrl?: string;
@@ -289,7 +291,7 @@ const jewelryFilters: CategoryFilterConfig = {
 const artFilters: CategoryFilterConfig = {
   handle: 'artwork',
   name: 'Artwork',
-  description: 'Ink drawings by us, sold as prints and stickers.',
+  description: 'Handmade art.',
   filters: [
     {
       id: 'size',
@@ -365,19 +367,51 @@ export const categoryFilterConfigs: Record<string, CategoryFilterConfig> = {
   'artwork': artFilters,
 };
 
+const section = (config: CategoryFilterConfig, id: string, label?: string): FilterSection => {
+  const found = config.filters.find((f) => f.id === id)!;
+  return label ? { ...found, label } : found;
+};
+
+// Collections that mix categories. Kept out of categoryFilterConfigs: products are
+// never filed under these, so product facets must not link to them.
+const mixedFilterConfigs: Record<string, CategoryFilterConfig> = {
+  all: {
+    handle: 'all',
+    name: 'products',
+    description: 'Everything in the shop',
+    priceRange: true,
+    filters: [
+      section(tieDyeFilters, 'size'),
+      section(tieDyeFilters, 'garment', 'Clothing'),
+      section(tieDyeFilters, 'color'),
+      section(tieDyeFilters, 'design'),
+      section(jewelryFilters, 'jewelry-type', 'Jewelry'),
+      section(jewelryFilters, 'stone', 'Stone'),
+    ],
+  },
+  crystals: {
+    handle: 'crystals',
+    name: 'Crystals',
+    description: 'Crystals and stone carvings.',
+    priceRange: true,
+    filters: [section(jewelryFilters, 'stone', 'Stone'), section(jewelryFilters, 'jewelry-type')],
+  },
+};
+
 /**
  * Get filter configuration for a collection handle
  * Returns undefined if no category-specific filters exist
  */
 export function getCategoryFilters(handle: string): CategoryFilterConfig | undefined {
-  return categoryFilterConfigs[handle.toLowerCase()];
+  const key = handle.toLowerCase();
+  return categoryFilterConfigs[key] ?? mixedFilterConfigs[key];
 }
 
 /**
  * Check if a collection has category-specific filters
  */
 export function hasCategoryFilters(handle: string): boolean {
-  return handle.toLowerCase() in categoryFilterConfigs;
+  return getCategoryFilters(handle) !== undefined;
 }
 
 /**

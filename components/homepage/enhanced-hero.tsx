@@ -22,7 +22,7 @@ interface EnhancedHeroProps {
  * share one parchment background with no visible edge.
  */
 export default function EnhancedHero({
-  heading = 'Handmade tie-dye, leather and jewelry from Northern Kentucky.',
+  heading = 'Handmade tie-dye, leather, jewelry and more from Northern Kentucky.',
   subheading,
   ctas = [
     { label: 'Shop now', href: '/collections/all', variant: 'primary' },
@@ -32,7 +32,7 @@ export default function EnhancedHero({
 }: EnhancedHeroProps) {
   return (
     <section className="bg-parchment">
-      <div className="container mx-auto px-4 pt-4 pb-10 lg:py-12 grid items-center gap-2 lg:gap-10 lg:grid-cols-[5fr_7fr]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 lg:py-12 grid items-center gap-2 lg:gap-10 lg:grid-cols-[5fr_7fr]">
         {/* Art first in reading order on phones; second column on desktop. */}
         <div className="relative -mx-4 sm:mx-0 aspect-[1344/768] lg:order-2">
           <Image

@@ -17,12 +17,12 @@ export default function AboutHero() {
             </div>
 
             {/* Content */}
-            <div className="relative container mx-auto px-4 py-24 lg:py-32">
+            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
                 <div className="max-w-3xl">
                     <span className="catalog-label text-gold">
                         About Wildenflower
                     </span>
-                    <h1 className="mt-4 text-4xl font-bold sm:text-5xl lg:text-6xl leading-tight font-heading">
+                    <h1 className="mt-4 text-3xl md:text-4xl lg:text-[2.6rem] font-bold leading-tight font-heading">
                         What we make
                     </h1>
                     <p className="mt-6 text-xl text-parchment/80 leading-relaxed">

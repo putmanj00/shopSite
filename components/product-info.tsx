@@ -59,7 +59,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
           {product.title}
         </h1>
         {product.vendor && (
-          <p className="catalog-label text-ink-brown/80">by {normalizeVendor(product.vendor)}</p>
+          <p className="catalog-label text-ink-brown">by {normalizeVendor(product.vendor)}</p>
         )}
       </div>
 
@@ -74,7 +74,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
               <span className="text-xl text-sage-ink line-through">
                 <Price amount={compareAtPrice.amount} currencyCode={compareAtPrice.currencyCode} />
               </span>
-              <span className="bg-dusty-rose px-3 py-1 rounded-full text-sm font-semibold text-white">
+              <span className="bg-primary-600 px-3 py-1 rounded-full text-sm font-semibold text-cream">
                 {Math.round(
                   ((parseFloat(compareAtPrice.amount) -
                     parseFloat(price.amount)) /
@@ -143,7 +143,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
         />
         <WishlistButton
           product={product}
-          className="flex-none h-12 w-12 flex items-center justify-center"
+          className="flex-none"
         />
       </div>
 

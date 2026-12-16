@@ -73,7 +73,7 @@ export default function ReviewSubmitForm({ handle, externalId, productTitle }: R
         className="rounded-lg border border-gold/30 bg-cream p-6 text-center"
       >
         <p className="font-display text-xl text-ink-brown">Thank you for your note.</p>
-        <p className="mt-2 text-ink-brown/80">
+        <p className="mt-2 text-ink-brown">
           It has been sent for approval and will appear on this entry once reviewed.
         </p>
       </div>
@@ -100,13 +100,13 @@ export default function ReviewSubmitForm({ handle, externalId, productTitle }: R
     >
       <div>
         <h3 className="font-display text-xl text-ink-brown">Leave a note</h3>
-        <p className="mt-1 text-sm text-ink-brown/80">
+        <p className="mt-1 text-sm text-ink-brown">
           Share your experience with {productTitle}. No account needed.
         </p>
       </div>
 
       <fieldset>
-        <legend className="catalog-label text-ink-brown/80 mb-2">Your rating</legend>
+        <legend className="catalog-label text-ink-brown mb-2">Your rating</legend>
         <div className="flex items-center gap-1" role="radiogroup" aria-label="Star rating">
           {[1, 2, 3, 4, 5].map((value) => (
             <button
@@ -127,7 +127,7 @@ export default function ReviewSubmitForm({ handle, externalId, productTitle }: R
               </span>
             </button>
           ))}
-          <span className="ml-2 text-sm text-ink-brown/80" aria-live="polite">
+          <span className="ml-2 text-sm text-ink-brown" aria-live="polite">
             {shown ? RATING_LABELS[shown] : ''}
           </span>
         </div>
@@ -135,48 +135,48 @@ export default function ReviewSubmitForm({ handle, externalId, productTitle }: R
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="catalog-label text-ink-brown/80">Name</span>
+          <span className="catalog-label text-ink-brown">Name</span>
           <input
             name="name"
             type="text"
             required
             maxLength={100}
             autoComplete="name"
-            className="mt-1 w-full rounded-md border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            className="mt-1 w-full rounded-lg border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           />
         </label>
         <label className="block">
-          <span className="catalog-label text-ink-brown/80">Email</span>
+          <span className="catalog-label text-ink-brown">Email</span>
           <input
             name="email"
             type="email"
             required
             maxLength={254}
             autoComplete="email"
-            className="mt-1 w-full rounded-md border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            className="mt-1 w-full rounded-lg border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           />
-          <span className="mt-1 block text-xs text-ink-brown/80">Not published.</span>
+          <span className="mt-1 block text-xs text-ink-brown">Not published.</span>
         </label>
       </div>
 
       <label className="block">
-        <span className="catalog-label text-ink-brown/80">Title (optional)</span>
+        <span className="catalog-label text-ink-brown">Title (optional)</span>
         <input
           name="title"
           type="text"
           maxLength={200}
-          className="mt-1 w-full rounded-md border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          className="mt-1 w-full rounded-lg border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         />
       </label>
 
       <label className="block">
-        <span className="catalog-label text-ink-brown/80">Your note</span>
+        <span className="catalog-label text-ink-brown">Your note</span>
         <textarea
           name="body"
           required
           rows={4}
           maxLength={5000}
-          className="mt-1 w-full rounded-md border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          className="mt-1 w-full rounded-lg border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         />
       </label>
 
@@ -193,7 +193,7 @@ export default function ReviewSubmitForm({ handle, externalId, productTitle }: R
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="text-sm text-ink-brown/80 underline hover:text-ink-brown"
+          className="text-sm text-ink-brown underline hover:text-ink-brown"
         >
           Cancel
         </button>

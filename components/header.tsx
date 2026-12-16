@@ -98,7 +98,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             {/* Home */}
             <Link
               href="/"
-              className="text-parchment hover:text-terracotta font-medium transition-colors duration-200"
+              className="text-parchment hover:text-gold font-medium transition-colors duration-200"
             >
               Home
             </Link>
@@ -115,7 +115,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
                 aria-expanded={shopOpen}
                 aria-haspopup="true"
                 aria-controls="shop-dropdown"
-                className="text-parchment hover:text-terracotta font-medium transition-colors duration-200 flex items-center gap-1"
+                className="text-parchment hover:text-gold font-medium transition-colors duration-200 flex items-center gap-1"
               >
                 Shop
                 <svg
@@ -134,14 +134,14 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
                   id="shop-dropdown"
                   role="menu"
                   aria-label="Shop categories"
-                  className="absolute top-full left-0 mt-1 bg-forest border border-gold/30 rounded-md shadow-lg py-2 min-w-[10rem] z-50"
+                  className="absolute top-full left-0 mt-1 bg-forest border border-gold/30 rounded-lg shadow-lg py-2 min-w-[10rem] z-50"
                 >
                   {navItems.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       role="menuitem"
-                      className="block px-4 py-2 text-parchment hover:text-terracotta hover:bg-white/5 transition-colors font-medium"
+                      className="block px-4 py-2 text-parchment hover:text-gold hover:bg-white/5 transition-colors font-medium"
                       onClick={() => setShopOpen(false)}
                     >
                       {item.label}
@@ -154,7 +154,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             {/* About */}
             <Link
               href="/about"
-              className="text-parchment hover:text-terracotta font-medium transition-colors duration-200"
+              className="text-parchment hover:text-gold font-medium transition-colors duration-200"
             >
               About
             </Link>

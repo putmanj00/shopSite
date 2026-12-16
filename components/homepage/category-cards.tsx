@@ -12,59 +12,56 @@ interface Category {
 // The 5 launch categories (see AGENTS.md) — handles must match Shopify collections.
 // Ceramics deferred (C2 2026-06-14): not a launch line yet; re-add when the
 // 'ceramics' collection exists in Shopify.
-// Real product photos (decision 4, Dec 14 brief) — taken from each product's own
-// image in the store, cropped to the 3:4 plate. No AI art on the cards.
-//   Tie-Dye: Tie-Dye Tee No. 01 (mushroom) · Leather: Rainbow LOVE card wallet
-//   Jewelry: Sunstone Pendant, oval · Crystals: Amethyst Bead Bracelet
-//   Artwork: snails and mushrooms ink drawing
+// Illustrated botanical plates picked by James (Dec 16). These replace the product
+// photos and the "No AI art on the cards" decision from the Dec 14 brief.
+// Every plate is 768x1376; the card uses the same ratio so the twig border is never cropped.
 const categories: Category[] = [
   {
     handle: 'tie-dye',
     title: 'Tie-Dye',
     description: 'Hand-dyed in small batches. No two alike.',
-    image: '/assets/images/categories/tie-dye.jpg',
-    alt: 'Tie-dye tee with a mushroom design',
+    image: '/assets/images/categories/plate-tie-dye.webp',
+    alt: 'Illustration of spiral tie-dye cloth among ferns, wildflowers and mushrooms',
   },
   {
     handle: 'leather',
     title: 'Leather',
     description: 'Tooled by hand.',
-    image: '/assets/images/categories/leather.jpg',
-    alt: 'Rainbow leather card wallet with the word LOVE',
+    image: '/assets/images/categories/plate-leather.webp',
+    alt: 'Illustration of a tooled leather journal and a small leather pouch among ferns and wildflowers',
   },
   {
     handle: 'jewelry',
     title: 'Jewelry',
     description: 'Rings, pendants and bracelets.',
-    image: '/assets/images/categories/jewelry.jpg',
-    alt: 'Oval sunstone pendant',
+    image: '/assets/images/categories/plate-jewelry.webp',
+    alt: 'Illustration of a wire-wrapped pendant, a leaf pendant and rings among ferns and mushrooms',
   },
   {
     handle: 'crystals',
     title: 'Crystals',
     description: 'Crystals and stone carvings.',
-    image: '/assets/images/categories/crystals.jpg',
-    alt: 'Amethyst bead bracelet',
+    image: '/assets/images/categories/plate-crystals.webp',
+    alt: 'Illustration of amethyst and clear crystal clusters on moss with polished stones',
   },
   {
     handle: 'artwork',
     title: 'Artwork',
-    description: 'Ink drawings by us, sold as prints and stickers.',
-    image: '/assets/images/categories/artwork.jpg',
-    alt: 'Ink drawing of snails and mushrooms',
+    description: 'Handmade art.',
+    image: '/assets/images/categories/plate-artwork.webp',
+    alt: 'Illustration of an open sketchbook with a brush and watercolor paints on moss',
   },
 ];
 
 
-// Each category card: real product photo, plain title and one plain line.
-// the illustration framed on its own, the caption below it. No dark scrim over the art,
+// Each category card: the whole plate, then a plain title and one plain line below it. No dark scrim over the art,
 // and the description is always visible (it used to appear on hover only, so touch
 // visitors never saw it).
 function CategoryPlate({ category }: { category: Category }) {
   return (
     <Link href={`/collections/${category.handle}`} className="group block">
       <div
-        className="relative aspect-[3/4] overflow-hidden rounded-sm border border-gold/50 bg-parchment-deep"
+        className="relative aspect-[768/1376] overflow-hidden rounded-sm border border-gold/50 bg-parchment-deep"
       >
         <Image
           src={category.image}
@@ -85,7 +82,7 @@ function CategoryPlate({ category }: { category: Category }) {
 export default function CategoryCards() {
   return (
     <section className="bg-parchment pt-16 pb-8 lg:pt-24 lg:pb-12">
-      <div className="container mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-10">
           <h2 className="text-3xl font-bold text-forest sm:text-4xl font-heading">

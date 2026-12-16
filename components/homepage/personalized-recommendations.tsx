@@ -23,11 +23,10 @@ export default function PersonalizedRecommendations() {
     const recentProducts = products.slice(0, 4);
 
     return (
-        <section className="container mx-auto px-4 py-8 sm:py-12 bg-cream rounded-2xl my-8">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 bg-cream rounded-xl my-8">
             <div className="flex items-center justify-between mb-8">
                 <div>
-                    <span className="catalog-label text-ink-brown/80">Your Trail</span>
-                    <h2 className="mt-3 text-2xl font-bold text-forest sm:text-3xl font-heading">
+                    <h2 className="text-3xl font-bold text-forest sm:text-4xl font-heading">
                         Pick Up Where You Left Off
                     </h2>
                     <p className="mt-2 text-earth">
@@ -49,7 +48,7 @@ export default function PersonalizedRecommendations() {
                         href={`/products/${product.handle}`}
                         className="group flex flex-col"
                     >
-                        <div className="relative aspect-[4/5] bg-parchment-deep rounded-xl overflow-hidden mb-4">
+                        <div className="relative aspect-[4/5] bg-parchment-deep rounded-sm overflow-hidden mb-4">
                             {product.imageUrl ? (
                                 <Image
                                     src={product.imageUrl}

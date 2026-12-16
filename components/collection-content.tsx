@@ -10,6 +10,7 @@ import CategoryFilterPanel from '@/components/category-filter-panel';
 import SortDropdown from '@/components/sort-dropdown';
 import MobileFilterDrawer from '@/components/mobile-filter-drawer';
 import CollectionBreadcrumbs from '@/components/collection-breadcrumbs';
+import EmptyCollection from '@/components/empty-collection';
 import {
   availableFilterConfig,
   getCategoryFilters,
@@ -92,7 +93,8 @@ export default function CollectionContent({
 
     collection.products.edges.forEach(({ node }) => {
       if (node.productType) types.add(node.productType);
-      node.tags.forEach((tag) => tags.add(tag));
+      // `group:value` tags are catalog codes, not words for shoppers.
+      node.tags.filter((tag) => !tag.includes(':')).forEach((tag) => tags.add(tag));
     });
 
     return {
@@ -265,6 +267,14 @@ export default function CollectionContent({
     [updateSearchParams, categoryConfig, announceChange, isApparel]
   );
 
+  const handlePriceChange = useCallback(
+    (min: string, max: string) => {
+      updateSearchParams({ minPrice: min, maxPrice: max });
+      announceChange('Price range updated');
+    },
+    [updateSearchParams, announceChange]
+  );
+
   const clearFilters = useCallback(() => {
     if (isApparel) writeSizePreference([]);
     router.replace(pathname, { scroll: false });
@@ -310,6 +320,16 @@ export default function CollectionContent({
     },
     [updateSearchParams, totalPages, announceChange]
   );
+
+  // Nothing listed yet: skip search, filters and sort, and point at what is in the shop.
+  if (!collection.products.edges.some(({ node }) => isShowableProduct(node))) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <CollectionBreadcrumbs collectionTitle={collection.title} collectionHandle={collection.handle} />
+        <EmptyCollection title={collection.title} handle={collection.handle} />
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -402,6 +422,9 @@ export default function CollectionContent({
               onFilterChange={handleCategoryFilterChange}
               onClearFilters={clearFilters}
               hasActiveFilters={hasActiveFilters}
+              minPrice={searchParams.minPrice}
+              maxPrice={searchParams.maxPrice}
+              onPriceChange={handlePriceChange}
             />
           ) : (
             <FilterPanel
@@ -419,10 +442,7 @@ export default function CollectionContent({
                 updateSearchParams({ tags: tags.join(',') });
                 announceChange(`${tags.length} tags selected`);
               }}
-              onPriceChange={(min, max) => {
-                updateSearchParams({ minPrice: min, maxPrice: max });
-                announceChange('Price range updated');
-              }}
+              onPriceChange={handlePriceChange}
               onClearFilters={clearFilters}
               hasActiveFilters={hasActiveFilters}
             />
@@ -430,7 +450,8 @@ export default function CollectionContent({
         </aside>
 
         {/* Product Grid */}
-        <div className="flex-1" id="product-grid">
+        <div className="min-w-0 flex-1" id="product-grid">
+          <h2 className="sr-only">Products</h2>
           {/* Size pick (fix 5): one compact dropdown at the top of the list,
               remembered across visits. */}
           {sizeOptions.length > 0 && (
@@ -524,7 +545,7 @@ export default function CollectionContent({
                         return (
                           <div key={page} className="flex items-center gap-1">
                             {showEllipsis && (
-                              <span className="px-2 text-earth/40" aria-hidden="true">
+                              <span className="px-2 text-neutral-400" aria-hidden="true">
                                 ...
                               </span>
                             )}
@@ -559,7 +580,7 @@ export default function CollectionContent({
             // Empty State
             <div className="text-center py-12" role="status">
               <svg
-                className="mx-auto h-12 w-12 text-earth/40"
+                className="mx-auto h-12 w-12 text-neutral-400"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -572,16 +593,8 @@ export default function CollectionContent({
                   d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              {/* Filtered-to-nothing vs. a collection that is simply empty
-                  (e.g. a category before its first pieces are listed). */}
-              <h3 className="mt-4 text-lg font-medium text-ink-brown">
-                {hasActiveFilters ? 'No products found' : 'Nothing here yet'}
-              </h3>
-              <p className="mt-2 text-earth">
-                {hasActiveFilters
-                  ? 'Try adjusting your filters or search query'
-                  : 'Nothing here yet. Check back soon.'}
-              </p>
+              <h3 className="mt-4 text-lg font-medium text-ink-brown">No products found</h3>
+              <p className="mt-2 text-earth">Try adjusting your filters or search query</p>
               {hasActiveFilters && (
                 <Button
                   onClick={clearFilters}
@@ -616,10 +629,7 @@ export default function CollectionContent({
           updateSearchParams({ tags: tags.join(',') });
           announceChange(`${tags.length} tags selected`);
         }}
-        onPriceChange={(min, max) => {
-          updateSearchParams({ minPrice: min, maxPrice: max });
-          announceChange('Price range updated');
-        }}
+        onPriceChange={handlePriceChange}
         onClearFilters={clearFilters}
         hasActiveFilters={hasActiveFilters}
         categoryPanel={
@@ -630,6 +640,9 @@ export default function CollectionContent({
               onFilterChange={handleCategoryFilterChange}
               onClearFilters={clearFilters}
               hasActiveFilters={hasActiveFilters}
+              minPrice={searchParams.minPrice}
+              maxPrice={searchParams.maxPrice}
+              onPriceChange={handlePriceChange}
             />
           ) : undefined
         }

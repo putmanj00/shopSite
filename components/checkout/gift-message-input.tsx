@@ -40,7 +40,7 @@ export default function GiftMessageInput({
   };
 
   return (
-    <div className="border border-neutral-200 rounded-lg p-4">
+    <div className="border border-neutral-300 rounded-lg p-4">
       <div className="flex items-start gap-3">
         <div className="flex items-center h-5 mt-0.5">
           <input
@@ -54,11 +54,11 @@ export default function GiftMessageInput({
         <div className="flex-1">
           <label
             htmlFor="is-gift"
-            className="text-sm font-medium text-neutral-900 cursor-pointer"
+            className="text-sm font-medium text-earth cursor-pointer"
           >
             This order is a gift
           </label>
-          <p className="text-xs text-neutral-500 mt-0.5">
+          <p className="text-xs text-neutral-600 mt-0.5">
             We&apos;ll include a gift receipt (no prices shown)
           </p>
         </div>
@@ -82,7 +82,7 @@ export default function GiftMessageInput({
         <div className="mt-4">
           <label
             htmlFor="gift-message"
-            className="block text-sm font-medium text-neutral-700 mb-1"
+            className="block text-sm font-medium text-earth mb-1"
           >
             Add a gift message (optional)
           </label>
@@ -98,7 +98,7 @@ export default function GiftMessageInput({
           />
           <p
             id="gift-message-count"
-            className="text-xs text-neutral-500 text-right mt-1"
+            className="text-xs text-neutral-600 text-right mt-1"
           >
             {message.length}/{maxLength} characters
           </p>

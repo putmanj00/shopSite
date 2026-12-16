@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import Link from 'next/link';
+import PriceFilter from '@/components/price-filter';
 import type { CategoryFilterConfig, FilterSection } from '@/lib/category-filters';
 
 interface CategoryFilterPanelProps {
@@ -10,6 +11,9 @@ interface CategoryFilterPanelProps {
   onFilterChange: (filterId: string, values: string[]) => void;
   onClearFilters: () => void;
   hasActiveFilters: boolean;
+  minPrice?: string;
+  maxPrice?: string;
+  onPriceChange: (min: string, max: string) => void;
 }
 
 /**
@@ -22,6 +26,9 @@ export default function CategoryFilterPanel({
   onFilterChange,
   onClearFilters,
   hasActiveFilters,
+  minPrice,
+  maxPrice,
+  onPriceChange,
 }: CategoryFilterPanelProps) {
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() => {
     // Start with first two sections expanded
@@ -63,7 +70,7 @@ export default function CategoryFilterPanel({
           aria-expanded={isExpanded}
           aria-controls={`filter-section-${filter.id}`}
         >
-          <span className="text-sm font-semibold text-neutral-900 flex items-center gap-2">
+          <span className="text-sm font-semibold text-earth flex items-center gap-2">
             {filter.label}
             {hasSelected && (
               <span className="bg-primary-100 text-primary-700 text-xs px-2 py-0.5 rounded-full">
@@ -72,7 +79,7 @@ export default function CategoryFilterPanel({
             )}
           </span>
           <svg
-            className={`w-5 h-5 text-neutral-500 transition-transform duration-200 ${
+            className={`w-5 h-5 text-neutral-600 transition-transform duration-200 ${
               isExpanded ? 'rotate-180' : ''
             }`}
             fill="none"
@@ -107,7 +114,7 @@ export default function CategoryFilterPanel({
                   className={`flex items-center gap-3 cursor-pointer p-2 rounded-lg transition-colors ${
                     isChecked
                       ? 'bg-primary-50'
-                      : 'hover:bg-neutral-50'
+                      : 'hover:bg-neutral-200'
                   }`}
                 >
                   <input
@@ -119,7 +126,7 @@ export default function CategoryFilterPanel({
                     }
                     className="w-4 h-4 text-primary-600 border-neutral-300 rounded focus:ring-2 focus:ring-primary-500 focus:ring-offset-0"
                   />
-                  <span className="text-sm text-neutral-700">{option.label}</span>
+                  <span className="text-sm text-earth">{option.label}</span>
                 </label>
               );
             })}
@@ -133,7 +140,7 @@ export default function CategoryFilterPanel({
     <div className="bg-cream border border-gold/25 rounded-lg p-5 sticky top-20">
       {/* Header */}
       <div className="flex items-center justify-between mb-4 pb-4 border-b border-gold/20">
-        <h2 className="text-lg font-semibold text-neutral-900">
+        <h2 className="text-lg font-semibold text-earth">
           Filter {config.name}
         </h2>
         {hasActiveFilters && (
@@ -149,6 +156,15 @@ export default function CategoryFilterPanel({
       {/* Filter Sections */}
       <div className="divide-y divide-gold/20">
         {config.filters.map(renderFilterSection)}
+        {config.priceRange && (
+          <PriceFilter
+            // Remount so Clear all empties the boxes.
+            key={`${minPrice}-${maxPrice}`}
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            onPriceChange={onPriceChange}
+          />
+        )}
       </div>
 
       {/* Info Links */}

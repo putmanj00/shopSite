@@ -1,5 +1,6 @@
 import type { Page } from 'playwright/test';
 import { test, expect } from './support/test';
+import { settle } from './support/settle';
 
 // Phase 3B browse journeys. Collection membership, titles and prices below
 // are the permanent fixtures on the CI development store
@@ -120,6 +121,52 @@ test.describe('Browse on a phone: filter drawer', { tag: '@full' }, () => {
   });
 });
 
+test.describe('Shop all filters', { tag: '@smoke' }, () => {
+  test('groups have plain names and never show raw catalog codes', async ({ page }) => {
+    await page.goto('/collections/all');
+    // Phones open the same panel in a drawer.
+    const open = page.getByRole('button', { name: 'Open filters' });
+    const onPhone = await open.isVisible();
+    if (onPhone) await open.click();
+    const panel = onPhone
+      ? page.getByRole('dialog', { name: 'Filters' })
+      : page.getByRole('complementary', { name: 'Product filters' });
+    await expect(panel.getByRole('heading', { name: 'Filter products' })).toBeVisible();
+    await expect(panel.getByText(/\b(color|size|garment|design|stone|jewelry-type):/i)).toHaveCount(0);
+  });
+});
+
+test.describe('Collection breadcrumb', { tag: '@smoke' }, () => {
+  test('categories link back to Shop all; Shop all never links to itself', async ({ page }) => {
+    const crumb = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await page.goto('/collections/all');
+    await expect(crumb.getByRole('link')).toHaveText(['Home']);
+    await settle(page);
+    await page.goto('/collections/tie-dye');
+    await expect(crumb.getByRole('link')).toHaveText(['Home', 'Shop all']);
+    await settle(page);
+    await crumb.getByRole('link', { name: 'Shop all' }).click();
+    await expect(page).toHaveURL(/\/collections\/all$/);
+    await settle(page);
+  });
+});
+
+test.describe('Page edges', { tag: '@smoke' }, () => {
+  test('product grid stays inside the page margin on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/collections/all');
+    const grid = (await page.getByRole('list', { name: 'Products' }).boundingBox())!;
+    expect(Math.round(grid.x + grid.width)).toBeLessThanOrEqual(390 - 16);
+  });
+
+  test('the closed cart drawer casts no shadow onto the page', async ({ page }) => {
+    await page.goto('/about');
+    const drawer = page.getByTestId('cart-drawer');
+    await expect(drawer).toHaveAttribute('data-state', 'closed');
+    expect(await drawer.evaluate((el) => getComputedStyle(el).boxShadow)).not.toMatch(/[1-9]\d*px/);
+  });
+});
+
 test.describe('Not found', { tag: '@smoke' }, () => {
   // The 404 document itself is logged by the browser as a failed resource.
   test.use({ allowedConsoleErrors: [/status of 404/] });
@@ -127,13 +174,14 @@ test.describe('Not found', { tag: '@smoke' }, () => {
   test('unknown product handle returns a 404 page', async ({ page }) => {
     const res = await page.goto('/products/no-such-product-e2e');
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: 'Shop all' })).toBeVisible();
   });
 
   test('unknown route returns a 404 page', async ({ page }) => {
     const res = await page.goto('/no-such-page-e2e');
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   });
 });
 

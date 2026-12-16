@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IM_Fell_English, Literata } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/header";
+import WishlistSync from "@/components/wishlist-sync";
 import Footer from "@/components/footer";
 import CartDrawer from "@/components/cart-drawer";
 import QuickViewModal from "@/components/quick-view-modal";
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
     template: '%s | Wildenflower',
   },
   description:
-    'Handmade tie-dye, leather and jewelry from Northern Kentucky.',
+    'Handmade tie-dye, leather, jewelry and more from Northern Kentucky.',
   keywords: [
     'tie-dye',
     'leather goods',
@@ -98,7 +99,7 @@ export const metadata: Metadata = {
     siteName: 'Wildenflower',
     title: 'Wildenflower | Tie-Dye, Leather Goods, Jewelry & Art',
     description:
-      'Handmade tie-dye, leather and jewelry from Northern Kentucky.',
+      'Handmade tie-dye, leather, jewelry and more from Northern Kentucky.',
     images: [
       {
         url: '/assets/images/logo/logo-OG.png',
@@ -112,7 +113,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Wildenflower | Tie-Dye, Leather Goods, Jewelry & Art',
     description:
-      'Handmade tie-dye, leather and jewelry from Northern Kentucky.',
+      'Handmade tie-dye, leather, jewelry and more from Northern Kentucky.',
     images: ['/assets/images/logo/logo-OG.png'],
   },
   robots: {
@@ -157,6 +158,7 @@ export default async function RootLayout({
           <OrdersPausedBanner />
           <MarketRibbon />
           <Header navItems={navItems} />
+          <WishlistSync />
           <CartDrawer />
           <QuickViewModal />
           <main id="main-content" tabIndex={-1}>

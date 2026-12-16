@@ -23,8 +23,7 @@ export default async function JudgemeReviews({ handle, productId, productTitle }
   return (
     <section aria-labelledby="reviews-heading" className="space-y-6">
       <div>
-        <span className="catalog-label text-gold-ink">Field notes</span>
-        <h2 id="reviews-heading" className="mt-2 text-2xl font-bold text-ink-brown">
+        <h2 id="reviews-heading" className="text-2xl font-bold text-ink-brown">
           Reviews
         </h2>
       </div>
@@ -44,7 +43,7 @@ export default async function JudgemeReviews({ handle, productId, productTitle }
           <div className="wf-judgeme" dangerouslySetInnerHTML={{ __html: html as string }} />
         </>
       ) : (
-        <p className="max-w-prose text-ink-brown/80">
+        <p className="max-w-prose text-ink-brown">
           No reviews yet. Anyone can leave the first one; no account needed.
         </p>
       )}

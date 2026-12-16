@@ -9,40 +9,23 @@ interface WishlistButtonProps {
     className?: string;
 }
 
+/**
+ * Favorite (heart) toggle. The heart filling with terracotta is the only state
+ * change: no box, border or ring on tap or hover. Keyboard focus uses the global
+ * :focus-visible outline, which follows this button's round shape.
+ */
 export default function WishlistButton({ product, className = '' }: WishlistButtonProps) {
     const { addItem, removeItem, isInWishlist } = useWishlistStore();
     const [isMounted, setIsMounted] = useState(false);
 
-    // Handle client-side hydration for Zustand store
+    // Saved state lives in localStorage, so render "not saved" until hydrated.
     useEffect(() => {
         const timer = setTimeout(() => setIsMounted(true), 0);
         return () => clearTimeout(timer);
     }, []);
 
-    if (!isMounted) {
-        return (
-            <button
-                className={`p-2 rounded-sm border border-transparent bg-transparent text-[#2D2C24] hover:bg-[#FAF9F6] hover:border-[#D4AF37] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2D2C24] z-10 ${className}`}
-                aria-label="Add to wishlist"
-            >
-                <svg
-                    className="w-5 h-5 transition-all duration-200"
-                    style={{ fill: 'transparent' }}
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                    />
-                </svg>
-            </button>
-        );
-    }
-
-    const inWishlist = isInWishlist(product.id);
+    const inWishlist = isMounted && isInWishlist(product.id);
+    const label = inWishlist ? 'Remove from wishlist' : 'Add to wishlist';
 
     const toggleWishlist = (e: React.MouseEvent) => {
         e.preventDefault(); // Prevent linking if inside a Link component
@@ -57,19 +40,17 @@ export default function WishlistButton({ product, className = '' }: WishlistButt
 
     return (
         <button
+            type="button"
             onClick={toggleWishlist}
-            className={`p-2 rounded-sm border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2D2C24] z-10 ${inWishlist
-                ? 'bg-transparent text-[#2D2C24] border-transparent hover:bg-[#FAF9F6] hover:border-[#D4AF37]'
-                : 'bg-transparent text-[#2D2C24] border-transparent hover:bg-[#FAF9F6] hover:border-[#D4AF37]'
-                } ${className}`}
-            aria-label={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
-            title={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
+            className={`z-10 inline-flex h-11 w-11 items-center justify-center rounded-full text-earth ${className}`}
+            aria-label={label}
+            title={label}
         >
             <svg
-                className="w-5 h-5 transition-all duration-200"
-                style={{ fill: inWishlist ? '#E2725B' : 'transparent' }}
+                className={`h-5 w-5 transition-colors duration-200 ${inWishlist ? 'fill-terracotta' : 'fill-transparent'}`}
                 stroke="currentColor"
                 viewBox="0 0 24 24"
+                aria-hidden="true"
             >
                 <path
                     strokeLinecap="round"

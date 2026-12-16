@@ -171,11 +171,11 @@ export default function Carousel({
         <>
           <button
             onClick={goToPrev}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 z-10"
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-neutral-200 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-600 focus:ring-offset-2 z-10"
             aria-label="Previous slide"
           >
             <svg
-              className="w-5 h-5 text-gray-700"
+              className="w-5 h-5 text-earth"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -190,11 +190,11 @@ export default function Carousel({
           </button>
           <button
             onClick={goToNext}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 z-10"
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-neutral-200 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-600 focus:ring-offset-2 z-10"
             aria-label="Next slide"
           >
             <svg
-              className="w-5 h-5 text-gray-700"
+              className="w-5 h-5 text-earth"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -217,13 +217,13 @@ export default function Carousel({
           {autoPlay && !prefersReducedMotion && (
             <button
               onClick={togglePause}
-              className="p-2 rounded-full hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="p-2 rounded-full hover:bg-neutral-200 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-600"
               aria-label={isPaused ? 'Play carousel' : 'Pause carousel'}
               aria-pressed={isPaused}
             >
               {isPaused ? (
                 <svg
-                  className="w-5 h-5 text-gray-600"
+                  className="w-5 h-5 text-neutral-600"
                   fill="currentColor"
                   viewBox="0 0 24 24"
                 >
@@ -231,7 +231,7 @@ export default function Carousel({
                 </svg>
               ) : (
                 <svg
-                  className="w-5 h-5 text-gray-600"
+                  className="w-5 h-5 text-neutral-600"
                   fill="currentColor"
                   viewBox="0 0 24 24"
                 >
@@ -251,7 +251,7 @@ export default function Carousel({
                   className={`w-2.5 h-2.5 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-terracotta focus:ring-offset-2 ${
                     index === currentIndex
                       ? 'bg-terracotta'
-                      : 'bg-gray-300 hover:bg-gray-400'
+                      : 'bg-neutral-400 hover:bg-neutral-400'
                   }`}
                   role="tab"
                   aria-selected={index === currentIndex}

@@ -125,7 +125,7 @@ export default function AccountPage() {
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               ></path>
             </svg>
-            <p className="text-gray-600">Loading account...</p>
+            <p className="text-neutral-600">Loading account...</p>
           </div>
         </div>
       </div>
@@ -172,14 +172,14 @@ export default function AccountPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">My Account</h1>
-          <p className="text-ink-brown/80 mt-1">
+          <h1 className="text-3xl font-bold text-earth">My Account</h1>
+          <p className="text-ink-brown mt-1">
             Welcome back, {customer?.firstName || customer?.displayName || 'there'}!
           </p>
         </div>
         <button
           onClick={handleLogout}
-          className="self-start md:self-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+          className="self-start md:self-center px-4 py-2 bg-neutral-200 text-earth rounded-lg hover:bg-neutral-300 transition-colors"
         >
           Sign Out
         </button>
@@ -205,7 +205,7 @@ export default function AccountPage() {
           {/* Profile Card */}
           <div className="bg-white shadow rounded-lg p-6 mb-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-semibold text-gray-900">Profile</h2>
+              <h2 className="font-semibold text-earth">Profile</h2>
               {!isEditing && (
                 <button
                   onClick={handleEditClick}
@@ -219,7 +219,7 @@ export default function AccountPage() {
             {isEditing ? (
               <form onSubmit={handleSaveProfile} className="space-y-4">
                 <div>
-                  <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="firstName" className="block text-sm font-medium text-earth mb-1">
                     First Name
                   </label>
                   <input
@@ -232,7 +232,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="lastName" className="block text-sm font-medium text-earth mb-1">
                     Last Name
                   </label>
                   <input
@@ -245,8 +245,8 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <p className="text-sm text-ink-brown/80">Email</p>
-                  <p className="font-medium text-gray-900 break-all text-sm">
+                  <p className="text-sm text-ink-brown">Email</p>
+                  <p className="font-medium text-earth break-all text-sm">
                     {customer?.email || 'Not available'}
                   </p>
                 </div>
@@ -262,7 +262,7 @@ export default function AccountPage() {
                     type="button"
                     onClick={handleCancelEdit}
                     disabled={isUpdating}
-                    className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 disabled:opacity-50 transition-colors"
+                    className="flex-1 px-4 py-2 bg-neutral-200 text-earth text-sm font-medium rounded-lg hover:bg-neutral-300 disabled:opacity-50 transition-colors"
                   >
                     Cancel
                   </button>
@@ -271,16 +271,16 @@ export default function AccountPage() {
             ) : (
               <div className="space-y-3">
                 <div>
-                  <p className="text-sm text-ink-brown/80">Name</p>
-                  <p className="font-medium text-gray-900">
+                  <p className="text-sm text-ink-brown">Name</p>
+                  <p className="font-medium text-earth">
                     {customer?.firstName && customer?.lastName
                       ? `${customer.firstName} ${customer.lastName}`
-                      : customer?.firstName || customer?.lastName || <span className="text-gray-400 italic">Not set</span>}
+                      : customer?.firstName || customer?.lastName || <span className="text-neutral-600 italic">Not set</span>}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-ink-brown/80">Email</p>
-                  <p className="font-medium text-gray-900 break-all">
+                  <p className="text-sm text-ink-brown">Email</p>
+                  <p className="font-medium text-earth break-all">
                     {customer?.email || 'Not available'}
                   </p>
                 </div>
@@ -297,7 +297,7 @@ export default function AccountPage() {
                 className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
                   activeTab === tab.id
                     ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600'
-                    : 'text-gray-600 hover:bg-gray-50 border-l-4 border-transparent'
+                    : 'text-neutral-600 hover:bg-neutral-200 border-l-4 border-transparent'
                 }`}
                 aria-current={activeTab === tab.id ? 'page' : undefined}
               >
@@ -314,7 +314,7 @@ export default function AccountPage() {
             <div className="space-y-8">
               {/* Recently Viewed */}
               <section>
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">Recently Viewed</h2>
+                <h2 className="text-lg font-semibold text-earth mb-4">Recently Viewed</h2>
                 <RecentlyViewed />
               </section>
             </div>
@@ -322,21 +322,21 @@ export default function AccountPage() {
 
           {activeTab === 'orders' && (
             <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Order History</h2>
+              <h2 className="text-lg font-semibold text-earth mb-4">Order History</h2>
               <OrderHistory />
             </section>
           )}
 
           {activeTab === 'addresses' && (
             <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Saved Addresses</h2>
+              <h2 className="text-lg font-semibold text-earth mb-4">Saved Addresses</h2>
               <AddressBook />
             </section>
           )}
 
           {activeTab === 'wishlist' && (
             <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">My Wishlist</h2>
+              <h2 className="text-lg font-semibold text-earth mb-4">My Wishlist</h2>
               <WishlistPreview />
             </section>
           )}

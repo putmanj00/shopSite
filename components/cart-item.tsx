@@ -60,7 +60,7 @@ export default function CartItem({ line }: CartItemProps) {
       {/* Plate — the photograph, matching the catalog card frame. */}
       <Link
         href={`/products/${merchandise.product.handle}`}
-        className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-md bg-parchment-deep"
+        className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-sm bg-parchment-deep"
       >
         <Image
           src={imageUrl}
@@ -87,7 +87,7 @@ export default function CartItem({ line }: CartItemProps) {
             merchandise.selectedOptions.some(
               (option) => option.name !== 'Title'
             ) && (
-              <div className="text-sm text-earth/70">
+              <div className="text-sm text-neutral-600">
                 {merchandise.selectedOptions
                   .filter((option) => option.name !== 'Title')
                   .map((option) => option.value)
@@ -104,7 +104,7 @@ export default function CartItem({ line }: CartItemProps) {
               />
             </span>
             {onSale && merchandise.compareAtPrice && (
-              <span className="text-sm text-earth/60 line-through">
+              <span className="text-sm text-neutral-600 line-through">
                 <Price
                   amount={merchandise.compareAtPrice.amount}
                   currencyCode={merchandise.compareAtPrice.currencyCode}
@@ -120,7 +120,7 @@ export default function CartItem({ line }: CartItemProps) {
             <button
               onClick={() => handleQuantityChange(quantity - 1)}
               disabled={isUpdating || quantity <= 1}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-gold/40 text-ink-brown transition-colors hover:bg-sage/10 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gold/40 text-ink-brown transition-colors hover:bg-sage/10 disabled:cursor-not-allowed disabled:opacity-50"
               aria-label="Decrease quantity"
             >
               <svg
@@ -147,7 +147,7 @@ export default function CartItem({ line }: CartItemProps) {
               onClick={() => handleQuantityChange(quantity + 1)}
               // A one-of-one exists once (the store refuses it too).
               disabled={isUpdating || oneOfOne}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-gold/40 text-ink-brown transition-colors hover:bg-sage/10 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gold/40 text-ink-brown transition-colors hover:bg-sage/10 disabled:cursor-not-allowed disabled:opacity-50"
               aria-label={oneOfOne ? 'One of one: only one available' : 'Increase quantity'}
             >
               <svg
@@ -170,7 +170,7 @@ export default function CartItem({ line }: CartItemProps) {
           <button
             onClick={handleRemove}
             disabled={isRemoving}
-            className="flex min-h-11 items-center px-2 text-sm text-earth/70 underline-offset-2 transition-colors hover:text-terracotta hover:underline disabled:opacity-50"
+            className="flex min-h-11 items-center px-2 text-sm text-neutral-600 underline-offset-2 transition-colors hover:text-terracotta hover:underline disabled:opacity-50"
           >
             Remove
           </button>

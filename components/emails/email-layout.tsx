@@ -21,11 +21,11 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
       <body style={{
         margin: 0,
         padding: 0,
-        backgroundColor: '#FDF8F3', // Warm Cream
+        backgroundColor: '#F5EDD6', // Parchment
         fontFamily: 'Nunito, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
         fontSize: '16px',
         lineHeight: '1.6',
-        color: '#1C1917', // Charcoal
+        color: '#3B2F2F', // Earth
       }}>
         {/* Preview text (hidden) */}
         {previewText && (
@@ -44,7 +44,7 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
           width="100%"
           style={{
             borderCollapse: 'collapse',
-            backgroundColor: '#FDF8F3', // Warm Cream
+            backgroundColor: '#F5EDD6', // Parchment
           }}
         >
           <tbody>
@@ -56,7 +56,7 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
                   width="600"
                   style={{
                     borderCollapse: 'collapse',
-                    backgroundColor: '#ffffff',
+                    backgroundColor: '#FFFDF5',
                     borderRadius: '12px',
                     boxShadow: '0 4px 6px rgba(0, 0, 0, 0.05)',
                     maxWidth: '100%',
@@ -68,7 +68,7 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
                       <td style={{
                         padding: '32px 40px',
                         textAlign: 'center',
-                        borderBottom: '1px solid #e7ddd1',
+                        borderBottom: '1px solid #E7DDD1',
                       }}>
                         <a href={baseUrl} style={{ textDecoration: 'none' }}>
                           <span style={{
@@ -95,8 +95,8 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
                     <tr>
                       <td style={{
                         padding: '24px 40px',
-                        borderTop: '1px solid #e7ddd1',
-                        backgroundColor: '#FDF8F3', // Warm Cream
+                        borderTop: '1px solid #E7DDD1',
+                        backgroundColor: '#F5EDD6', // Parchment
                         borderBottomLeftRadius: '12px',
                         borderBottomRightRadius: '12px',
                       }}>
@@ -105,20 +105,16 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
                           <tbody>
                             <tr>
                               <td align="center" style={{ paddingBottom: '16px' }}>
-                                <a href={`${baseUrl}/social/facebook`} style={{ margin: '0 8px', textDecoration: 'none', color: '#78716C' }}>Facebook</a>
-                                <a href={`${baseUrl}/social/instagram`} style={{ margin: '0 8px', textDecoration: 'none', color: '#78716C' }}>Instagram</a>
-                                <a href={`${baseUrl}/social/pinterest`} style={{ margin: '0 8px', textDecoration: 'none', color: '#78716C' }}>Pinterest</a>
+                                <a href="https://instagram.com/wildenflower/" style={{ margin: '0 8px', textDecoration: 'none', color: '#57534E' }}>Instagram</a>
                               </td>
                             </tr>
                             <tr>
-                              <td align="center" style={{ fontSize: '12px', color: '#78716C' }}>
+                              <td align="center" style={{ fontSize: '12px', color: '#57534E' }}>
                                 <p style={{ margin: '0 0 8px 0' }}>
                                   © 2026 Wildenflower. All rights reserved.
                                 </p>
                                 <p style={{ margin: '0' }}>
-                                  <a href={`${baseUrl}/unsubscribe`} style={{ color: '#b05523' }}>Unsubscribe</a>
-                                  {' | '}
-                                  <a href={`${baseUrl}/privacy`} style={{ color: '#b05523' }}>Privacy Policy</a>
+                                  <a href={`${baseUrl}/privacy`} style={{ color: '#8F441C' }}>Privacy Policy</a>
                                 </p>
                               </td>
                             </tr>
@@ -150,12 +146,12 @@ export function EmailButton({
   const styles = {
     primary: {
       backgroundColor: '#b05523', // Terracotta (primary-600, WCAG AA on white)
-      color: '#ffffff',
+      color: '#FFFDF5',
     },
     secondary: {
-      backgroundColor: '#FDF8F3', // Warm Cream
-      color: '#1C1917', // Charcoal
-      border: '1px solid #e7ddd1',
+      backgroundColor: '#F5EDD6', // Parchment
+      color: '#3B2F2F', // Earth
+      border: '1px solid #E7DDD1',
     },
   };
 
@@ -196,7 +192,7 @@ export function EmailProductCard({ title, price, imageUrl, href }: EmailProductP
         color: 'inherit',
         padding: '12px',
         borderRadius: '8px',
-        border: '1px solid #e7ddd1',
+        border: '1px solid #E7DDD1',
         marginBottom: '12px',
       }}
     >
@@ -220,8 +216,8 @@ export function EmailProductCard({ title, price, imageUrl, href }: EmailProductP
               </td>
             )}
             <td style={{ verticalAlign: 'middle', paddingLeft: imageUrl ? '16px' : '0' }}>
-              <p style={{ margin: '0 0 4px 0', fontWeight: 600, color: '#1C1917' }}>{title}</p>
-              <p style={{ margin: 0, color: '#78716C' }}>{price}</p>
+              <p style={{ margin: '0 0 4px 0', fontWeight: 600, color: '#3B2F2F' }}>{title}</p>
+              <p style={{ margin: 0, color: '#57534E' }}>{price}</p>
             </td>
           </tr>
         </tbody>

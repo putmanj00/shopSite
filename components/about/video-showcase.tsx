@@ -26,7 +26,7 @@ export default function VideoShowcase() {
 
     return (
         <section className="bg-forest py-16 lg:py-24">
-            <div className="container mx-auto px-4">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-12">
                     <span className="catalog-label text-gold">
                         Behind the Craft
@@ -41,7 +41,7 @@ export default function VideoShowcase() {
                 </div>
 
                 <div className="max-w-4xl mx-auto">
-                    <div className="relative aspect-video rounded-2xl overflow-hidden bg-forest/80 shadow-2xl">
+                    <div className="relative aspect-video rounded-sm overflow-hidden bg-forest/80 shadow-2xl">
                         {prefersReducedMotion ? (
                             // Static image for users who prefer reduced motion
                             <div className="absolute inset-0 flex items-center justify-center">

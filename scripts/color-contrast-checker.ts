@@ -132,8 +132,8 @@ const colorCombinations: Array<{
     name: 'Gold accent on forest',
     foreground: 'gold',
     background: 'forest',
-    usage: 'Decorative gold headings/rules on dark (large only)',
-    isLargeText: true,
+    usage: 'Gold text on dark, including header link hover',
+    isLargeText: false,
   },
 
   // Status colors on cards
