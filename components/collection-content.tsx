@@ -450,7 +450,7 @@ export default function CollectionContent({
         </aside>
 
         {/* Product Grid */}
-        <div className="flex-1" id="product-grid">
+        <div className="min-w-0 flex-1" id="product-grid">
           <h2 className="sr-only">Products</h2>
           {/* Size pick (fix 5): one compact dropdown at the top of the list,
               remembered across visits. */}

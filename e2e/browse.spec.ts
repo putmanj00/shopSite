@@ -123,7 +123,13 @@ test.describe('Browse on a phone: filter drawer', { tag: '@full' }, () => {
 test.describe('Shop all filters', { tag: '@smoke' }, () => {
   test('groups have plain names and never show raw catalog codes', async ({ page }) => {
     await page.goto('/collections/all');
-    const panel = page.getByRole('complementary', { name: 'Product filters' });
+    // Phones open the same panel in a drawer.
+    const open = page.getByRole('button', { name: 'Open filters' });
+    const onPhone = await open.isVisible();
+    if (onPhone) await open.click();
+    const panel = onPhone
+      ? page.getByRole('dialog', { name: 'Filters' })
+      : page.getByRole('complementary', { name: 'Product filters' });
     await expect(panel.getByRole('heading', { name: 'Filter products' })).toBeVisible();
     await expect(panel.getByText(/\b(color|size|garment|design|stone|jewelry-type):/i)).toHaveCount(0);
   });
@@ -143,6 +149,13 @@ test.describe('Collection breadcrumb', { tag: '@smoke' }, () => {
 });
 
 test.describe('Page edges', { tag: '@smoke' }, () => {
+  test('product grid stays inside the page margin on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/collections/all');
+    const grid = (await page.getByRole('list', { name: 'Products' }).boundingBox())!;
+    expect(Math.round(grid.x + grid.width)).toBeLessThanOrEqual(390 - 16);
+  });
+
   test('the closed cart drawer casts no shadow onto the page', async ({ page }) => {
     await page.goto('/about');
     const drawer = page.getByTestId('cart-drawer');
