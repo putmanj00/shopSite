@@ -29,8 +29,7 @@ export default function BrandStory() {
             </h2>
             <div className="mt-6 space-y-4 text-parchment/80 text-lg leading-relaxed">
               <p>
-                We make the tie-dye, leather, ink drawings and most of the
-                jewelry ourselves.
+                We make the tie-dye, leather, jewelry and artwork.
               </p>
             </div>
 
