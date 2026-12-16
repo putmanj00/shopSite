@@ -48,8 +48,8 @@ export default function NewsletterSignup() {
   };
 
   return (
-    <section className="bg-forest py-16 lg:py-20">
-      <div className="container mx-auto px-4">
+    <section className="bg-forest py-16 lg:py-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           {/* Icon */}
           <div className="mx-auto mb-6 w-16 h-16 bg-gold/20 rounded-full flex items-center justify-center">

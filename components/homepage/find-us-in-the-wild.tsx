@@ -33,7 +33,7 @@ export default function FindUsInTheWild({ headingLevel = 2 }: { headingLevel?: 1
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
   return (
     <section className="bg-parchment py-16 lg:py-24">
-      <div className="container mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Heading className="text-ink-brown font-heading font-bold text-3xl sm:text-4xl">
           Markets and events
         </Heading>

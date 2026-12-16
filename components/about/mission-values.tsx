@@ -73,7 +73,7 @@ const values: Value[] = [
 export default function MissionValues() {
     return (
         <section className="bg-parchment py-16 lg:py-24">
-            <div className="container mx-auto px-4">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center max-w-3xl mx-auto mb-12">
                     <h2 className="text-3xl font-bold font-heading text-ink-brown sm:text-4xl">
                         How we work
@@ -84,7 +84,7 @@ export default function MissionValues() {
                     {values.map((value) => (
                         <div
                             key={value.title}
-                            className="text-center p-6 bg-white rounded-2xl shadow-sm"
+                            className="text-center p-6 bg-white rounded-xl shadow-sm"
                         >
                             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-sage/20 text-terracotta mb-4">
                                 {value.icon}

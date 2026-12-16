@@ -76,13 +76,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     };
 
     return (
-        <div className="bg-white min-h-screen pb-16">
+        <div className="bg-parchment min-h-screen pb-16">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
             />
 
-            <div className="relative h-[60vh] min-h-[400px] w-full bg-slate-900">
+            <div className="relative h-[60vh] min-h-[400px] w-full bg-woods-bg">
                 <Image
                     src={post.imageUrl}
                     alt={post.title}
@@ -91,7 +91,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                     priority
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 container mx-auto px-4 pb-12 md:pb-16 max-w-4xl">
+                <div className="absolute bottom-0 left-0 right-0 max-w-3xl mx-auto px-4 sm:px-6 pb-12 md:pb-16 ">
                     <Link
                         href="/blog"
                         className="inline-flex items-center text-white/80 hover:text-white mb-6 text-sm font-medium transition-colors"
@@ -113,7 +113,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                     </h1>
                     <div className="flex items-center text-white/90 gap-4 text-sm md:text-base">
                         <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-slate-200/20 backdrop-blur flex items-center justify-center">
+                            <div className="w-8 h-8 rounded-full bg-cream/20 backdrop-blur flex items-center justify-center">
                                 <span className="font-bold text-white">{post.author.charAt(0)}</span>
                             </div>
                             <span className="font-medium">{post.author}</span>
@@ -126,19 +126,19 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 </div>
             </div>
 
-            <article className="container mx-auto px-4 max-w-3xl py-12">
+            <article className="max-w-3xl mx-auto px-4 sm:px-6  py-12">
                 <div className="prose prose-lg prose-slate mx-auto prose-headings:font-serif prose-a:text-primary-700 prose-img:rounded-xl">
                     <div dangerouslySetInnerHTML={{ __html: post.content }} />
                 </div>
 
-                <div className="mt-16 pt-8 border-t border-gray-100">
-                    <h3 className="text-xl font-bold text-gray-900 mb-6">Related Topics</h3>
+                <div className="mt-16 pt-8 border-t border-neutral-300">
+                    <h3 className="text-xl font-bold text-earth mb-6">Related Topics</h3>
                     <div className="flex flex-wrap gap-2">
                         {post.tags.map(tag => (
                             <Link
                                 key={tag}
                                 href={`/blog?tag=${tag}`}
-                                className="bg-gray-100 hover:bg-gray-200 text-gray-800 px-4 py-2 rounded-lg transition-colors text-sm font-medium"
+                                className="bg-neutral-200 hover:bg-neutral-300 text-earth px-4 py-2 rounded-lg transition-colors text-sm font-medium"
                             >
                                 {tag}
                             </Link>

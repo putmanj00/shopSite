@@ -18,11 +18,11 @@ export default function ShippingReturnsPage() {
 
             {/* Shipping Rates */}
             <section className="bg-parchment py-16 lg:py-24">
-                <div className="container mx-auto px-4 max-w-3xl">
+                <div className="max-w-3xl mx-auto px-4 sm:px-6 ">
                     <h2 className="text-2xl font-bold font-heading text-ink-brown mb-6">
                         How Shipping Is Calculated
                     </h2>
-                    <div className="bg-cream p-8 rounded-2xl shadow-sm space-y-4 text-earth leading-relaxed">
+                    <div className="bg-cream p-8 rounded-xl shadow-sm space-y-4 text-earth leading-relaxed">
                         <p>
                             Shipping is calculated at checkout from the weight of your order and where it&apos;s
                             going. Every piece is weighed packed, so you pay the carrier&apos;s rate for that
@@ -41,12 +41,12 @@ export default function ShippingReturnsPage() {
 
             {/* Returns Policy */}
             <section className="bg-parchment py-12 lg:py-16">
-                <div className="container mx-auto px-4 max-w-3xl">
+                <div className="max-w-3xl mx-auto px-4 sm:px-6 ">
                     <span className="catalog-label text-ink-brown/80">Returns</span>
                     <h2 className="mt-3 text-2xl font-bold font-heading text-ink-brown mb-6">
                         Returns
                     </h2>
-                    <div className="bg-cream p-8 rounded-2xl shadow-sm space-y-6">
+                    <div className="bg-cream p-8 rounded-xl shadow-sm space-y-6">
                         <div>
                             <h3 className="font-semibold text-ink-brown mb-2">All sales are final</h3>
                             <p className="text-earth text-sm leading-relaxed">

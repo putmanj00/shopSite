@@ -82,7 +82,7 @@ function CategoryPlate({ category }: { category: Category }) {
 export default function CategoryCards() {
   return (
     <section className="bg-parchment pt-16 pb-8 lg:pt-24 lg:pb-12">
-      <div className="container mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-10">
           <h2 className="text-3xl font-bold text-forest sm:text-4xl font-heading">

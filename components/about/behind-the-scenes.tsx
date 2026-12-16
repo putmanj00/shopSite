@@ -48,7 +48,7 @@ export default function BehindTheScenes() {
 
     return (
         <section className="bg-parchment py-16 lg:py-24">
-            <div className="container mx-auto px-4">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-12">
                     <span className="catalog-label text-ink-brown/80">
                         The Workshop
@@ -67,7 +67,7 @@ export default function BehindTheScenes() {
                         <button
                             key={index}
                             onClick={() => setSelectedImage(image)}
-                            className="group relative aspect-[3/2] overflow-hidden rounded-xl bg-sage/20 focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2"
+                            className="group relative aspect-[3/2] overflow-hidden rounded-sm bg-sage/20 focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2"
                             aria-label={`View larger: ${image.alt}`}
                         >
                             <Image
@@ -95,7 +95,7 @@ export default function BehindTheScenes() {
             >
                 {selectedImage && (
                     <div className="space-y-4">
-                        <div className="relative aspect-[3/2] w-full overflow-hidden rounded-lg bg-sage/20">
+                        <div className="relative aspect-[3/2] w-full overflow-hidden rounded-sm bg-sage/20">
                             <Image
                                 src={selectedImage.src.replace('w=600', 'w=1200').replace('h=400', 'h=800')}
                                 alt={selectedImage.alt}

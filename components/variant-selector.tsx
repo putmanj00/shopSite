@@ -100,7 +100,7 @@ export default function VariantSelector({
                     onClick={() => handleOptionChange(optionName, value)}
                     disabled={!isAvailable}
                     className={`
-                      px-4 py-2 border rounded-md text-sm font-medium transition-all
+                      px-4 py-2 border rounded-lg text-sm font-medium transition-all
                       ${
                         isSelected
                           ? 'border-2 border-forest bg-forest/10 text-forest'

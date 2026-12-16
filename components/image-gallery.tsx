@@ -31,7 +31,7 @@ export default function ImageGallery({ product }: ImageGalleryProps) {
 
   if (images.length === 0) {
     return (
-      <div className="aspect-square bg-parchment rounded-lg flex items-center justify-center">
+      <div className="aspect-square bg-parchment rounded-sm flex items-center justify-center">
         <span className="text-sage-ink text-lg">No image available</span>
       </div>
     );
@@ -55,7 +55,7 @@ export default function ImageGallery({ product }: ImageGalleryProps) {
       {/* Main Image: tap or click opens the full-screen zoomable viewer */}
       <button
         type="button"
-        className="relative block w-full aspect-square bg-cream border border-gold/25 rounded-lg overflow-hidden cursor-zoom-in group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+        className="relative block w-full aspect-square bg-cream border border-gold/25 rounded-sm overflow-hidden cursor-zoom-in group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
         style={{ touchAction: 'pan-y' }}
         aria-haspopup="dialog"
         aria-label={`Enlarge photo ${selectedImageIndex + 1} of ${images.length}`}
@@ -118,7 +118,7 @@ export default function ImageGallery({ product }: ImageGalleryProps) {
               aria-label={`Show photo ${index + 1} of ${images.length}`}
               aria-current={index === selectedImageIndex ? 'true' : undefined}
               onClick={() => setSelectedImageIndex(index)}
-              className={`relative aspect-square rounded-md overflow-hidden transition-all ${index === selectedImageIndex
+              className={`relative aspect-square rounded-sm overflow-hidden transition-all ${index === selectedImageIndex
                   ? 'ring-2 ring-forest ring-offset-2'
                   : 'ring-1 ring-gold/30 hover:ring-gold/60'
                 }`}

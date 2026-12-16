@@ -53,29 +53,29 @@ interface AddressCardProps {
 
 function AddressCard({ address, isDefault, onEdit, onDelete, onSetDefault, isLoading }: AddressCardProps) {
   return (
-    <div className={`bg-white border rounded-lg p-4 ${isDefault ? 'border-primary-500 ring-1 ring-primary-500' : 'border-gray-200'}`}>
+    <div className={`bg-white border rounded-lg p-4 ${isDefault ? 'border-primary-500 ring-1 ring-primary-500' : 'border-neutral-300'}`}>
       {isDefault && (
-        <span className="inline-block text-xs font-medium text-primary-700 bg-primary-50 px-2 py-0.5 rounded mb-2">
+        <span className="inline-block text-xs font-medium text-primary-700 bg-primary-50 px-2 py-0.5 rounded-full mb-2">
           Default Address
         </span>
       )}
 
-      <p className="font-medium text-gray-900">
+      <p className="font-medium text-earth">
         {address.firstName} {address.lastName}
       </p>
-      <p className="text-gray-600 text-sm mt-1">
+      <p className="text-neutral-600 text-sm mt-1">
         {address.address1}
         {address.address2 && <><br />{address.address2}</>}
       </p>
-      <p className="text-gray-600 text-sm">
+      <p className="text-neutral-600 text-sm">
         {address.city}, {address.zoneCode || address.province} {address.zip}
       </p>
-      <p className="text-gray-600 text-sm">{address.country}</p>
+      <p className="text-neutral-600 text-sm">{address.country}</p>
       {address.phoneNumber && (
-        <p className="text-gray-600 text-sm mt-1">{address.phoneNumber}</p>
+        <p className="text-neutral-600 text-sm mt-1">{address.phoneNumber}</p>
       )}
 
-      <div className="flex gap-2 mt-4 pt-4 border-t border-gray-100">
+      <div className="flex gap-2 mt-4 pt-4 border-t border-neutral-300">
         <button
           onClick={onEdit}
           disabled={isLoading}
@@ -87,7 +87,7 @@ function AddressCard({ address, isDefault, onEdit, onDelete, onSetDefault, isLoa
           <button
             onClick={onSetDefault}
             disabled={isLoading}
-            className="text-sm text-gray-600 hover:text-gray-700 font-medium disabled:opacity-50"
+            className="text-sm text-neutral-600 hover:text-earth font-medium disabled:opacity-50"
           >
             Set as default
           </button>
@@ -119,14 +119,14 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
   };
 
   return (
-    <form onSubmit={onSubmit} className="bg-white border border-gray-200 rounded-lg p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">
+    <form onSubmit={onSubmit} className="bg-white border border-neutral-300 rounded-lg p-6">
+      <h3 className="text-lg font-semibold text-earth mb-4">
         {isEditing ? 'Edit Address' : 'Add New Address'}
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="firstName" className="block text-sm font-medium text-earth mb-1">
             First Name *
           </label>
           <input
@@ -141,7 +141,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
         </div>
 
         <div>
-          <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="lastName" className="block text-sm font-medium text-earth mb-1">
             Last Name *
           </label>
           <input
@@ -156,7 +156,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor="address1" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="address1" className="block text-sm font-medium text-earth mb-1">
             Address Line 1 *
           </label>
           <input
@@ -172,7 +172,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor="address2" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="address2" className="block text-sm font-medium text-earth mb-1">
             Address Line 2
           </label>
           <input
@@ -187,7 +187,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
         </div>
 
         <div>
-          <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="city" className="block text-sm font-medium text-earth mb-1">
             City *
           </label>
           <input
@@ -202,7 +202,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
         </div>
 
         <div>
-          <label htmlFor="province" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="province" className="block text-sm font-medium text-earth mb-1">
             State / Province *
           </label>
           <input
@@ -217,7 +217,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
         </div>
 
         <div>
-          <label htmlFor="zip" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="zip" className="block text-sm font-medium text-earth mb-1">
             ZIP / Postal Code *
           </label>
           <input
@@ -232,7 +232,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
         </div>
 
         <div>
-          <label htmlFor="country" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="country" className="block text-sm font-medium text-earth mb-1">
             Country *
           </label>
           <input
@@ -247,7 +247,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
         </div>
 
         <div className="sm:col-span-2">
-          <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="phone" className="block text-sm font-medium text-earth mb-1">
             Phone Number
           </label>
           <input
@@ -274,7 +274,7 @@ function AddressForm({ formData, onChange, onSubmit, onCancel, isLoading, isEdit
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 disabled:opacity-50 transition-colors"
+          className="px-4 py-2 bg-neutral-200 text-earth rounded-lg hover:bg-neutral-300 disabled:opacity-50 transition-colors"
         >
           Cancel
         </button>
@@ -418,11 +418,11 @@ export default function AddressBook() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {[1, 2].map((i) => (
-          <div key={i} className="bg-white border border-gray-200 rounded-lg p-4 animate-pulse">
-            <div className="h-4 w-24 bg-gray-200 rounded mb-3" />
-            <div className="h-4 w-full bg-gray-200 rounded mb-2" />
-            <div className="h-4 w-3/4 bg-gray-200 rounded mb-2" />
-            <div className="h-4 w-1/2 bg-gray-200 rounded" />
+          <div key={i} className="bg-white border border-neutral-300 rounded-lg p-4 animate-pulse">
+            <div className="h-4 w-24 bg-neutral-300 rounded mb-3" />
+            <div className="h-4 w-full bg-neutral-300 rounded mb-2" />
+            <div className="h-4 w-3/4 bg-neutral-300 rounded mb-2" />
+            <div className="h-4 w-1/2 bg-neutral-300 rounded" />
           </div>
         ))}
       </div>
@@ -449,7 +449,7 @@ export default function AddressBook() {
       ) : (
         <>
           <div className="flex justify-between items-center mb-4">
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-neutral-600">
               {addresses.length} {addresses.length === 1 ? 'address' : 'addresses'} saved
             </p>
             <button
@@ -461,13 +461,13 @@ export default function AddressBook() {
           </div>
 
           {addresses.length === 0 ? (
-            <div className="bg-gray-50 rounded-lg p-8 text-center">
-              <svg className="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="bg-neutral-200 rounded-lg p-8 text-center">
+              <svg className="w-12 h-12 text-neutral-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No addresses saved</h3>
-              <p className="text-gray-500 mb-4">Add an address for faster checkout.</p>
+              <h3 className="text-lg font-medium text-earth mb-2">No addresses saved</h3>
+              <p className="text-neutral-600 mb-4">Add an address for faster checkout.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

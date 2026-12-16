@@ -28,7 +28,7 @@ export default function WishlistPage() {
                     alt="Empty wishlist"
                     className="mx-auto w-64 h-64 object-contain"
                 />
-                <h1 className="text-3xl font-bold text-gray-900 mb-4">Your wishlist is empty</h1>
+                <h1 className="text-3xl font-bold text-earth mb-4">Your wishlist is empty</h1>
                 <p className="text-earth mb-8 max-w-md mx-auto">
                     Browse our collections and tap the heart icon to save products you love.
                 </p>
@@ -41,7 +41,7 @@ export default function WishlistPage() {
 
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <h1 className="text-3xl font-bold text-gray-900 mb-8">My Wishlist</h1>
+            <h1 className="text-3xl font-bold text-earth mb-8">My Wishlist</h1>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                 {items.map((product) => (
                     <ProductCard key={product.id} product={product} />

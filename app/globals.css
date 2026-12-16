@@ -108,7 +108,7 @@
   --color-neutral-50: #FDF8F3;
   /* Warm Cream - page background */
   --color-neutral-100: #faf5ef;
-  --color-neutral-200: #f5ede4;
+  --color-neutral-200: #F7F1E1;
   --color-neutral-300: #e7ddd1;
   --color-neutral-400: #a8a29e;
   --color-neutral-500: #78716C;
@@ -352,7 +352,7 @@ p {
 input,
 textarea,
 select {
-  color: var(--color-gray-900, #111827);
+  color: var(--color-earth);
 }
 
 /* ============================================

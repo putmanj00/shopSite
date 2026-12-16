@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ThankYouPage() {
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-parchment">
       <div className="max-w-3xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
         {/* Success Message */}
         <div className="text-center mb-12">
@@ -31,7 +31,7 @@ export default function ThankYouPage() {
               />
             </svg>
           </div>
-          <h1 className="text-3xl font-bold text-neutral-900 mb-2">
+          <h1 className="text-3xl font-bold text-earth mb-2">
             Thank you for your order!
           </h1>
           <p className="text-lg text-neutral-600">
@@ -40,8 +40,8 @@ export default function ThankYouPage() {
         </div>
 
         {/* Order Info Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6 mb-8">
-          <h2 className="text-lg font-semibold text-neutral-900 mb-4">
+        <div className="bg-white rounded-xl shadow-sm border border-neutral-300 p-6 mb-8">
+          <h2 className="text-lg font-semibold text-earth mb-4">
             What happens next?
           </h2>
           <ol className="space-y-4">
@@ -50,7 +50,7 @@ export default function ThankYouPage() {
                 1
               </span>
               <div>
-                <p className="font-medium text-neutral-900">Order Confirmation</p>
+                <p className="font-medium text-earth">Order Confirmation</p>
                 <p className="text-sm text-neutral-600">
                   You&apos;ll receive an email confirmation with your order details shortly.
                 </p>
@@ -61,7 +61,7 @@ export default function ThankYouPage() {
                 2
               </span>
               <div>
-                <p className="font-medium text-neutral-900">Packing Your Order</p>
+                <p className="font-medium text-earth">Packing Your Order</p>
                 <p className="text-sm text-neutral-600">
                   Everything is made before it&apos;s listed, so we pack your order and get it ready to ship.
                 </p>
@@ -72,7 +72,7 @@ export default function ThankYouPage() {
                 3
               </span>
               <div>
-                <p className="font-medium text-neutral-900">Shipping Updates</p>
+                <p className="font-medium text-earth">Shipping Updates</p>
                 <p className="text-sm text-neutral-600">
                   We&apos;ll send you tracking information once your order ships.
                 </p>
@@ -85,7 +85,7 @@ export default function ThankYouPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-12">
           <Link
             href="/account"
-            className="flex items-center justify-center gap-2 px-6 py-3 bg-white border border-neutral-200 rounded-lg text-neutral-700 font-medium hover:bg-neutral-50 transition-colors"
+            className="flex items-center justify-center gap-2 px-6 py-3 bg-white border border-neutral-300 rounded-lg text-earth font-medium hover:bg-neutral-200 transition-colors"
           >
             <svg
               className="w-5 h-5"
@@ -128,7 +128,7 @@ export default function ThankYouPage() {
         {/* Post-Purchase Upsell */}
         <Suspense
           fallback={
-            <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-neutral-300 p-6">
               <div className="h-6 w-48 bg-neutral-200 rounded animate-pulse mb-4" />
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                 {Array.from({ length: 3 }).map((_, i) => (

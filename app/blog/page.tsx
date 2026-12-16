@@ -24,7 +24,7 @@ export default function BlogPage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-b from-forest/60 to-forest/90" />
                 </div>
-                <div className="relative container mx-auto px-4 py-24 lg:py-32">
+                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
                     <div className="max-w-3xl">
                         <span className="text-gold font-medium text-sm uppercase tracking-wider">
                             Blog
@@ -46,7 +46,7 @@ export default function BlogPage() {
 
             {/* Blog Grid */}
             <section className="bg-parchment py-12 lg:py-16 -mt-px">
-                <div className="container mx-auto px-4">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     {blogPosts.length === 0 && (
                         <p className="text-center text-lg text-earth py-8">
                             No posts yet.
@@ -57,7 +57,7 @@ export default function BlogPage() {
                             <Link
                                 key={post.slug}
                                 href={`/blog/${post.slug}`}
-                                className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                                className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
                             >
                                 <div className="relative aspect-[3/2] overflow-hidden">
                                     <Image

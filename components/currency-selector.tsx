@@ -22,7 +22,7 @@ export default function CurrencySelector() {
         <div className="relative" ref={dropdownRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-1 text-sm font-medium text-parchment hover:text-white transition-colors px-2 py-1 rounded-md hover:bg-white/10"
+                className="flex items-center gap-1 text-sm font-medium text-parchment hover:text-white transition-colors px-2 py-1 rounded-lg hover:bg-white/10"
                 aria-label={`${currency} — change currency`}
                 aria-expanded={isOpen}
             >
@@ -49,11 +49,11 @@ export default function CurrencySelector() {
                                 setCurrency(c.code);
                                 setIsOpen(false);
                             }}
-                            className={`w-full text-left px-4 py-2 text-sm flex items-center justify-between ${currency === c.code ? 'bg-primary-50 text-primary-700' : 'text-gray-700 hover:bg-gray-50'
+                            className={`w-full text-left px-4 py-2 text-sm flex items-center justify-between ${currency === c.code ? 'bg-primary-50 text-primary-700' : 'text-earth hover:bg-neutral-200'
                                 }`}
                         >
                             <span className="font-medium">{c.code}</span>
-                            <span className="text-gray-500">{c.name}</span>
+                            <span className="text-neutral-600">{c.name}</span>
                         </button>
                     ))}
                 </div>

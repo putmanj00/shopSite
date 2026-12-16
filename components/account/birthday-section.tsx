@@ -66,20 +66,20 @@ export default function BirthdaySection({ birthday: initialBirthday, onSave }: B
               </svg>
             </div>
             <div>
-              <h4 className="font-medium text-gray-900">Birthday</h4>
+              <h4 className="font-medium text-earth">Birthday</h4>
               <p className="text-lg font-semibold text-primary-600">{formatBirthday(savedBirthday)}</p>
             </div>
           </div>
           <button
             onClick={() => setIsEditing(true)}
-            className="text-sm text-gray-600 hover:text-gray-700"
+            className="text-sm text-neutral-600 hover:text-earth"
           >
             Edit
           </button>
         </div>
 
         <div className="mt-4 pt-4 border-t border-primary-200">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-neutral-600">
             🎁 You&apos;ll receive a special birthday discount each year!
           </p>
         </div>
@@ -96,8 +96,8 @@ export default function BirthdaySection({ birthday: initialBirthday, onSave }: B
           </svg>
         </div>
         <div>
-          <h4 className="font-medium text-gray-900">Add Your Birthday</h4>
-          <p className="text-sm text-gray-600">Get a special discount on your birthday!</p>
+          <h4 className="font-medium text-earth">Add Your Birthday</h4>
+          <p className="text-sm text-neutral-600">Get a special discount on your birthday!</p>
         </div>
       </div>
 
@@ -108,7 +108,7 @@ export default function BirthdaySection({ birthday: initialBirthday, onSave }: B
 
         <div className="grid grid-cols-2 gap-3 mb-4">
           <div>
-            <label htmlFor="birthday-month" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="birthday-month" className="block text-sm font-medium text-earth mb-1">
               Month
             </label>
             <select
@@ -126,7 +126,7 @@ export default function BirthdaySection({ birthday: initialBirthday, onSave }: B
           </div>
 
           <div>
-            <label htmlFor="birthday-day" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="birthday-day" className="block text-sm font-medium text-earth mb-1">
               Day
             </label>
             <select
@@ -155,7 +155,7 @@ export default function BirthdaySection({ birthday: initialBirthday, onSave }: B
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-4 py-2 bg-neutral-200 text-earth rounded-lg hover:bg-neutral-300 transition-colors"
             >
               Cancel
             </button>

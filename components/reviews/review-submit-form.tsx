@@ -142,7 +142,7 @@ export default function ReviewSubmitForm({ handle, externalId, productTitle }: R
             required
             maxLength={100}
             autoComplete="name"
-            className="mt-1 w-full rounded-md border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            className="mt-1 w-full rounded-lg border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           />
         </label>
         <label className="block">
@@ -153,7 +153,7 @@ export default function ReviewSubmitForm({ handle, externalId, productTitle }: R
             required
             maxLength={254}
             autoComplete="email"
-            className="mt-1 w-full rounded-md border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            className="mt-1 w-full rounded-lg border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           />
           <span className="mt-1 block text-xs text-ink-brown/80">Not published.</span>
         </label>
@@ -165,7 +165,7 @@ export default function ReviewSubmitForm({ handle, externalId, productTitle }: R
           name="title"
           type="text"
           maxLength={200}
-          className="mt-1 w-full rounded-md border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          className="mt-1 w-full rounded-lg border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         />
       </label>
 
@@ -176,7 +176,7 @@ export default function ReviewSubmitForm({ handle, externalId, productTitle }: R
           required
           rows={4}
           maxLength={5000}
-          className="mt-1 w-full rounded-md border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          className="mt-1 w-full rounded-lg border border-gold/30 bg-cream px-3 py-2 text-ink-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
         />
       </label>
 

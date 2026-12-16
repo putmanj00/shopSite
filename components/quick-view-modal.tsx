@@ -106,7 +106,7 @@ function QuickViewContent({
       {/* Modal Content */}
       <div
         ref={modalRef}
-        className="relative w-full max-w-4xl bg-parchment rounded-2xl shadow-2xl overflow-hidden max-h-[90vh]"
+        className="relative w-full max-w-4xl bg-parchment rounded-xl shadow-2xl overflow-hidden max-h-[90vh]"
       >
         {/* Close Button */}
         <button
@@ -123,7 +123,7 @@ function QuickViewContent({
           {/* Image Section — light background (fix 6: shopping stays on cream) */}
           <div className="p-6 bg-parchment-deep flex flex-col">
             {/* Main Image */}
-            <div className="relative aspect-square bg-cream rounded-xl overflow-hidden mb-4 flex-1">
+            <div className="relative aspect-square bg-cream rounded-sm overflow-hidden mb-4 flex-1">
               {images[selectedImageIndex] ? (
                 <Image
                   src={images[selectedImageIndex].url}
@@ -151,7 +151,7 @@ function QuickViewContent({
                   <button
                     key={index}
                     onClick={() => setSelectedImageIndex(index)}
-                    className={`relative aspect-square rounded-lg overflow-hidden transition-all ${index === selectedImageIndex
+                    className={`relative aspect-square rounded-sm overflow-hidden transition-all ${index === selectedImageIndex
                         ? 'ring-2 ring-forest ring-offset-1 ring-offset-parchment'
                         : 'ring-1 ring-ink-brown/30 hover:ring-ink-brown/60'
                       }`}

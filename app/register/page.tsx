@@ -46,7 +46,7 @@ export default function RegisterPage() {
         </div>
 
         <div className="mt-8 space-y-6">
-          <div className="rounded-md bg-parchment p-4">
+          <div className="rounded-lg bg-parchment p-4">
             <div className="flex">
               <div className="flex-shrink-0">
                 <svg

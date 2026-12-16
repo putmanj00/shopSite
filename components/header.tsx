@@ -134,7 +134,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
                   id="shop-dropdown"
                   role="menu"
                   aria-label="Shop categories"
-                  className="absolute top-full left-0 mt-1 bg-forest border border-gold/30 rounded-md shadow-lg py-2 min-w-[10rem] z-50"
+                  className="absolute top-full left-0 mt-1 bg-forest border border-gold/30 rounded-lg shadow-lg py-2 min-w-[10rem] z-50"
                 >
                   {navItems.map((item) => (
                     <Link

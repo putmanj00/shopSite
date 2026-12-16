@@ -59,12 +59,12 @@ export default function SocialShareButtons({
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm font-medium text-neutral-700 mr-1">Share:</span>
+      <span className="text-sm font-medium text-earth mr-1">Share:</span>
 
       {/* Facebook */}
       <button
         onClick={() => handleShare('facebook')}
-        className="p-2 rounded-lg hover:bg-neutral-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+        className="p-2 rounded-lg hover:bg-neutral-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
         aria-label="Share on Facebook"
       >
         <svg
@@ -84,11 +84,11 @@ export default function SocialShareButtons({
       {/* Twitter/X */}
       <button
         onClick={() => handleShare('twitter')}
-        className="p-2 rounded-lg hover:bg-neutral-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+        className="p-2 rounded-lg hover:bg-neutral-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
         aria-label="Share on X (Twitter)"
       >
         <svg
-          className="w-5 h-5 text-neutral-900"
+          className="w-5 h-5 text-earth"
           fill="currentColor"
           viewBox="0 0 24 24"
           aria-hidden="true"
@@ -100,7 +100,7 @@ export default function SocialShareButtons({
       {/* Pinterest */}
       <button
         onClick={() => handleShare('pinterest')}
-        className="p-2 rounded-lg hover:bg-neutral-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+        className="p-2 rounded-lg hover:bg-neutral-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
         aria-label="Share on Pinterest"
       >
         <svg
@@ -116,7 +116,7 @@ export default function SocialShareButtons({
       {/* Email */}
       <button
         onClick={() => handleShare('email')}
-        className="p-2 rounded-lg hover:bg-neutral-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+        className="p-2 rounded-lg hover:bg-neutral-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
         aria-label="Share via email"
       >
         <svg
@@ -138,7 +138,7 @@ export default function SocialShareButtons({
       {/* Copy Link */}
       <button
         onClick={handleCopyLink}
-        className="p-2 rounded-lg hover:bg-neutral-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+        className="p-2 rounded-lg hover:bg-neutral-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
         aria-label={copied ? 'Link copied' : 'Copy link'}
       >
         {copied ? (

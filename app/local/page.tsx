@@ -35,7 +35,7 @@ export default function LocalPage() {
 
       <div className="min-h-screen bg-parchment">
         {/* Hero */}
-        <section className="py-16 lg:py-20">
+        <section className="py-16 lg:py-24">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <span className="text-terracotta font-medium text-sm uppercase tracking-wider">
               Northern Kentucky
@@ -50,7 +50,7 @@ export default function LocalPage() {
         </section>
 
         {/* What We Carry */}
-        <section className="bg-white py-16 lg:py-20">
+        <section className="bg-white py-16 lg:py-24">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl font-bold font-heading text-ink-brown mb-8 text-center">
               What You&apos;ll Find
@@ -73,9 +73,9 @@ export default function LocalPage() {
         </section>
 
         {/* Location Info */}
-        <section className="py-16 lg:py-20">
+        <section className="py-16 lg:py-24">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="bg-white rounded-2xl p-8 border border-gold/20 text-center">
+            <div className="bg-white rounded-xl p-8 border border-gold/20 text-center">
               <h2 className="text-2xl font-bold font-heading text-ink-brown mb-4">
                 Find Us
               </h2>

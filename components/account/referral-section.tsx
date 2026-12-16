@@ -64,31 +64,31 @@ export default function ReferralSection({
       </div>
 
       {/* How it works */}
-      <div className="bg-gray-50 rounded-lg p-4">
-        <h4 className="font-medium text-gray-900 mb-3">How it works</h4>
+      <div className="bg-neutral-200 rounded-lg p-4">
+        <h4 className="font-medium text-earth mb-3">How it works</h4>
         <ol className="space-y-2">
           <li className="flex items-start gap-3">
             <span className="flex-shrink-0 w-6 h-6 bg-primary-600 text-white text-sm font-medium rounded-full flex items-center justify-center">1</span>
-            <span className="text-sm text-gray-600">Share your unique referral code or link</span>
+            <span className="text-sm text-neutral-600">Share your unique referral code or link</span>
           </li>
           <li className="flex items-start gap-3">
             <span className="flex-shrink-0 w-6 h-6 bg-primary-600 text-white text-sm font-medium rounded-full flex items-center justify-center">2</span>
-            <span className="text-sm text-gray-600">Your friend gets 20% off their first order</span>
+            <span className="text-sm text-neutral-600">Your friend gets 20% off their first order</span>
           </li>
           <li className="flex items-start gap-3">
             <span className="flex-shrink-0 w-6 h-6 bg-primary-600 text-white text-sm font-medium rounded-full flex items-center justify-center">3</span>
-            <span className="text-sm text-gray-600">You get $15 store credit when they purchase</span>
+            <span className="text-sm text-neutral-600">You get $15 store credit when they purchase</span>
           </li>
         </ol>
       </div>
 
       {/* Referral Code */}
       <div>
-        <p className="block text-sm font-medium text-gray-700 mb-2">
+        <p className="block text-sm font-medium text-earth mb-2">
           Your Referral Code
         </p>
         <div className="flex gap-2">
-          <div className="flex-1 bg-gray-100 rounded-lg px-4 py-3 font-mono text-lg tracking-wider text-center" aria-label="Referral code">
+          <div className="flex-1 bg-neutral-200 rounded-lg px-4 py-3 font-mono text-lg tracking-wider text-center" aria-label="Referral code">
             {referralCode}
           </div>
           <button
@@ -116,7 +116,7 @@ export default function ReferralSection({
 
       {/* Share Link */}
       <div>
-        <label htmlFor="share-link" className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="share-link" className="block text-sm font-medium text-earth mb-2">
           Share Link
         </label>
         <div className="flex gap-2">
@@ -125,11 +125,11 @@ export default function ReferralSection({
             id="share-link"
             readOnly
             value={referralLink}
-            className="flex-1 bg-gray-100 rounded-lg px-4 py-2 text-sm text-gray-600"
+            className="flex-1 bg-neutral-200 rounded-lg px-4 py-2 text-sm text-neutral-600"
           />
           <button
             onClick={handleCopyLink}
-            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+            className="px-4 py-2 bg-neutral-300 text-earth rounded-lg hover:bg-neutral-400 transition-colors"
           >
             Copy
           </button>
@@ -138,7 +138,7 @@ export default function ReferralSection({
 
       {/* Email Invite */}
       <div>
-        <label htmlFor="referral-email" className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="referral-email" className="block text-sm font-medium text-earth mb-2">
           Invite by Email
         </label>
         <form onSubmit={handleInvite} className="flex gap-2">
@@ -165,7 +165,7 @@ export default function ReferralSection({
 
       {/* Social Share */}
       <div>
-        <p className="block text-sm font-medium text-gray-700 mb-2">
+        <p className="block text-sm font-medium text-earth mb-2">
           Share on Social
         </p>
         <div className="flex gap-2">
@@ -193,7 +193,7 @@ export default function ReferralSection({
           </a>
           <a
             href={`mailto:?subject=${encodeURIComponent('Get 20% off at Wildenflower!')}&body=${encodeURIComponent(`I thought you might like Wildenflower! Use my referral code ${referralCode} to get 20% off your first order: ${referralLink}`)}`}
-            className="p-3 bg-gray-600 text-white rounded-lg hover:opacity-90 transition-opacity"
+            className="p-3 bg-neutral-600 text-white rounded-lg hover:opacity-90 transition-opacity"
             aria-label="Share via Email"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -53,7 +53,7 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
   return (
     <article className="group relative flex h-full flex-col text-left">
       {/* Plate — the photograph sits directly on the page, no card box (concept 05). */}
-      <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-parchment-deep">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-parchment-deep">
         {firstImage && (
           <Image
             src={firstImage.url}
@@ -67,7 +67,7 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
         )}
 
         {onSale && !soldOut && (
-          <span className="absolute right-3 top-3 rounded-full bg-primary-600 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-cream">
+          <span className="absolute left-3 top-3 rounded-full bg-primary-600 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-cream">
             Sale
           </span>
         )}
@@ -98,7 +98,7 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
         >
           <Link
             href={`/products/${product.handle}`}
-            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-terracotta focus-visible:after:ring-offset-2"
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-sm focus-visible:after:ring-2 focus-visible:after:ring-terracotta focus-visible:after:ring-offset-2"
           >
             {product.title}
           </Link>

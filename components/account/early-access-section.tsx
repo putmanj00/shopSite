@@ -48,8 +48,8 @@ export default function EarlyAccessSection({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
         </div>
-        <h3 className="font-semibold text-gray-900 mb-2">Unlock Early Access</h3>
-        <p className="text-sm text-gray-600 mb-4">
+        <h3 className="font-semibold text-earth mb-2">Unlock Early Access</h3>
+        <p className="text-sm text-neutral-600 mb-4">
           Join our loyalty program to get exclusive early access to new products before they launch.
         </p>
         <button className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
@@ -61,11 +61,11 @@ export default function EarlyAccessSection({
 
   if (products.length === 0) {
     return (
-      <div className="bg-gray-50 rounded-lg p-6 text-center">
-        <svg className="w-10 h-10 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="bg-neutral-200 rounded-lg p-6 text-center">
+        <svg className="w-10 h-10 text-neutral-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <h3 className="font-medium text-gray-900 mb-1">No early access items right now</h3>
+        <h3 className="font-medium text-earth mb-1">No early access items right now</h3>
         <p className="text-sm text-ink-brown/80">
           Check back soon for exclusive previews of upcoming products!
         </p>
@@ -89,9 +89,9 @@ export default function EarlyAccessSection({
           <Link
             key={product.id}
             href={`/products/${product.handle}`}
-            className="group bg-white border border-gray-200 rounded-lg overflow-hidden hover:border-primary-300 transition-colors"
+            className="group bg-white border border-neutral-300 rounded-lg overflow-hidden hover:border-primary-300 transition-colors"
           >
-            <div className="aspect-[4/3] relative bg-gray-100">
+            <div className="aspect-[4/3] relative bg-neutral-200">
               <Image
                 src={product.imageUrl}
                 alt={product.imageAlt}
@@ -100,17 +100,17 @@ export default function EarlyAccessSection({
                 sizes="(max-width: 640px) 100vw, 50vw"
               />
               <div className="absolute top-2 left-2">
-                <span className="inline-block px-2 py-1 bg-black/80 text-white text-xs font-medium rounded">
+                <span className="inline-block px-2 py-1 bg-black/80 text-white text-xs font-medium rounded-full">
                   Early Access
                 </span>
               </div>
             </div>
             <div className="p-4">
-              <h4 className="font-medium text-gray-900 group-hover:text-primary-600 transition-colors">
+              <h4 className="font-medium text-earth group-hover:text-primary-600 transition-colors">
                 {product.title}
               </h4>
               <div className="flex justify-between items-center mt-2">
-                <p className="font-semibold text-gray-900">
+                <p className="font-semibold text-earth">
                   <Price amount={product.price} currencyCode={product.currencyCode} />
                 </p>
                 <p className="text-sm text-primary-600 font-medium">

@@ -46,10 +46,10 @@ export default function PredictiveSearchResults({
         if (recentSearches.length === 0) return null;
 
         return (
-            <div className="absolute top-full left-0 right-0 z-50 mt-2 bg-white rounded-lg shadow-xl border border-gray-100 overflow-hidden max-h-[80vh] overflow-y-auto">
+            <div className="absolute top-full left-0 right-0 z-50 mt-2 bg-white rounded-lg shadow-xl border border-neutral-300 overflow-hidden max-h-[80vh] overflow-y-auto">
                 <div className="p-4">
                     <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                        <h3 className="text-xs font-semibold text-neutral-600 uppercase tracking-wider">
                             Recent Searches
                         </h3>
                         <button
@@ -64,10 +64,10 @@ export default function PredictiveSearchResults({
                             <li key={term} className="flex items-center justify-between group">
                                 <button
                                     onClick={() => onSelectTerm(term)}
-                                    className="flex-grow flex items-center py-2 text-sm text-gray-700 hover:text-primary-600 text-left"
+                                    className="flex-grow flex items-center py-2 text-sm text-earth hover:text-primary-600 text-left"
                                 >
                                     <svg
-                                        className="w-4 h-4 mr-3 text-gray-400"
+                                        className="w-4 h-4 mr-3 text-neutral-600"
                                         fill="none"
                                         stroke="currentColor"
                                         viewBox="0 0 24 24"
@@ -86,7 +86,7 @@ export default function PredictiveSearchResults({
                                         e.stopPropagation();
                                         onClearRecent(term);
                                     }}
-                                    className="p-1 text-gray-400 hover:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                                    className="p-1 text-neutral-600 hover:text-earth opacity-0 group-hover:opacity-100 transition-opacity"
                                     aria-label={`Remove ${term} from history`}
                                 >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -99,8 +99,8 @@ export default function PredictiveSearchResults({
                 </div>
 
                 {/* Popular Searches - Hardcoded for now */}
-                <div className="bg-gray-50 p-4 border-t border-gray-100">
-                    <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                <div className="bg-neutral-200 p-4 border-t border-neutral-300">
+                    <h3 className="text-xs font-semibold text-neutral-600 uppercase tracking-wider mb-2">
                         Popular Suggestions
                     </h3>
                     <div className="flex flex-wrap gap-2">
@@ -108,7 +108,7 @@ export default function PredictiveSearchResults({
                             <button
                                 key={term}
                                 onClick={() => onSelectTerm(term)}
-                                className="px-3 py-1 bg-white border border-gray-200 rounded-full text-sm text-gray-700 hover:border-primary-500 hover:text-primary-600 transition-colors"
+                                className="px-3 py-1 bg-white border border-neutral-300 rounded-full text-sm text-earth hover:border-primary-500 hover:text-primary-600 transition-colors"
                             >
                                 {term}
                             </button>
@@ -122,7 +122,7 @@ export default function PredictiveSearchResults({
     // Render loading state
     if (isLoading) {
         return (
-            <div className="absolute top-full left-0 right-0 z-50 mt-2 bg-white rounded-lg shadow-xl border border-gray-100 p-8 flex justify-center">
+            <div className="absolute top-full left-0 right-0 z-50 mt-2 bg-white rounded-lg shadow-xl border border-neutral-300 p-8 flex justify-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600" />
             </div>
         );
@@ -131,17 +131,17 @@ export default function PredictiveSearchResults({
     // Render empty state
     if (results.length === 0) {
         return (
-            <div className="absolute top-full left-0 right-0 z-50 mt-2 bg-white rounded-lg shadow-xl border border-gray-100 p-4 text-center">
-                <p className="text-sm text-gray-500">No results found for &quot;{query}&quot;</p>
+            <div className="absolute top-full left-0 right-0 z-50 mt-2 bg-white rounded-lg shadow-xl border border-neutral-300 p-4 text-center">
+                <p className="text-sm text-neutral-600">No results found for &quot;{query}&quot;</p>
             </div>
         );
     }
 
     // Render results
     return (
-        <div className="absolute top-full left-0 right-0 z-50 mt-2 bg-white rounded-lg shadow-xl border border-gray-100 overflow-hidden max-h-[80vh] overflow-y-auto">
+        <div className="absolute top-full left-0 right-0 z-50 mt-2 bg-white rounded-lg shadow-xl border border-neutral-300 overflow-hidden max-h-[80vh] overflow-y-auto">
             <div className="p-2">
-                <h3 className="px-2 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <h3 className="px-2 py-2 text-xs font-semibold text-neutral-600 uppercase tracking-wider">
                     Products
                 </h3>
                 <ul>
@@ -150,9 +150,9 @@ export default function PredictiveSearchResults({
                             <Link
                                 href={`/products/${product.handle}`}
                                 onClick={onClose}
-                                className="flex items-center gap-4 p-2 rounded-lg hover:bg-gray-50 transition-colors group"
+                                className="flex items-center gap-4 p-2 rounded-lg hover:bg-neutral-200 transition-colors group"
                             >
-                                <div className="relative w-12 h-12 bg-gray-100 rounded-md overflow-hidden flex-shrink-0">
+                                <div className="relative w-12 h-12 bg-neutral-200 rounded-sm overflow-hidden flex-shrink-0">
                                     {product.image ? (
                                         <Image
                                             src={product.image}
@@ -162,7 +162,7 @@ export default function PredictiveSearchResults({
                                             sizes="48px"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                        <div className="w-full h-full flex items-center justify-center text-neutral-600">
                                             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                             </svg>
@@ -170,15 +170,15 @@ export default function PredictiveSearchResults({
                                     )}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-medium text-gray-900 truncate group-hover:text-primary-600">
+                                    <p className="text-sm font-medium text-earth truncate group-hover:text-primary-600">
                                         {product.title}
                                     </p>
-                                    <p className="text-xs text-gray-500 truncate">
+                                    <p className="text-xs text-neutral-600 truncate">
                                         {product.category}
                                     </p>
                                 </div>
 
-                                <div className="text-sm font-medium text-gray-900">
+                                <div className="text-sm font-medium text-earth">
                                     <Price amount={product.price} currencyCode={product.currencyCode} />
                                 </div>
                             </Link>
@@ -186,7 +186,7 @@ export default function PredictiveSearchResults({
                     ))}
                 </ul>
             </div>
-            <div className="bg-gray-50 p-3 border-t border-gray-100 text-center">
+            <div className="bg-neutral-200 p-3 border-t border-neutral-300 text-center">
                 <Link
                     href={`/collections/all?search=${encodeURIComponent(query)}`}
                     onClick={onClose}

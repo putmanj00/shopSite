@@ -22,7 +22,7 @@ export default function WishlistButton({ product, className = '' }: WishlistButt
     if (!isMounted) {
         return (
             <button
-                className={`p-2 rounded-sm border border-transparent bg-transparent text-[#2D2C24] hover:bg-[#FAF9F6] hover:border-[#D4AF37] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2D2C24] z-10 ${className}`}
+                className={`p-2 rounded-sm border border-transparent bg-transparent text-earth hover:bg-cream hover:border-gold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-earth z-10 ${className}`}
                 aria-label="Add to wishlist"
             >
                 <svg
@@ -58,9 +58,9 @@ export default function WishlistButton({ product, className = '' }: WishlistButt
     return (
         <button
             onClick={toggleWishlist}
-            className={`p-2 rounded-sm border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2D2C24] z-10 ${inWishlist
-                ? 'bg-transparent text-[#2D2C24] border-transparent hover:bg-[#FAF9F6] hover:border-[#D4AF37]'
-                : 'bg-transparent text-[#2D2C24] border-transparent hover:bg-[#FAF9F6] hover:border-[#D4AF37]'
+            className={`p-2 rounded-sm border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-earth z-10 ${inWishlist
+                ? 'bg-transparent text-earth border-transparent hover:bg-cream hover:border-gold'
+                : 'bg-transparent text-earth border-transparent hover:bg-cream hover:border-gold'
                 } ${className}`}
             aria-label={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
             title={inWishlist ? "Remove from wishlist" : "Add to wishlist"}

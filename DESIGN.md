@@ -25,7 +25,7 @@ colors:
   earth: "#3B2F2F"
   text-secondary: "#57534E"
   border: "#E7DDD1"
-  surface-muted: "#F5EDE4"
+  surface-muted: "#F7F1E1"
   success: "#4D6B43"
   warning: "#B05523"
   error: "#DC2626"
@@ -124,8 +124,7 @@ components:
 # Wildenflower design spec
 
 Read this before any visual work. Colors and type come from `app/globals.css` and the
-components. Rules marked **Target** were decided by James on 2026-12-16 and are not yet
-applied across the site; the "Not applied yet" list at the end says what differs.
+components. James settled the rules here on 2026-12-16.
 
 ## Overview
 
@@ -148,7 +147,7 @@ wildflowers. The page stays calm so the products carry the color.
   **gold-ink**. Likewise use **sage-ink** and **rose-ink** for text, not sage or dusty rose.
 - **Text** is **earth** for main text, **ink-brown** for warm headings and captions, and
   **text-secondary** for quieter text (6.5:1 on parchment).
-- **Grays (Target):** use only the warm set: earth, text-secondary, border and
+- **Grays:** use only the warm set: earth, text-secondary, border and
   surface-muted. In Tailwind, `neutral-*` renders warm on this site; `gray-*`, `zinc-*` and
   `slate-*` are cool and must not be used. `neutral-500` and lighter are not for text on
   parchment (4.1:1 or less).
@@ -175,12 +174,14 @@ Two registers, one per surface:
 
 ## Layout
 
-- **Page width (Target):** 1280px maximum, matching the header. Use
+- **Page width:** 1280px maximum, matching the header. Use
   `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`, not `container`, which grows to 1536px on large
   monitors and stops lining up with the header.
-- **Reading width (Target):** 768px (`max-w-3xl`) for FAQ, policies and blog posts.
-- **Section spacing (Target):** 64px above and below on phones, 96px on desktop
-  (`py-16 lg:py-24`). Compact sections use 48px and 64px (`py-12 lg:py-16`).
+- **Reading width:** 768px (`max-w-3xl`) for FAQ, policies and blog posts.
+- **Section spacing:** 64px above and below on phones, 96px on desktop
+  (`py-16 lg:py-24`). Compact sections use 48px and 64px (`py-12 lg:py-16`). The dark page
+  banners on FAQ, About, Contact and similar pages use 96px and 128px. The home page category
+  section keeps less space below it because the wildflower divider follows.
 - **Breakpoints:** Tailwind defaults.
 - **Category cards:** two across on phones, three from 640px, five from 1024px. An odd card
   is centered.
@@ -191,8 +192,6 @@ Flat by default. Depth comes from paper tones and thin borders. Shadows are for 
 float above the page: pop-ups, the cart drawer and menus. Plates and product photos have none.
 
 ## Shapes
-
-**Target:**
 
 | Size | Use | Tailwind |
 |---|---|---|
@@ -222,7 +221,7 @@ its list of banned words. Don't invent facts; ask James.
 - **Plate cards:** the whole plate at 768:1376, thin gold border at half strength, then a
   plain title and one plain line below. Never crop the twig border or put text on the art.
 - **Product cards:** real photo at 4:5, sitting directly on the page with no box around it.
-- **Sale badge:** cream text on primary (4.9:1), fully round.
+- **Sale badge:** cream text on primary (4.9:1), fully round, top left of the photo so it clears the wishlist heart.
 - **Emails:** parchment background and panels, cream card, earth and text-secondary text, warm borders.
   Links use primary-hover; buttons use primary.
 - **Dividers:** one botanical strip where two parchment sections meet. Never cropped.
@@ -273,15 +272,10 @@ are fine: the top can be straight or arched, and the leaves can be fern, ivy or 
 - Don't use Playfair Display.
 - Don't let general design skills override this file.
 
-## Not applied yet
+## Known leftovers
 
-The Target rules describe where the site is going. As of 2026-12-16:
-
-- Cool grays remain, mostly on account, order history and search screens.
-- Product photos use 6px corners, and some panels use 16px.
-- Many headings still carry a bold class. They already display as regular weight.
-- Sections using `container` grow to 1536px on large monitors.
-- Section spacing varies, with some sections at 80px.
+- Many headings still carry a bold class in code. They display as regular weight.
+- Success, warning and error messages use Tailwind's green, yellow and red.
 
 ## To decide
 

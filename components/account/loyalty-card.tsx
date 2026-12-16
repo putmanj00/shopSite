@@ -17,10 +17,10 @@ const tierConfig = {
   },
   silver: {
     name: 'Silver',
-    color: 'bg-gray-400',
-    bgColor: 'bg-gray-50',
-    borderColor: 'border-gray-200',
-    textColor: 'text-gray-800',
+    color: 'bg-neutral-400',
+    bgColor: 'bg-neutral-200',
+    borderColor: 'border-neutral-300',
+    textColor: 'text-earth',
     benefits: ['10% off all orders', 'Free standard shipping', 'Birthday discount'],
   },
   gold: {
@@ -33,10 +33,10 @@ const tierConfig = {
   },
   platinum: {
     name: 'Platinum',
-    color: 'bg-slate-700',
-    bgColor: 'bg-slate-50',
-    borderColor: 'border-slate-200',
-    textColor: 'text-slate-800',
+    color: 'bg-forest',
+    bgColor: 'bg-cream',
+    borderColor: 'border-neutral-300',
+    textColor: 'text-forest',
     benefits: ['20% off all orders', 'Free priority shipping', 'VIP early access', 'Exclusive products', 'Personal stylist'],
   },
 };
@@ -53,7 +53,7 @@ export default function LoyaltyCard({ points = 0, tier = 'bronze', nextTierPoint
             <span className={`${config.color} w-3 h-3 rounded-full`} />
             <span className={`font-semibold ${config.textColor}`}>{config.name} Member</span>
           </div>
-          <p className="text-2xl font-bold text-gray-900">{points.toLocaleString()} points</p>
+          <p className="text-2xl font-bold text-earth">{points.toLocaleString()} points</p>
         </div>
 
         <div className="text-right">
@@ -66,11 +66,11 @@ export default function LoyaltyCard({ points = 0, tier = 'bronze', nextTierPoint
       {/* Progress to next tier */}
       {tier !== 'platinum' && nextTierPoints > points && (
         <div className="mb-4">
-          <div className="flex justify-between text-sm text-gray-600 mb-1">
+          <div className="flex justify-between text-sm text-neutral-600 mb-1">
             <span>{nextTierPoints - points} points to next tier</span>
             <span>{Math.round(progress)}%</span>
           </div>
-          <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div className="h-2 bg-neutral-300 rounded-full overflow-hidden">
             <div
               className={`h-full ${config.color} transition-all duration-500`}
               style={{ width: `${progress}%` }}
@@ -80,11 +80,11 @@ export default function LoyaltyCard({ points = 0, tier = 'bronze', nextTierPoint
       )}
 
       {/* Benefits */}
-      <div className="border-t border-gray-200 pt-4 mt-4">
-        <h4 className="text-sm font-medium text-gray-900 mb-2">Your Benefits</h4>
+      <div className="border-t border-neutral-300 pt-4 mt-4">
+        <h4 className="text-sm font-medium text-earth mb-2">Your Benefits</h4>
         <ul className="space-y-1">
           {config.benefits.map((benefit, index) => (
-            <li key={index} className="flex items-center gap-2 text-sm text-gray-600">
+            <li key={index} className="flex items-center gap-2 text-sm text-neutral-600">
               <svg className="w-4 h-4 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
@@ -96,8 +96,8 @@ export default function LoyaltyCard({ points = 0, tier = 'bronze', nextTierPoint
 
       {/* How to earn points */}
       <div className="mt-4 p-3 bg-white rounded-lg">
-        <h4 className="text-sm font-medium text-gray-900 mb-2">Earn More Points</h4>
-        <ul className="text-sm text-gray-600 space-y-1">
+        <h4 className="text-sm font-medium text-earth mb-2">Earn More Points</h4>
+        <ul className="text-sm text-neutral-600 space-y-1">
           <li>• 1 point per $1 spent</li>
           <li>• 100 points for leaving a review</li>
           <li>• 200 points for referring a friend</li>

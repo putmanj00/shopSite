@@ -24,8 +24,8 @@ export default async function PostPurchaseUpsell() {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-neutral-200 p-6">
-      <h2 className="text-lg font-semibold text-neutral-900 mb-2">
+    <div className="bg-white rounded-xl shadow-sm border border-neutral-300 p-6">
+      <h2 className="text-lg font-semibold text-earth mb-2">
         Complete your collection
       </h2>
       <p className="text-sm text-neutral-600 mb-6">
@@ -43,7 +43,7 @@ export default async function PostPurchaseUpsell() {
               href={`/products/${product.handle}`}
               className="group"
             >
-              <div className="relative aspect-square rounded-lg overflow-hidden bg-neutral-100 mb-2">
+              <div className="relative aspect-square rounded-sm overflow-hidden bg-neutral-100 mb-2">
                 {firstImage && (
                   <Image
                     src={firstImage.url}
@@ -54,7 +54,7 @@ export default async function PostPurchaseUpsell() {
                   />
                 )}
               </div>
-              <h3 className="text-sm font-medium text-neutral-900 line-clamp-1 group-hover:text-primary-600 transition-colors">
+              <h3 className="text-sm font-medium text-earth line-clamp-1 group-hover:text-primary-600 transition-colors">
                 {product.title}
               </h3>
               <p className="text-sm text-neutral-600">

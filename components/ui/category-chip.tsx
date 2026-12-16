@@ -34,14 +34,14 @@ export function CategoryChip({ category, href, isActive = false, className = '' 
         >
             <div className={`
         w-[72px] h-[72px] rounded-full flex items-center justify-center mb-2 border transition-colors
-        ${isActive ? 'border-terracotta bg-primary-100' : 'bg-[#FDF8F3] border-neutral-200'}
+        ${isActive ? 'border-terracotta bg-primary-100' : 'bg-cream border-neutral-300'}
       `}>
                 {iconSource ? (
                     <div className="relative w-[44px] h-[44px]">
                         <Image sizes="(max-width: 768px) 44px, 44px" src={iconSource} alt={category.label} fill className="object-contain" />
                     </div>
                 ) : (
-                    <span className="font-bold text-xl text-neutral-800">
+                    <span className="font-bold text-xl text-earth">
                         {category.icon[0].toUpperCase()}
                     </span>
                 )}
