@@ -197,7 +197,7 @@ function QuickViewContent({
                 )}
               </span>
               {onSale && compareAtPrice && parseFloat(compareAtPrice.amount) > 0 && (
-                <span className="text-lg text-earth/50 line-through">
+                <span className="text-lg text-neutral-600 line-through">
                   <Price amount={compareAtPrice.amount} currencyCode={compareAtPrice.currencyCode} />
                 </span>
               )}

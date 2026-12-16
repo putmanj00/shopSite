@@ -120,6 +120,24 @@ test.describe('Browse on a phone: filter drawer', { tag: '@full' }, () => {
   });
 });
 
+test.describe('Shop all filters', { tag: '@smoke' }, () => {
+  test('groups have plain names and never show raw catalog codes', async ({ page }) => {
+    await page.goto('/collections/all');
+    const panel = page.getByRole('complementary', { name: 'Product filters' });
+    await expect(panel.getByRole('heading', { name: 'Filter products' })).toBeVisible();
+    await expect(panel.getByText(/\b(color|size|garment|design|stone|jewelry-type):/i)).toHaveCount(0);
+  });
+});
+
+test.describe('Page edges', { tag: '@smoke' }, () => {
+  test('the closed cart drawer casts no shadow onto the page', async ({ page }) => {
+    await page.goto('/about');
+    const drawer = page.getByTestId('cart-drawer');
+    await expect(drawer).toHaveAttribute('data-state', 'closed');
+    expect(await drawer.evaluate((el) => getComputedStyle(el).boxShadow)).not.toMatch(/[1-9]\d*px/);
+  });
+});
+
 test.describe('Not found', { tag: '@smoke' }, () => {
   // The 404 document itself is logged by the browser as a failed resource.
   test.use({ allowedConsoleErrors: [/status of 404/] });
@@ -127,13 +145,14 @@ test.describe('Not found', { tag: '@smoke' }, () => {
   test('unknown product handle returns a 404 page', async ({ page }) => {
     const res = await page.goto('/products/no-such-product-e2e');
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: 'Shop all' })).toBeVisible();
   });
 
   test('unknown route returns a 404 page', async ({ page }) => {
     const res = await page.goto('/no-such-page-e2e');
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole('heading', { name: '404' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   });
 });
 

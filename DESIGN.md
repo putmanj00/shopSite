@@ -227,6 +227,11 @@ its list of banned words. Don't invent facts; ask James.
 - **Sale badge:** cream text on primary (4.9:1), fully round, top left of the photo so it clears the wishlist heart.
 - **Emails:** parchment background and panels, cream card, earth and text-secondary text, warm borders.
   Links use primary-hover; buttons use primary.
+- **Filters:** grouped with plain names, size first on clothing and Shop all. Never show raw
+  `group:value` tags.
+- **Empty categories:** say nothing is listed yet and link to stocked categories. No search,
+  filters or sad face.
+- **Placeholders:** text-secondary, never a faded tint.
 - **Dividers:** one botanical strip where two parchment sections meet. Never cropped.
 - **Focus ring:** 3px in primary, 2px offset.
 

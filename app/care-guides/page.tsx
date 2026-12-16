@@ -52,7 +52,7 @@ export default function CareGuidesPage() {
             {/* Jump nav */}
             <section className="bg-parchment pt-12 lg:pt-16">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 ">
-                    <span className="catalog-label text-ink-brown/80">Find Your Guide</span>
+                    <span className="catalog-label text-ink-brown">Find Your Guide</span>
                     <nav className="mt-4 flex flex-wrap gap-3" aria-label="Care guide sections">
                         {sections.map((s) => (
                             <a
@@ -70,7 +70,7 @@ export default function CareGuidesPage() {
             {/* Leather */}
             <section id="leather" className="bg-parchment scroll-mt-24 py-12 lg:py-16">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 ">
-                    <span className="catalog-label text-ink-brown/80">Leather</span>
+                    <span className="catalog-label text-ink-brown">Leather</span>
                     <h2 className="mt-3 mb-6 text-2xl font-bold font-heading text-ink-brown">
                         Leather Care
                     </h2>
@@ -120,7 +120,7 @@ export default function CareGuidesPage() {
             {/* Tie-Dye */}
             <section id="tie-dye" className="bg-parchment scroll-mt-24 py-12 lg:py-16">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 ">
-                    <span className="catalog-label text-ink-brown/80">Hand-Dyed Textiles</span>
+                    <span className="catalog-label text-ink-brown">Hand-Dyed Textiles</span>
                     <h2 className="mt-3 mb-6 text-2xl font-bold font-heading text-ink-brown">
                         Tie-Dye Care
                     </h2>
@@ -164,7 +164,7 @@ export default function CareGuidesPage() {
             {/* Jewelry */}
             <section id="jewelry" className="bg-parchment scroll-mt-24 pb-16 lg:pb-24 pt-12 lg:pt-16">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 ">
-                    <span className="catalog-label text-ink-brown/80">Handcrafted Jewelry</span>
+                    <span className="catalog-label text-ink-brown">Handcrafted Jewelry</span>
                     <h2 className="mt-3 mb-6 text-2xl font-bold font-heading text-ink-brown">
                         Jewelry Care
                     </h2>

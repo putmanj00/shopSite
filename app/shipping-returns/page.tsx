@@ -33,7 +33,7 @@ export default function ShippingReturnsPage() {
                             within the US only.
                         </p>
                     </div>
-                    <p className="mt-4 text-earth/60 text-sm">
+                    <p className="mt-4 text-neutral-600 text-sm">
                         All orders are shipped with tracking. Processing takes 1–2 business days.
                     </p>
                 </div>
@@ -42,7 +42,7 @@ export default function ShippingReturnsPage() {
             {/* Returns Policy */}
             <section className="bg-parchment py-12 lg:py-16">
                 <div className="max-w-3xl mx-auto px-4 sm:px-6 ">
-                    <span className="catalog-label text-ink-brown/80">Returns</span>
+                    <span className="catalog-label text-ink-brown">Returns</span>
                     <h2 className="mt-3 text-2xl font-bold font-heading text-ink-brown mb-6">
                         Returns
                     </h2>

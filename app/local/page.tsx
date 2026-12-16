@@ -85,7 +85,7 @@ export default function LocalPage() {
                 <p>Alexandria, Kentucky</p>
                 <p>Northern Kentucky Area</p>
               </address>
-              <p className="mt-6 text-sm text-earth/70">
+              <p className="mt-6 text-sm text-neutral-600">
                 Hours and location details coming soon. Shop online anytime at wildenflower.com.
               </p>
               <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">

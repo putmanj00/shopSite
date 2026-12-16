@@ -355,6 +355,12 @@ select {
   color: var(--color-earth);
 }
 
+/* Browsers fade placeholders to about 2.9:1; warm gray is 6.5:1 on parchment. */
+::placeholder {
+  color: var(--color-neutral-600);
+  opacity: 1;
+}
+
 /* ============================================
    ACCESSIBILITY UTILITIES
    ============================================ */

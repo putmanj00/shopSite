@@ -111,9 +111,9 @@ export default function CartDrawer() {
         aria-label="Shopping cart"
         inert={!isOpen}
         className={`
-          fixed top-0 right-0 h-full w-full max-w-md bg-parchment shadow-2xl z-50
+          fixed top-0 right-0 h-full w-full max-w-md bg-parchment z-50
           transform transition-transform duration-300 ease-in-out
-          ${isOpen ? 'translate-x-0' : 'translate-x-full'}
+          ${isOpen ? 'translate-x-0 shadow-2xl' : 'translate-x-full'}
         `}
       >
         <div className="flex flex-col h-full">
@@ -241,7 +241,7 @@ export default function CartDrawer() {
                     {cart && <Price amount={cart.cost.subtotalAmount.amount} currencyCode={cart.cost.subtotalAmount.currencyCode} />}
                   </span>
                 </div>
-                <p className="-mt-2 text-xs text-earth/80">Shipping and taxes at checkout</p>
+                <p className="-mt-2 text-xs text-earth">Shipping and taxes at checkout</p>
 
                 {/* Checkout Button */}
                 <Button

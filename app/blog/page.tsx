@@ -85,7 +85,7 @@ export default function BlogPage() {
                                     <p className="mt-2 text-earth text-sm leading-relaxed line-clamp-2">
                                         {post.excerpt}
                                     </p>
-                                    <div className="mt-4 flex items-center justify-between text-xs text-earth/60">
+                                    <div className="mt-4 flex items-center justify-between text-xs text-neutral-600">
                                         <span className="font-medium">{post.author}</span>
                                         <time dateTime={post.date}>
                                             {new Date(post.date).toLocaleDateString('en-US', {

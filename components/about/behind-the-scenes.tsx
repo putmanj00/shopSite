@@ -50,7 +50,7 @@ export default function BehindTheScenes() {
         <section className="bg-parchment py-16 lg:py-24">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-12">
-                    <span className="catalog-label text-ink-brown/80">
+                    <span className="catalog-label text-ink-brown">
                         The Workshop
                     </span>
                     <h2 className="mt-3 text-3xl font-bold font-heading text-ink-brown sm:text-4xl">

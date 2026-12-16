@@ -87,7 +87,7 @@ export default function CartItem({ line }: CartItemProps) {
             merchandise.selectedOptions.some(
               (option) => option.name !== 'Title'
             ) && (
-              <div className="text-sm text-earth/70">
+              <div className="text-sm text-neutral-600">
                 {merchandise.selectedOptions
                   .filter((option) => option.name !== 'Title')
                   .map((option) => option.value)
@@ -104,7 +104,7 @@ export default function CartItem({ line }: CartItemProps) {
               />
             </span>
             {onSale && merchandise.compareAtPrice && (
-              <span className="text-sm text-earth/60 line-through">
+              <span className="text-sm text-neutral-600 line-through">
                 <Price
                   amount={merchandise.compareAtPrice.amount}
                   currencyCode={merchandise.compareAtPrice.currencyCode}
@@ -170,7 +170,7 @@ export default function CartItem({ line }: CartItemProps) {
           <button
             onClick={handleRemove}
             disabled={isRemoving}
-            className="flex min-h-11 items-center px-2 text-sm text-earth/70 underline-offset-2 transition-colors hover:text-terracotta hover:underline disabled:opacity-50"
+            className="flex min-h-11 items-center px-2 text-sm text-neutral-600 underline-offset-2 transition-colors hover:text-terracotta hover:underline disabled:opacity-50"
           >
             Remove
           </button>

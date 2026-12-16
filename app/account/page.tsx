@@ -173,7 +173,7 @@ export default function AccountPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-bold text-earth">My Account</h1>
-          <p className="text-ink-brown/80 mt-1">
+          <p className="text-ink-brown mt-1">
             Welcome back, {customer?.firstName || customer?.displayName || 'there'}!
           </p>
         </div>
@@ -245,7 +245,7 @@ export default function AccountPage() {
                   />
                 </div>
                 <div>
-                  <p className="text-sm text-ink-brown/80">Email</p>
+                  <p className="text-sm text-ink-brown">Email</p>
                   <p className="font-medium text-earth break-all text-sm">
                     {customer?.email || 'Not available'}
                   </p>
@@ -271,7 +271,7 @@ export default function AccountPage() {
             ) : (
               <div className="space-y-3">
                 <div>
-                  <p className="text-sm text-ink-brown/80">Name</p>
+                  <p className="text-sm text-ink-brown">Name</p>
                   <p className="font-medium text-earth">
                     {customer?.firstName && customer?.lastName
                       ? `${customer.firstName} ${customer.lastName}`
@@ -279,7 +279,7 @@ export default function AccountPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-ink-brown/80">Email</p>
+                  <p className="text-sm text-ink-brown">Email</p>
                   <p className="font-medium text-earth break-all">
                     {customer?.email || 'Not available'}
                   </p>

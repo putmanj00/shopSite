@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import Link from 'next/link';
+import PriceFilter from '@/components/price-filter';
 import type { CategoryFilterConfig, FilterSection } from '@/lib/category-filters';
 
 interface CategoryFilterPanelProps {
@@ -10,6 +11,9 @@ interface CategoryFilterPanelProps {
   onFilterChange: (filterId: string, values: string[]) => void;
   onClearFilters: () => void;
   hasActiveFilters: boolean;
+  minPrice?: string;
+  maxPrice?: string;
+  onPriceChange: (min: string, max: string) => void;
 }
 
 /**
@@ -22,6 +26,9 @@ export default function CategoryFilterPanel({
   onFilterChange,
   onClearFilters,
   hasActiveFilters,
+  minPrice,
+  maxPrice,
+  onPriceChange,
 }: CategoryFilterPanelProps) {
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() => {
     // Start with first two sections expanded
@@ -149,6 +156,15 @@ export default function CategoryFilterPanel({
       {/* Filter Sections */}
       <div className="divide-y divide-gold/20">
         {config.filters.map(renderFilterSection)}
+        {config.priceRange && (
+          <PriceFilter
+            // Remount so Clear all empties the boxes.
+            key={`${minPrice}-${maxPrice}`}
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            onPriceChange={onPriceChange}
+          />
+        )}
       </div>
 
       {/* Info Links */}

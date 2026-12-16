@@ -104,7 +104,7 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
           </Link>
         </h3>
         {entry.technique && (
-          <p className={`italic text-earth/80 ${twoUp ? 'text-xs sm:text-sm' : 'text-sm'}`}>{entry.technique}</p>
+          <p className={`italic text-earth ${twoUp ? 'text-xs sm:text-sm' : 'text-sm'}`}>{entry.technique}</p>
         )}
 
         <div className="mt-1 flex items-baseline gap-2">
@@ -118,7 +118,7 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
                 <Price amount={minPrice.amount} currencyCode={minPrice.currencyCode} />
               </span>
               {onSale && parseFloat(compareAtPrice.amount) > 0 && (
-                <span className="text-sm text-earth/60 line-through">
+                <span className="text-sm text-neutral-600 line-through">
                   <Price
                     amount={compareAtPrice.amount}
                     currencyCode={compareAtPrice.currencyCode}
@@ -131,7 +131,7 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
 
         {/* Maker line — only when no technique already carries the craft story. */}
         {!entry.technique && product.vendor && (
-          <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-earth/60">
+          <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-neutral-600">
             {normalizeVendor(product.vendor)}
           </p>
         )}
