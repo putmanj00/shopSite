@@ -105,9 +105,7 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
                           <tbody>
                             <tr>
                               <td align="center" style={{ paddingBottom: '16px' }}>
-                                <a href={`${baseUrl}/social/facebook`} style={{ margin: '0 8px', textDecoration: 'none', color: '#57534E' }}>Facebook</a>
-                                <a href={`${baseUrl}/social/instagram`} style={{ margin: '0 8px', textDecoration: 'none', color: '#57534E' }}>Instagram</a>
-                                <a href={`${baseUrl}/social/pinterest`} style={{ margin: '0 8px', textDecoration: 'none', color: '#57534E' }}>Pinterest</a>
+                                <a href="https://instagram.com/wildenflower/" style={{ margin: '0 8px', textDecoration: 'none', color: '#57534E' }}>Instagram</a>
                               </td>
                             </tr>
                             <tr>
@@ -116,8 +114,6 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
                                   © 2026 Wildenflower. All rights reserved.
                                 </p>
                                 <p style={{ margin: '0' }}>
-                                  <a href={`${baseUrl}/unsubscribe`} style={{ color: '#8F441C' }}>Unsubscribe</a>
-                                  {' | '}
                                   <a href={`${baseUrl}/privacy`} style={{ color: '#8F441C' }}>Privacy Policy</a>
                                 </p>
                               </td>
