@@ -49,7 +49,7 @@ export function OrderConfirmationEmail({
         <div style={{
           width: '64px',
           height: '64px',
-          backgroundColor: '#dcfce7',
+          backgroundColor: '#EDE3C8',
           borderRadius: '50%',
           display: 'inline-flex',
           alignItems: 'center',
@@ -62,32 +62,32 @@ export function OrderConfirmationEmail({
         <h1 style={{
           fontSize: '28px',
           fontWeight: 700,
-          color: '#1e293b',
+          color: '#3B2F2F',
           margin: '0 0 8px 0',
         }}>
           Thank You for Your Order!
         </h1>
 
-        <p style={{ color: '#64748b', margin: 0 }}>
+        <p style={{ color: '#57534E', margin: 0 }}>
           Hi {customerName}, we&apos;ve received your order and are getting it ready.
         </p>
       </div>
 
       {/* Order number card */}
       <div style={{
-        backgroundColor: '#FDF8F3', // Warm Cream
+        backgroundColor: '#F5EDD6', // Parchment
         borderRadius: '12px',
         padding: '24px',
         textAlign: 'center',
         marginBottom: '32px',
       }}>
-        <p style={{ margin: '0 0 8px 0', color: '#b05523', fontWeight: 600, textTransform: 'uppercase', fontSize: '12px', letterSpacing: '1px' }}>
+        <p style={{ margin: '0 0 8px 0', color: '#8F441C', fontWeight: 600, textTransform: 'uppercase', fontSize: '12px', letterSpacing: '1px' }}>
           Order Number
         </p>
         <p style={{
           fontSize: '24px',
           fontWeight: 700,
-          color: '#1e293b',
+          color: '#3B2F2F',
           margin: '0 0 16px 0',
         }}>
           #{orderNumber}
@@ -104,10 +104,10 @@ export function OrderConfirmationEmail({
         <h2 style={{
           fontSize: '16px',
           fontWeight: 600,
-          color: '#1e293b',
+          color: '#3B2F2F',
           margin: '0 0 16px 0',
           paddingBottom: '12px',
-          borderBottom: '1px solid #e2e8f0',
+          borderBottom: '1px solid #E7DDD1',
         }}>
           Order Summary
         </h2>
@@ -119,7 +119,7 @@ export function OrderConfirmationEmail({
               display: 'flex',
               alignItems: 'center',
               padding: '12px 0',
-              borderBottom: index < items.length - 1 ? '1px solid #f1f5f9' : 'none',
+              borderBottom: index < items.length - 1 ? '1px solid #E7DDD1' : 'none',
             }}
           >
             {item.imageUrl && (
@@ -137,48 +137,48 @@ export function OrderConfirmationEmail({
               />
             )}
             <div style={{ flex: 1 }}>
-              <p style={{ margin: '0 0 4px 0', fontWeight: 500, color: '#1e293b' }}>
+              <p style={{ margin: '0 0 4px 0', fontWeight: 500, color: '#3B2F2F' }}>
                 {item.title}
               </p>
               {item.variantTitle && (
-                <p style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#64748b' }}>
+                <p style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#57534E' }}>
                   {item.variantTitle}
                 </p>
               )}
-              <p style={{ margin: 0, fontSize: '14px', color: '#64748b' }}>
+              <p style={{ margin: 0, fontSize: '14px', color: '#57534E' }}>
                 Qty: {item.quantity}
               </p>
             </div>
-            <p style={{ margin: 0, fontWeight: 500, color: '#1e293b' }}>
+            <p style={{ margin: 0, fontWeight: 500, color: '#3B2F2F' }}>
               {item.price}
             </p>
           </div>
         ))}
 
         {/* Order totals */}
-        <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #e2e8f0' }}>
+        <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #E7DDD1' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ color: '#64748b' }}>Subtotal</span>
-            <span style={{ color: '#1e293b' }}>{subtotal}</span>
+            <span style={{ color: '#57534E' }}>Subtotal</span>
+            <span style={{ color: '#3B2F2F' }}>{subtotal}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-            <span style={{ color: '#64748b' }}>Shipping</span>
-            <span style={{ color: '#1e293b' }}>{shipping}</span>
+            <span style={{ color: '#57534E' }}>Shipping</span>
+            <span style={{ color: '#3B2F2F' }}>{shipping}</span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
-            <span style={{ color: '#64748b' }}>Tax</span>
-            <span style={{ color: '#1e293b' }}>{tax}</span>
+            <span style={{ color: '#57534E' }}>Tax</span>
+            <span style={{ color: '#3B2F2F' }}>{tax}</span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '16px', borderTop: '2px solid #e2e8f0' }}>
-            <span style={{ fontWeight: 600, color: '#1e293b' }}>Total</span>
-            <span style={{ fontWeight: 700, fontSize: '20px', color: '#1e293b' }}>{total}</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '16px', borderTop: '2px solid #E7DDD1' }}>
+            <span style={{ fontWeight: 600, color: '#3B2F2F' }}>Total</span>
+            <span style={{ fontWeight: 700, fontSize: '20px', color: '#3B2F2F' }}>{total}</span>
           </div>
         </div>
       </div>
 
       {/* Shipping address */}
       <div style={{
-        backgroundColor: '#f8fafc',
+        backgroundColor: '#F5EDD6',
         borderRadius: '8px',
         padding: '20px',
         marginBottom: '32px',
@@ -186,14 +186,14 @@ export function OrderConfirmationEmail({
         <h3 style={{
           fontSize: '14px',
           fontWeight: 600,
-          color: '#64748b',
+          color: '#57534E',
           margin: '0 0 12px 0',
           textTransform: 'uppercase',
           letterSpacing: '0.5px',
         }}>
           Shipping To
         </h3>
-        <p style={{ margin: 0, color: '#1e293b', lineHeight: 1.6 }}>
+        <p style={{ margin: 0, color: '#3B2F2F', lineHeight: 1.6 }}>
           {shippingAddress.name}<br />
           {shippingAddress.address1}<br />
           {shippingAddress.address2 && <>{shippingAddress.address2}<br /></>}
@@ -205,18 +205,18 @@ export function OrderConfirmationEmail({
       {/* What's next */}
       <div style={{
         padding: '20px',
-        border: '1px solid #e2e8f0',
+        border: '1px solid #E7DDD1',
         borderRadius: '8px',
       }}>
         <h3 style={{
           fontSize: '14px',
           fontWeight: 600,
-          color: '#1e293b',
+          color: '#3B2F2F',
           margin: '0 0 12px 0',
         }}>
           What&apos;s Next?
         </h3>
-        <ol style={{ margin: 0, paddingLeft: '20px', color: '#64748b', fontSize: '14px' }}>
+        <ol style={{ margin: 0, paddingLeft: '20px', color: '#57534E', fontSize: '14px' }}>
           <li style={{ marginBottom: '8px' }}>
             We&apos;ll prepare your handcrafted items with care
           </li>
@@ -234,10 +234,10 @@ export function OrderConfirmationEmail({
         textAlign: 'center',
         marginTop: '32px',
         fontSize: '14px',
-        color: '#64748b',
+        color: '#57534E',
       }}>
         Questions about your order? Reply to this email or{' '}
-        <a href={`${baseUrl}/contact`} style={{ color: '#b05523' }}>contact us</a>.
+        <a href={`${baseUrl}/contact`} style={{ color: '#8F441C' }}>contact us</a>.
       </p>
     </EmailLayout>
   );
