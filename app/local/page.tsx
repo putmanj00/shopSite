@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Visit Wildenflower | Northern Kentucky Handmade Shop',
     description:
-      'Handmade tie-dye, leather and jewelry from Northern Kentucky.',
+      'Handmade tie-dye, leather, jewelry and more from Northern Kentucky.',
   },
 };
 
@@ -20,7 +20,7 @@ const categories = [
   { name: 'Leather', href: '/collections/leather', description: 'Tooled by hand.' },
   { name: 'Jewelry', href: '/collections/jewelry', description: 'Rings, pendants and bracelets.' },
   { name: 'Crystals', href: '/collections/crystals', description: 'Crystals and stone carvings.' },
-  { name: 'Artwork', href: '/collections/artwork', description: 'Ink drawings by us, sold as prints and stickers.' },
+  { name: 'Artwork', href: '/collections/artwork', description: 'Handmade art.' },
 ];
 
 export default function LocalPage() {
@@ -44,7 +44,7 @@ export default function LocalPage() {
               Visit Wildenflower
             </h1>
             <p className="mt-4 text-lg text-earth max-w-2xl mx-auto">
-              Handmade tie-dye, leather and jewelry from Northern Kentucky.
+              Handmade tie-dye, leather, jewelry and more from Northern Kentucky.
             </p>
           </div>
         </section>

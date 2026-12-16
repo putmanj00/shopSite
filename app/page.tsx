@@ -51,7 +51,7 @@ export default function Home() {
 
       {/* Hero: picture first, text never over the art */}
       <EnhancedHero
-        heading="Handmade tie-dye, leather and jewelry from Northern Kentucky."
+        heading="Handmade tie-dye, leather, jewelry and more from Northern Kentucky."
         ctas={[
           { label: 'Shop now', href: '/collections/all', variant: 'primary' },
           { label: 'Our Story', href: '/about', variant: 'secondary' },

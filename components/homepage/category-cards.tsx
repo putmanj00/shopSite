@@ -47,7 +47,7 @@ const categories: Category[] = [
   {
     handle: 'artwork',
     title: 'Artwork',
-    description: 'Ink drawings by us, sold as prints and stickers.',
+    description: 'Handmade art.',
     image: '/assets/images/categories/plate-artwork.webp',
     alt: 'Illustration of an open sketchbook with a brush and watercolor paints on moss',
   },

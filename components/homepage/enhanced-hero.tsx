@@ -22,7 +22,7 @@ interface EnhancedHeroProps {
  * share one parchment background with no visible edge.
  */
 export default function EnhancedHero({
-  heading = 'Handmade tie-dye, leather and jewelry from Northern Kentucky.',
+  heading = 'Handmade tie-dye, leather, jewelry and more from Northern Kentucky.',
   subheading,
   ctas = [
     { label: 'Shop now', href: '/collections/all', variant: 'primary' },

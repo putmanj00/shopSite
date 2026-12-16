@@ -289,7 +289,7 @@ const jewelryFilters: CategoryFilterConfig = {
 const artFilters: CategoryFilterConfig = {
   handle: 'artwork',
   name: 'Artwork',
-  description: 'Ink drawings by us, sold as prints and stickers.',
+  description: 'Handmade art.',
   filters: [
     {
       id: 'size',
