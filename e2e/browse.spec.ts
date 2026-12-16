@@ -1,5 +1,6 @@
 import type { Page } from 'playwright/test';
 import { test, expect } from './support/test';
+import { settle } from './support/settle';
 
 // Phase 3B browse journeys. Collection membership, titles and prices below
 // are the permanent fixtures on the CI development store
@@ -140,11 +141,13 @@ test.describe('Collection breadcrumb', { tag: '@smoke' }, () => {
     const crumb = page.getByRole('navigation', { name: 'Breadcrumb' });
     await page.goto('/collections/all');
     await expect(crumb.getByRole('link')).toHaveText(['Home']);
+    await settle(page);
     await page.goto('/collections/tie-dye');
     await expect(crumb.getByRole('link')).toHaveText(['Home', 'Shop all']);
-    await page.waitForLoadState('networkidle');
+    await settle(page);
     await crumb.getByRole('link', { name: 'Shop all' }).click();
     await expect(page).toHaveURL(/\/collections\/all$/);
+    await settle(page);
   });
 });
 

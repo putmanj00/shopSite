@@ -1,5 +1,6 @@
 import type { Page } from 'playwright/test';
 import { test, expect } from './support/test';
+import { settle } from './support/settle';
 
 // Favorite (heart) button and wishlist removal.
 // Look: tapping the heart used to leave a square ring/box around it. The only
@@ -59,10 +60,6 @@ test.describe('Favorite button', { tag: '@smoke' }, () => {
     await expect(page.getByRole('heading', { name: 'Your wishlist is empty' })).toBeVisible();
   });
 });
-
-// WebKit logs link prefetches cancelled by a navigation as page errors, which
-// the shared guard fails on. Let them finish before leaving the page.
-const settle = (page: Page) => page.waitForLoadState('networkidle');
 
 const money = { amount: '35.0', currencyCode: 'USD' };
 const wishlistItem = (n: number) => ({
