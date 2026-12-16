@@ -108,6 +108,7 @@ test.describe('Accessibility (axe)', { tag: '@smoke' }, () => {
   // Logged out, /account redirects straight to Shopify sign-in (not our page),
   // so scan the signed-in view with the account APIs mocked.
   test('account page (signed in, mocked)', async ({ page }) => {
+    await page.route('**/api/customer/wishlist', (route) => route.fulfill({ json: { items: [] } }));
     await page.route('**/api/auth/customer/me', (route) =>
       route.fulfill({
         json: {

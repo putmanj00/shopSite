@@ -4,6 +4,7 @@ import { shopifyFetch } from './shopify';
 import {
   GET_PRODUCTS_QUERY,
   GET_PRODUCT_BY_HANDLE_QUERY,
+  GET_PRODUCTS_BY_IDS_QUERY,
   GET_COLLECTIONS_QUERY,
   GET_COLLECTION_BY_HANDLE_QUERY,
   GET_ALL_PRODUCTS_HANDLES,
@@ -85,6 +86,21 @@ export async function getProductByHandle(
       `Failed to fetch product: ${error instanceof Error ? error.message : 'Unknown error'}`
     );
   }
+}
+
+/** Products for a list of ids, in that order. Deleted or unpublished ones are dropped. */
+export async function getProductsByIds(ids: string[]): Promise<ShopifyProduct[]> {
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
+  const pages = await Promise.all(
+    chunks.map((chunk) =>
+      shopifyFetch<{ nodes: (ShopifyProduct | null)[] }>({
+        query: GET_PRODUCTS_BY_IDS_QUERY,
+        variables: { ids: chunk },
+      })
+    )
+  );
+  return pages.flatMap((page) => page.nodes).filter((p): p is ShopifyProduct => Boolean(p?.id));
 }
 
 export interface GetCollectionsOptions {

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { isNavigationAbort, unloadSignal } from '@/lib/fetch-abort';
+import { useWishlistStore } from '@/lib/wishlist-store';
 
 interface Customer {
   id: string;
@@ -76,6 +77,8 @@ export const useAuthStore = create<AuthStore>()((set) => ({
   logout: async () => {
     set({ isLoading: true });
     try {
+      // Favorites stay in the account, not on a browser others may use.
+      useWishlistStore.getState().signOut();
       // Redirect to logout endpoint (it will handle cookie clearing and Shopify logout)
       window.location.href = '/api/auth/customer/logout';
     } catch (error) {

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IM_Fell_English, Literata } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/header";
+import WishlistSync from "@/components/wishlist-sync";
 import Footer from "@/components/footer";
 import CartDrawer from "@/components/cart-drawer";
 import QuickViewModal from "@/components/quick-view-modal";
@@ -157,6 +158,7 @@ export default async function RootLayout({
           <OrdersPausedBanner />
           <MarketRibbon />
           <Header navItems={navItems} />
+          <WishlistSync />
           <CartDrawer />
           <QuickViewModal />
           <main id="main-content" tabIndex={-1}>

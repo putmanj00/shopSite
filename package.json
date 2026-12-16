@@ -31,6 +31,7 @@
     "test:size-preference": "npx tsx scripts/size-preference.test.ts",
     "test:shirt-measurements": "npx tsx scripts/shirt-measurements.test.ts",
     "test:signup": "npx tsx scripts/customer-signup.test.ts",
+    "test:customer-wishlist": "npx tsx scripts/customer-wishlist.test.ts",
     "test:customer-address": "npx tsx scripts/customer-address.test.ts",
     "test:sage-text": "npx tsx scripts/sage-text.test.ts",
     "test:orders-open": "npx tsx scripts/orders-open.test.ts",

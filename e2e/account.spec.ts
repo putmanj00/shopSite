@@ -107,6 +107,7 @@ async function mockAddressApi(page: Page, initial: Addr[], defaultId: string | n
 
 async function signedIn(page: Page, orders: unknown[] = []) {
   await page.route('**/api/auth/customer/me', (route) => route.fulfill({ json: ME }));
+  await page.route('**/api/customer/wishlist', (route) => route.fulfill({ json: { items: [] } }));
   await page.route('**/api/customer/orders**', (route) =>
     route.fulfill({ json: { orders, hasNextPage: false } }),
   );

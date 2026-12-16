@@ -62,6 +62,7 @@ jobs:
           npm run test:orders-open
           npm run test:signup
           npm run test:customer-address
+          npm run test:customer-wishlist
           npm run test:csp-report
 
       - name: Build

@@ -121,6 +121,20 @@ export const GET_PRODUCTS_QUERY = `
   }
 `;
 
+// Query to get specific products (account wishlist). Unpublished ids come back null.
+export const GET_PRODUCTS_BY_IDS_QUERY = `
+  ${MONEY_FRAGMENT}
+  ${IMAGE_FRAGMENT}
+  ${VARIANT_FRAGMENT}
+  ${PRODUCT_FRAGMENT}
+
+  query getProductsByIds($ids: [ID!]!) {
+    nodes(ids: $ids) {
+      ...ProductFragment
+    }
+  }
+`;
+
 // Query to get a single product by handle
 export const GET_PRODUCT_BY_HANDLE_QUERY = `
   ${MONEY_FRAGMENT}

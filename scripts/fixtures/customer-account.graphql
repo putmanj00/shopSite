@@ -24,10 +24,27 @@ type Mutation {
   customerAddressCreate(address: CustomerAddressInput!, defaultAddress: Boolean = false): CustomerAddressCreatePayload
   customerAddressUpdate(addressId: ID!, address: CustomerAddressInput, defaultAddress: Boolean): CustomerAddressUpdatePayload
   customerAddressDelete(addressId: ID!): CustomerAddressDeletePayload
+  metafieldsSet(metafields: [MetafieldsSetInput!]!): MetafieldsSetPayload
 }
+
+# Metafields: from the Customer API reference (metafieldsSet, MetafieldsSetInput,
+# MetafieldsSetUserError), checked 2026-12-16.
+input MetafieldsSetInput {
+  compareDigest: String
+  key: String!
+  namespace: String!
+  ownerId: ID!
+  type: String
+  value: String!
+}
+scalar MetafieldsSetUserErrorCode
+type MetafieldsSetUserError { code: MetafieldsSetUserErrorCode elementIndex: Int field: [String!] message: String! }
+type MetafieldsSetPayload { metafields: [Metafield!] userErrors: [MetafieldsSetUserError!]! }
+type Metafield { id: ID! key: String! namespace: String! type: String! value: String! compareDigest: String! }
 
 type Customer {
   id: ID!
+  metafield(namespace: String, key: String!): Metafield
   defaultAddress: CustomerAddress
   addresses(first: Int, last: Int, after: String, before: String, reverse: Boolean = false, skipDefault: Boolean = false): CustomerAddressConnection!
   orders(first: Int, last: Int, after: String, before: String, query: String, reverse: Boolean = false, sortKey: OrderSortKeys = ID): OrderConnection!
