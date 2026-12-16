@@ -40,7 +40,7 @@ export default function LocalPage() {
             <span className="text-terracotta font-medium text-sm uppercase tracking-wider">
               Northern Kentucky
             </span>
-            <h1 className="mt-3 text-4xl sm:text-5xl font-bold font-heading text-ink-brown">
+            <h1 className="mt-3 text-3xl md:text-4xl lg:text-[2.6rem] font-bold font-heading text-ink-brown">
               Visit Wildenflower
             </h1>
             <p className="mt-4 text-lg text-earth max-w-2xl mx-auto">

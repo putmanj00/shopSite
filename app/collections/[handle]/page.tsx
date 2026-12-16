@@ -150,7 +150,7 @@ export default async function CollectionPage({
           <span className="catalog-label text-ink-brown/80 mb-3">
             {handle === 'all' ? 'Shop' : 'Collection'}
           </span>
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading text-ink-brown">
+          <h1 className="text-3xl md:text-4xl lg:text-[2.6rem] font-bold font-heading text-ink-brown">
             {collection.title}
           </h1>
           {collection.description && (

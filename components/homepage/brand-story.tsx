@@ -24,7 +24,7 @@ export default function BrandStory() {
             <span className="catalog-label text-gold">
               Made by Hand
             </span>
-            <h2 className="mt-3 text-3xl font-bold text-cream sm:text-4xl lg:text-5xl font-heading">
+            <h2 className="mt-3 text-3xl font-bold text-cream sm:text-4xl font-heading">
               What we make
             </h2>
             <div className="mt-6 space-y-4 text-parchment/80 text-lg leading-relaxed">

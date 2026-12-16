@@ -172,7 +172,7 @@ export default function AccountPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">My Account</h1>
+          <h1 className="text-3xl font-bold text-gray-900">My Account</h1>
           <p className="text-ink-brown/80 mt-1">
             Welcome back, {customer?.firstName || customer?.displayName || 'there'}!
           </p>

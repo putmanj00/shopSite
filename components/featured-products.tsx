@@ -7,7 +7,7 @@ function EmptyProducts() {
   return (
     <section className="container mx-auto px-4 py-16">
       <div className="text-center">
-        <h2 className="mb-4 text-3xl font-bold text-forest font-heading">
+        <h2 className="mb-4 text-3xl sm:text-4xl font-bold text-forest font-heading">
           Featured
         </h2>
         <p className="text-earth">
@@ -58,7 +58,7 @@ export default async function FeaturedProducts() {
     <section className="container mx-auto px-4 py-16">
       <div className="mb-8 flex items-end justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-forest md:text-4xl font-heading">
+          <h2 className="text-3xl font-bold text-forest sm:text-4xl font-heading">
             Featured
           </h2>
         </div>

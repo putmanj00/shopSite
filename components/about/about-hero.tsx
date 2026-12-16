@@ -22,7 +22,7 @@ export default function AboutHero() {
                     <span className="catalog-label text-gold">
                         About Wildenflower
                     </span>
-                    <h1 className="mt-4 text-4xl font-bold sm:text-5xl lg:text-6xl leading-tight font-heading">
+                    <h1 className="mt-4 text-3xl md:text-4xl lg:text-[2.6rem] font-bold leading-tight font-heading">
                         What we make
                     </h1>
                     <p className="mt-6 text-xl text-parchment/80 leading-relaxed">

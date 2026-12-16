@@ -108,7 +108,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                             </span>
                         ))}
                     </div>
-                    <h1 className="text-3xl md:text-5xl lg:text-6xl font-serif font-bold text-white mb-4 leading-tight">
+                    <h1 className="text-3xl md:text-4xl lg:text-[2.6rem] font-serif font-bold text-white mb-4 leading-tight">
                         {post.title}
                     </h1>
                     <div className="flex items-center text-white/90 gap-4 text-sm md:text-base">

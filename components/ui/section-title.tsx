@@ -15,7 +15,7 @@ export function SectionTitle({ title, action, centered, className = '' }: Sectio
 
     return (
         <div className={`flex flex-row items-center justify-between mx-4 mb-6 ${centered ? 'justify-center mx-0' : ''} ${className}`}>
-            <h2 className="font-heading text-3xl text-forest">
+            <h2 className="font-heading text-3xl sm:text-4xl text-forest">
                 {title}
             </h2>
             {action && !centered && (

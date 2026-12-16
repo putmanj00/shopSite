@@ -29,7 +29,7 @@ export default function BlogPage() {
                         <span className="text-gold font-medium text-sm uppercase tracking-wider">
                             Blog
                         </span>
-                        <h1 className="mt-4 text-4xl font-bold font-heading sm:text-5xl lg:text-6xl leading-tight">
+                        <h1 className="mt-4 text-3xl md:text-4xl lg:text-[2.6rem] font-bold font-heading leading-tight">
                             Stories from Wildenflower
                         </h1>
                         <p className="mt-6 text-xl text-parchment/80 leading-relaxed">

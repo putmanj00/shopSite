@@ -26,7 +26,7 @@ export default function OfflinePage() {
             />
           </svg>
         </div>
-        <h1 className="text-2xl font-bold text-neutral-900 mb-3">
+        <h1 className="text-3xl font-bold text-neutral-900 mb-3">
           You&apos;re Offline
         </h1>
         <p className="text-neutral-600 mb-6">
