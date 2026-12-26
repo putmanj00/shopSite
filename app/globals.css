@@ -92,16 +92,16 @@
   color-scheme: light;
 
   /* Primary: Terracotta - CTAs, links, brand anchor (remapped from purple to botanical) */
-  --color-primary-50: #fdf5f0;
-  --color-primary-100: #fae8db;
-  --color-primary-200: #f3ccb0;
-  --color-primary-300: #e6a97a;
-  --color-primary-400: #d98a4f;
-  --color-primary-500: #C8642A;
-  --color-primary-600: #b05523;
-  --color-primary-700: #8f441c;
-  --color-primary-800: #6e3415;
-  --color-primary-900: #4d250f;
+  --color-primary-50: #FBF3F7;
+  --color-primary-100: #F5E4EE;
+  --color-primary-200: #E8C6D9;
+  --color-primary-300: #D49ABB;
+  --color-primary-400: #B9658F;
+  --color-primary-500: #9A3D72;
+  --color-primary-600: #7A2E5C;
+  --color-primary-700: #5E2247;
+  --color-primary-800: #4A1B39;
+  --color-primary-900: #33122A;
 
   /* Neutrals: Warm Cream base with Charcoal text */
   /* WCAG AA compliant - all text meets 4.5:1 contrast */
@@ -122,17 +122,17 @@
   /* Semantic Colors - WCAG AA compliant (4.5:1 on white) */
   --color-success: #4d6b43;
   /* deep sage green */
-  --color-warning: #b05523;
+  --color-warning: #7A2E5C;
   /* terracotta-700 */
   --color-error: #dc2626;
   /* Red - clear error state */
-  --color-info: #1E3B30;
+  --color-info: #3B1D33;
   /* forest */
 
   /* Background & Foreground */
-  --background: #F5EDD6;
+  --background: #F4EFE7;
   /* parchment */
-  --foreground: #5C4033;
+  --foreground: #4E3A47;
   /* inkBrown */
   --background-muted: var(--color-neutral-100);
   /* neutral-600 (not -500) clears WCAG AA 4.5:1 for muted body text on the muted bg */
@@ -211,29 +211,29 @@
 /* Tailwind Theme Extension */
 @theme inline {
   /* Wildenflower botanical palette */
-  --color-parchment: #F5EDD6;
-  --color-terracotta: #C8642A;
-  --color-gold: #C9A642;
-  --color-sage: #7B8B6F;
-  --color-forest: #1E3B30;
+  --color-parchment: #F4EFE7;
+  --color-terracotta: #9A3D72;
+  --color-gold: #C08A2C;
+  --color-sage: #7D8450;
+  --color-forest: #3B1D33;
   --color-dusty-rose: #D08B7A;
-  --color-ink-brown: #5C4033;
-  --color-earth: #3B2F2F;
-  --color-cream: #FFFDF5;
+  --color-ink-brown: #4E3A47;
+  --color-earth: #2A2027;
+  --color-cream: #FCFAF6;
 
   /* Redesign concept 01 derived tokens (docs/redesign-concept-01.html, S0).
      No new hues — darkened/lightened steps of the existing palette.
-     Reconciled, not duplicated: concept terracotta-ink → primary-700 #8f441c;
-     concept plate → cream #FFFDF5. */
-  --color-gold-ink: #786222; /* gold as text on light grounds — ≥4.6:1 on parchment/cream/parchment-deep */
-  --color-sage-ink: #5A6950; /* sage as text — 5.0:1 parchment, 5.8:1 cream, 4.6:1 parchment-deep */
+     Reconciled, not duplicated: concept terracotta-ink → primary-700 #5E2247;
+     concept plate → cream #FCFAF6. */
+  --color-gold-ink: #7A5512; /* gold as text on light grounds — ≥4.6:1 on parchment/cream/parchment-deep */
+  --color-sage-ink: #4F5A26; /* sage as text — 5.0:1 parchment, 5.8:1 cream, 4.6:1 parchment-deep */
   --color-rose-ink: #A8513B; /* availability notes as text — 4.6:1 on parchment */
-  --color-parchment-deep: #EDE3C8; /* recessed ground (strip, signup) */
-  --color-forest-mid: #2C4A3D;
-  --color-forest-deep: #142821;
-  --color-woods-bg: #1B3329; /* Deep Woods register ground */
-  --color-woods-ink: #E9DFC8; /* Deep Woods register text */
-  --color-ink-strong: #3B2F2F; /* emphasis text — same value as --color-earth by design (ink-scale name) */
+  --color-parchment-deep: #EAE2D6; /* recessed ground (strip, signup) */
+  --color-forest-mid: #4A2541;
+  --color-forest-deep: #2A1424;
+  --color-woods-bg: #341A2D; /* Deep Woods register ground */
+  --color-woods-ink: #F1E8E4; /* Deep Woods register text */
+  --color-ink-strong: #2A2027; /* emphasis text — same value as --color-earth by design (ink-scale name) */
 
   /* Wildenflower font utilities: IM Fell English display + Literata body (AGENTS.md).
      font-serif / font-display were unmapped and fell back to Georgia; map them too. */
@@ -273,7 +273,7 @@
   letter-spacing: 0.18em;
   display: inline-block;
   padding-bottom: 0.375rem;
-  border-bottom: 1px solid #C9A642;
+  border-bottom: 1px solid #C08A2C;
 }
 
 /* ============================================
@@ -513,16 +513,16 @@ label {
 .wf-judgeme .jdgm-rev-widg__body,
 .wf-judgeme .jdgm-rev__body,
 .wf-judgeme .jdgm-rev__author {
-  color: #3B2F2F; /* ink-brown */
+  color: #2A2027; /* ink-brown */
   font-family: var(--font-literata), Georgia, serif;
 }
 .wf-judgeme .jdgm-rev__title {
   font-family: var(--font-fell), Georgia, serif;
-  color: #3B2F2F;
+  color: #2A2027;
 }
 .wf-judgeme .jdgm-star.jdgm--on,
 .wf-judgeme .jdgm-star.jdgm--half {
-  color: #C9A642 !important; /* gold */
+  color: #C08A2C !important; /* gold */
 }
 .wf-judgeme .jdgm-star.jdgm--off {
   color: rgba(123, 139, 111, 0.45) !important; /* sage, muted */
@@ -573,7 +573,7 @@ html {
 
 /* ============================================
    PAPER + INK — optional finish (field-journal frame)
-   Paper: a 7.8 KB tiled grain (earth #3B2F2F speckle, max ~5% alpha) on the
+   Paper: a 7.8 KB tiled grain (earth #2A2027 speckle, max ~5% alpha) on the
    parchment grounds only. In @layer base so any background-image utility
    (gradients) still wins; Deep Woods bands and the hero art are untouched.
    Ink: underlined links get a slightly heavier, gold-tinted line with room
@@ -592,6 +592,6 @@ html {
   :where(a) {
     text-decoration-thickness: 0.08em;
     text-underline-offset: 0.22em;
-    text-decoration-color: color-mix(in srgb, currentColor 55%, #C9A642);
+    text-decoration-color: color-mix(in srgb, currentColor 55%, #C08A2C);
   }
 }

@@ -5,10 +5,10 @@
  * (see scripts/button-variants.test.ts) and reused by any element.
  *
  * Surface colors are WCAG 2.1 AA compliant against white/cream labels:
- *   primary  = primary-600 (#b05523) on white  -> ~5.0:1  (PASS, normal text)
- *   outline  = primary-700 (#8f441c) text       -> link-grade contrast
- *   secondary= forest (#1E3B30) on cream        -> high contrast
- * Do NOT use bg-terracotta/primary-500 (#C8642A, ~3.9:1) for button surfaces.
+ *   primary  = primary-600 (#7A2E5C) on white  -> ~5.0:1  (PASS, normal text)
+ *   outline  = primary-700 (#5E2247) text       -> link-grade contrast
+ *   secondary= forest (#3B1D33) on cream        -> high contrast
+ * Do NOT use bg-terracotta/primary-500 (#9A3D72, ~3.9:1) for button surfaces.
  */
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline';

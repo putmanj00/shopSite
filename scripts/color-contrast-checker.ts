@@ -14,16 +14,16 @@
 // Keep in sync with the `--color-*` custom properties there.
 const colors = {
   // Primary: Terracotta scale (--color-primary-*)
-  'primary-50': '#fdf5f0',
-  'primary-100': '#fae8db',
-  'primary-200': '#f3ccb0',
-  'primary-300': '#e6a97a',
-  'primary-400': '#d98a4f',
-  'primary-500': '#C8642A',
-  'primary-600': '#b05523',
-  'primary-700': '#8f441c',
-  'primary-800': '#6e3415',
-  'primary-900': '#4d250f',
+  'primary-50': '#FBF3F7',
+  'primary-100': '#F5E4EE',
+  'primary-200': '#E8C6D9',
+  'primary-300': '#D49ABB',
+  'primary-400': '#B9658F',
+  'primary-500': '#9A3D72',
+  'primary-600': '#7A2E5C',
+  'primary-700': '#5E2247',
+  'primary-800': '#4A1B39',
+  'primary-900': '#33122A',
 
   // Neutrals (warm stone, --color-neutral-*)
   'neutral-50': '#FDF8F3',
@@ -38,22 +38,22 @@ const colors = {
   'neutral-900': '#1C1917',
 
   // Named brand tokens (--color-*)
-  parchment: '#F5EDD6',   // page background (--background)
-  cream: '#FFFDF5',       // card surfaces
-  terracotta: '#C8642A',  // links / primary accent
-  gold: '#C9A642',        // dividers / decorative accent
-  sage: '#7B8B6F',        // muted botanical detail
-  forest: '#1E3B30',      // Deep Woods dark surfaces (never pure black)
+  parchment: '#F4EFE7',   // page background (--background)
+  cream: '#FCFAF6',       // card surfaces
+  terracotta: '#9A3D72',  // links / primary accent
+  gold: '#C08A2C',        // dividers / decorative accent
+  sage: '#7D8450',        // muted botanical detail
+  forest: '#3B1D33',      // Deep Woods dark surfaces (never pure black)
   'dusty-rose': '#D08B7A',
-  'gold-ink': '#786222',  // gold as text on light grounds (--color-gold-ink, ≥4.6:1 on parchment/cream)
-  'ink-brown': '#5C4033', // body text (--foreground)
-  earth: '#3B2F2F',
+  'gold-ink': '#7A5512',  // gold as text on light grounds (--color-gold-ink, ≥4.6:1 on parchment/cream)
+  'ink-brown': '#4E3A47', // body text (--foreground)
+  earth: '#2A2027',
 
   // Semantic (--color-success/warning/error/info)
   success: '#4d6b43',
-  warning: '#b05523',
+  warning: '#7A2E5C',
   error: '#dc2626',
-  info: '#1E3B30',
+  info: '#3B1D33',
 
   // Common
   white: '#ffffff',

@@ -140,7 +140,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#1E3B30', // forest green — Wildenflower brand
+  themeColor: '#3B1D33', // plum — Mulberry trial palette
 };
 
 export default async function RootLayout({

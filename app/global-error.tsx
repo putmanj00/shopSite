@@ -28,7 +28,7 @@ export default function GlobalError({
 
     return (
         <html lang="en">
-            <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#F5EDD6] flex items-center justify-center min-h-screen`}>
+            <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#F4EFE7] flex items-center justify-center min-h-screen`}>
                 <div className="text-center p-8 bg-white rounded-xl shadow-xl max-w-lg mx-4">
                     <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
                         <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
