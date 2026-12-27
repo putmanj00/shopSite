@@ -4,10 +4,11 @@ import { settle } from './support/settle';
 
 // Favorite (heart) button and wishlist removal.
 // Look: tapping the heart used to leave a square ring/box around it. The only
-// state change allowed is the heart filling with brand terracotta (DESIGN.md).
+// state change allowed is the heart filling with the terracotta token, which
+// holds a lighter mulberry since the 2026-12-26 palette change (DESIGN.md).
 // Wishlist data lives in localStorage, so these specs never write to the store.
 
-const TERRACOTTA = 'rgb(200, 100, 42)';
+const TERRACOTTA = 'rgb(154, 61, 114)'; // --color-terracotta #9A3D72
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
 test.describe('Favorite button', { tag: '@smoke' }, () => {
