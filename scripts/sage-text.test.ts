@@ -1,5 +1,5 @@
 /**
- * Guard: plain `text-sage` (#7B8B6F) is 3.1:1 on parchment — fails WCAG AA for
+ * Guard: plain `text-sage` (#7D8450) is 3.5:1 on parchment — fails WCAG AA for
  * body text. Text must use `text-sage-ink`; `text-sage` is for icons only.
  * Run: npm run test:sage-text
  *

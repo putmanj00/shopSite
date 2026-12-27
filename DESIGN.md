@@ -1,35 +1,35 @@
 ---
 version: alpha
 name: Wildenflower
-description: Handmade tie-dye, leather, jewelry, crystals and artwork from Northern Kentucky. Cream paper, terracotta, and ink-and-watercolor botanicals.
+description: Handmade tie-dye, leather, jewelry, crystals and artwork from Northern Kentucky. Warm paper, mulberry, ochre, and ink-and-watercolor botanicals.
 colors:
-  primary: "#B05523"
-  primary-hover: "#8F441C"
-  on-primary: "#FFFDF5"
-  terracotta: "#C8642A"
-  parchment: "#F5EDD6"
-  parchment-deep: "#EDE3C8"
-  cream: "#FFFDF5"
-  forest: "#1E3B30"
-  forest-mid: "#2C4A3D"
-  forest-deep: "#142821"
-  woods-bg: "#1B3329"
-  woods-ink: "#E9DFC8"
-  gold: "#C9A642"
-  gold-ink: "#786222"
-  sage: "#7B8B6F"
-  sage-ink: "#5A6950"
+  primary: "#7A2E5C"
+  primary-hover: "#5E2247"
+  on-primary: "#FCFAF6"
+  terracotta: "#9A3D72"
+  parchment: "#F4EFE7"
+  parchment-deep: "#EAE2D6"
+  cream: "#FCFAF6"
+  forest: "#3B1D33"
+  forest-mid: "#4A2541"
+  forest-deep: "#2A1424"
+  woods-bg: "#341A2D"
+  woods-ink: "#F1E8E4"
+  gold: "#C08A2C"
+  gold-ink: "#7A5512"
+  sage: "#7D8450"
+  sage-ink: "#4F5A26"
   dusty-rose: "#D08B7A"
   rose-ink: "#A8513B"
-  ink-brown: "#5C4033"
-  earth: "#3B2F2F"
+  ink-brown: "#4E3A47"
+  earth: "#2A2027"
   text-secondary: "#57534E"
   border: "#E7DDD1"
   surface-muted: "#F7F1E1"
   success: "#4D6B43"
-  warning: "#B05523"
+  warning: "#7A2E5C"
   error: "#DC2626"
-  info: "#1E3B30"
+  info: "#3B1D33"
 typography:
   h1:
     fontFamily: IM Fell English
@@ -128,25 +128,32 @@ components. James settled the rules here on 2026-12-16.
 
 ## Overview
 
-Warm, handmade and quiet. The site looks like a naturalist's illustrated page: cream
-paper, brown ink, terracotta accents, and ink-and-watercolor ferns, mushrooms and
+Warm, handmade and quiet. The site looks like a naturalist's illustrated page: warm
+paper, plum-brown ink, mulberry and ochre accents, and ink-and-watercolor ferns, mushrooms and
 wildflowers. The page stays calm so the products carry the color.
 
 "Field journal" is a visual style only. It never appears in wording.
 
 ## Colors
 
+Palette: **Mulberry & Ochre**, chosen by James on 2026-12-26 to replace the cream, forest-green
+and terracotta set, which read as a generic AI default. Research, options and reviews:
+`SecondBrain/AI/wildenflower-color-schemes-2026-12-26/REPORT.md`. Token names (parchment,
+forest, terracotta, gold, sage) are kept from the old palette so classes did not change; their
+values are the new colors. Purple stays dark, muted and flat: never bright blue-violet, never
+a gradient.
+
 - **Parchment** is the page background, with the faint paper grain from
   `public/assets/images/ui/paper-grain.png`. **Parchment deep** is for recessed areas and
-  behind pictures. **Cream** is for light panels and text on dark green.
-- **Primary** is the button terracotta. The brighter **terracotta** is an accent for large
-  text and hover only: on parchment it reaches 3.4:1, and white on it reaches 3.9:1, both
-  too low for normal text. For terracotta text on parchment, use **primary-hover** (6.0:1).
-- **Forest** is the header, footer, dark bands and main headings.
+  behind pictures. **Cream** is for light panels and text on the dark plum.
+- **Primary** is the button mulberry (#7A2E5C, white text 8.9:1). The lighter **terracotta**
+  token now holds a lighter mulberry (#9A3D72): 5.6:1 on parchment and 6.4:1 with white text,
+  so it passes for normal text too. Links use **primary-hover** (10.2:1 on parchment).
+- **Forest** (now dark plum #3B1D33) is the header, footer, dark bands and main headings.
 - **Gold** is for thin rules and borders. For gold text on light backgrounds use
   **gold-ink**. Likewise use **sage-ink** and **rose-ink** for text, not sage or dusty rose.
 - **Text** is **earth** for main text, **ink-brown** for warm headings and captions, and
-  **text-secondary** for quieter text (6.5:1 on parchment).
+  **text-secondary** for quieter text (6.7:1 on parchment).
 - **Grays:** use only the warm set: earth, text-secondary, border and
   surface-muted. In Tailwind, `neutral-*` renders warm on this site; `gray-*`, `zinc-*` and
   `slate-*` are cool and must not be used. `neutral-500` and lighter are not for text on
@@ -155,7 +162,7 @@ wildflowers. The page stays calm so the products carry the color.
 Two registers, one per surface:
 
 - **Open Field** (parchment): the hero, browsing, product pages, cart.
-- **Deep Woods** (dark green, never black): header, footer and dark feature bands.
+- **Deep Woods** (dark plum, never black): header, footer and dark feature bands.
 
 ## Typography
 
@@ -213,18 +220,18 @@ its list of banned words. Don't invent facts; ask James.
 ## Components
 
 - **Header:** forest, 64px tall, thin gold line below, cream mushroom mark and wordmark.
-  Links are parchment and turn gold on hover (5.2:1).
+  Links are parchment and turn gold on hover (4.9:1).
 - **Hero:** picture first, on parchment with no visible edge. Text never covers the art.
   Phones stack art above text; desktop puts text left and art right.
-- **Buttons:** primary is terracotta with cream text. The hero's second button is a forest
+- **Buttons:** primary is mulberry with cream text. The hero's second button is a forest
   outline. Use `components/ui/button-variants.ts` where possible.
 - **Plate cards:** the whole plate at 768:1376, thin gold border at half strength, then a
   plain title and one plain line below. Never crop the twig border or put text on the art.
 - **Product cards:** real photo at 4:5, sitting directly on the page with no box around it.
-- **Favorite icon:** a heart outline that fills with terracotta when saved. Nothing else changes:
+- **Favorite icon:** a heart outline that fills with the terracotta token (lighter mulberry) when saved. Nothing else changes:
   no box, border or ring on tap or hover. Keyboard focus keeps the round focus ring. Tap area
   is 44px. Covered by `e2e/wishlist.spec.ts`.
-- **Sale badge:** cream text on primary (4.9:1), fully round, top left of the photo so it clears the wishlist heart.
+- **Sale badge:** cream text on primary (8.5:1), fully round, top left of the photo so it clears the wishlist heart.
 - **Emails:** parchment background and panels, cream card, earth and text-secondary text, warm borders.
   Links use primary-hover; buttons use primary.
 - **Filters:** grouped with plain names, size first on clothing and Shop all. Never show raw

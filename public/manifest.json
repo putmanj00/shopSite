@@ -4,8 +4,8 @@
   "description": "Handmade tie-dye, leather, jewelry and more from Northern Kentucky.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5EDD6",
-  "theme_color": "#1E3B30",
+  "background_color": "#F4EFE7",
+  "theme_color": "#3B1D33",
   "orientation": "portrait-primary",
   "scope": "/",
   "icons": [

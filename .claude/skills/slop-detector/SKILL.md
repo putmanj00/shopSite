@@ -86,7 +86,7 @@ string:
 8. **Emoji as decoration** in headings/body/email (✨🎁🚚). Off-brand; the brand's marks are
    the line-art poppy and `BotanicalDivider`, not emoji.
 9. **Default body color** `text-gray-500` / zinc neutrals instead of the brand earth tokens
-   (inkBrown #5C4033, earth #3B2F2F).
+   (inkBrown #4E3A47, earth #2A2027).
 
 A surface that trips none of FAIL, WARN, or this checklist is the bar for "done".
 
