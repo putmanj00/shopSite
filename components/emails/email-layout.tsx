@@ -21,11 +21,11 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
       <body style={{
         margin: 0,
         padding: 0,
-        backgroundColor: '#F5EDD6', // Parchment
+        backgroundColor: '#F4EFE7', // Parchment
         fontFamily: 'Nunito, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
         fontSize: '16px',
         lineHeight: '1.6',
-        color: '#3B2F2F', // Earth
+        color: '#2A2027', // Earth
       }}>
         {/* Preview text (hidden) */}
         {previewText && (
@@ -44,7 +44,7 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
           width="100%"
           style={{
             borderCollapse: 'collapse',
-            backgroundColor: '#F5EDD6', // Parchment
+            backgroundColor: '#F4EFE7', // Parchment
           }}
         >
           <tbody>
@@ -56,7 +56,7 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
                   width="600"
                   style={{
                     borderCollapse: 'collapse',
-                    backgroundColor: '#FFFDF5',
+                    backgroundColor: '#FCFAF6',
                     borderRadius: '12px',
                     boxShadow: '0 4px 6px rgba(0, 0, 0, 0.05)',
                     maxWidth: '100%',
@@ -74,7 +74,7 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
                           <span style={{
                             fontSize: '28px',
                             fontWeight: 700,
-                            color: '#1E3B30', // Forest
+                            color: '#3B1D33', // Forest
                             letterSpacing: '0.5px',
                             fontFamily: 'system-ui, sans-serif',
                           }}>
@@ -96,7 +96,7 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
                       <td style={{
                         padding: '24px 40px',
                         borderTop: '1px solid #E7DDD1',
-                        backgroundColor: '#F5EDD6', // Parchment
+                        backgroundColor: '#F4EFE7', // Parchment
                         borderBottomLeftRadius: '12px',
                         borderBottomRightRadius: '12px',
                       }}>
@@ -114,7 +114,7 @@ export function EmailLayout({ children, previewText }: EmailLayoutProps) {
                                   © 2026 Wildenflower. All rights reserved.
                                 </p>
                                 <p style={{ margin: '0' }}>
-                                  <a href={`${baseUrl}/privacy`} style={{ color: '#8F441C' }}>Privacy Policy</a>
+                                  <a href={`${baseUrl}/privacy`} style={{ color: '#5E2247' }}>Privacy Policy</a>
                                 </p>
                               </td>
                             </tr>
@@ -145,12 +145,12 @@ export function EmailButton({
 }) {
   const styles = {
     primary: {
-      backgroundColor: '#b05523', // Terracotta (primary-600, WCAG AA on white)
-      color: '#FFFDF5',
+      backgroundColor: '#7A2E5C', // Terracotta (primary-600, WCAG AA on white)
+      color: '#FCFAF6',
     },
     secondary: {
-      backgroundColor: '#F5EDD6', // Parchment
-      color: '#3B2F2F', // Earth
+      backgroundColor: '#F4EFE7', // Parchment
+      color: '#2A2027', // Earth
       border: '1px solid #E7DDD1',
     },
   };
@@ -216,7 +216,7 @@ export function EmailProductCard({ title, price, imageUrl, href }: EmailProductP
               </td>
             )}
             <td style={{ verticalAlign: 'middle', paddingLeft: imageUrl ? '16px' : '0' }}>
-              <p style={{ margin: '0 0 4px 0', fontWeight: 600, color: '#3B2F2F' }}>{title}</p>
+              <p style={{ margin: '0 0 4px 0', fontWeight: 600, color: '#2A2027' }}>{title}</p>
               <p style={{ margin: 0, color: '#57534E' }}>{price}</p>
             </td>
           </tr>

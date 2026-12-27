@@ -20,16 +20,16 @@ Kept from the old brand: name Wildenflower (tagline cut 2026-12-14),
 mushroom logo (2026-12-14). Everything else below is the 2026-06 overhaul.
 
 Two registers (every surface belongs to exactly one):
-- **Open Field** (light): parchment #F5EDD6 base — browse/read/buy surfaces
+- **Open Field** (light): parchment #F4EFE7 base — browse/read/buy surfaces
   (catalog, PDP body, cart). Quiet parchment chrome.
-- **Deep Woods** (dark): deep forest #1E3B30 — brand-moment surfaces (hero,
+- **Deep Woods** (dark): deep plum #3B1D33 (token name forest) — brand-moment surfaces (hero,
   premium-tier collection, crystals). Never black. No ad-hoc saturated accents
   outside this register.
 
-Colors: parchment #F5EDD6, forest #1E3B30, terracotta #C8642A, gold #C9A642, sage #7B8B6F,
-        earth #3B2F2F, dustyRose #D08B7A, inkBrown #5C4033, cream #FFFDF5.
+Colors (Mulberry & Ochre since 2026-12-26; old token names kept): parchment #F4EFE7, forest #3B1D33, terracotta #9A3D72, gold #C08A2C, sage #7D8450,
+        earth #2A2027, dustyRose #D08B7A, inkBrown #4E3A47, cream #FCFAF6.
 Fonts: IM Fell English (display/headings; one weight, never faux-bold), Literata (body/UI); replaced Cormorant + Lora 2026-12-09. NOT Playfair Display (rejected 2026-06-11).
-**Catalog label** meta style: ALL CAPS, letter-spaced, thin gold rule (#C9A642) —
+**Catalog label** meta style: ALL CAPS, letter-spaced, thin gold rule (#C08A2C) —
 eyebrows, category cards, PDP meta. Every piece is one of a kind, so it is catalogued like one.
 
 Voice: maker story — made by the makers' own hands; process is part of the product.

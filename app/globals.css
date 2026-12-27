@@ -210,7 +210,10 @@
 
 /* Tailwind Theme Extension */
 @theme inline {
-  /* Wildenflower botanical palette */
+  /* Wildenflower botanical palette: Mulberry & Ochre (2026-12-26, see DESIGN.md).
+     simple: old names kept (forest = dark plum, terracotta = light mulberry) so no class
+     changed; upgrade to role names (plum, mulberry, ochre) if the names start misleading
+     edits. Check: npm run contrast:check. */
   --color-parchment: #F4EFE7;
   --color-terracotta: #9A3D72;
   --color-gold: #C08A2C;

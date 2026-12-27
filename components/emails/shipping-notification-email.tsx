@@ -41,7 +41,7 @@ export function ShippingNotificationEmail({
       <h1 style={{
         fontSize: '28px',
         fontWeight: 700,
-        color: '#3B2F2F',
+        color: '#2A2027',
         margin: '0 0 16px 0',
         textAlign: 'center',
       }}>
@@ -54,20 +54,20 @@ export function ShippingNotificationEmail({
 
       {/* Tracking info card */}
       <div style={{
-        backgroundColor: '#F5EDD6', // Parchment
+        backgroundColor: '#F4EFE7', // Parchment
         borderRadius: '12px',
         padding: '24px',
         marginBottom: '32px',
         textAlign: 'center',
       }}>
-        <p style={{ margin: '0 0 8px 0', color: '#8F441C', fontWeight: 600, textTransform: 'uppercase', fontSize: '12px', letterSpacing: '1px' }}>
+        <p style={{ margin: '0 0 8px 0', color: '#5E2247', fontWeight: 600, textTransform: 'uppercase', fontSize: '12px', letterSpacing: '1px' }}>
           Tracking Number
         </p>
         <p style={{
           fontFamily: 'monospace',
           fontSize: '18px',
           fontWeight: 700,
-          color: '#3B2F2F',
+          color: '#2A2027',
           margin: '0 0 16px 0',
         }}>
           {trackingNumber}
@@ -90,7 +90,7 @@ export function ShippingNotificationEmail({
         <h2 style={{
           fontSize: '16px',
           fontWeight: 600,
-          color: '#3B2F2F',
+          color: '#2A2027',
           margin: '0 0 16px 0',
           paddingBottom: '12px',
           borderBottom: '1px solid #E7DDD1',
@@ -111,14 +111,14 @@ export function ShippingNotificationEmail({
             <span style={{ color: '#57534E' }}>
               {item.quantity}x {item.title}
             </span>
-            <span style={{ color: '#3B2F2F', fontWeight: 500 }}>{item.price}</span>
+            <span style={{ color: '#2A2027', fontWeight: 500 }}>{item.price}</span>
           </div>
         ))}
       </div>
 
       {/* Shipping address */}
       <div style={{
-        backgroundColor: '#F5EDD6',
+        backgroundColor: '#F4EFE7',
         borderRadius: '8px',
         padding: '20px',
         marginBottom: '32px',
@@ -133,7 +133,7 @@ export function ShippingNotificationEmail({
         }}>
           Shipping To
         </h3>
-        <p style={{ margin: 0, color: '#3B2F2F', lineHeight: 1.6 }}>
+        <p style={{ margin: 0, color: '#2A2027', lineHeight: 1.6 }}>
           {shippingAddress.name}<br />
           {shippingAddress.address1}<br />
           {shippingAddress.address2 && <>{shippingAddress.address2}<br /></>}
@@ -151,14 +151,14 @@ export function ShippingNotificationEmail({
         <h3 style={{
           fontSize: '14px',
           fontWeight: 600,
-          color: '#3B2F2F',
+          color: '#2A2027',
           margin: '0 0 12px 0',
         }}>
           Need Help?
         </h3>
         <p style={{ margin: 0, fontSize: '14px', color: '#57534E' }}>
           If you have any questions about your order, our customer service team is here to help.
-          Just reply to this email or contact us at <a href="mailto:support@wildenflower.com" style={{ color: '#8F441C', textDecoration: 'none' }}>support@wildenflower.com</a>.
+          Just reply to this email or contact us at <a href="mailto:support@wildenflower.com" style={{ color: '#5E2247', textDecoration: 'none' }}>support@wildenflower.com</a>.
         </p>
       </div>
     </EmailLayout>
