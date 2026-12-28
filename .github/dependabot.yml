@@ -12,6 +12,11 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    # https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown
+    # Give new releases time to settle. Security updates bypass cooldowns.
+    cooldown:
+      default-days: 5
+      semver-major-days: 10
     groups:
       all-npm-dependencies:
         patterns:
@@ -26,3 +31,7 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    # https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#cooldown
+    # GitHub Actions supports only the default cooldown for version updates.
+    cooldown:
+      default-days: 5

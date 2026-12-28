@@ -159,9 +159,23 @@ jobs:
           node-version: 22
           cache: npm
 
-      - run: npm ci
+      - id: install
+        run: npm ci
 
       - run: npm audit --audit-level=high --omit=dev
+
+      # https://docs.npmjs.com/cli/v11/commands/npm-audit/
+      # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands
+      # Keep dev findings visible without expanding the production gate above.
+      - name: Audit all dependencies including dev (advisory)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          if ! npm audit --audit-level=high --include=dev; then
+            message="Full npm audit (including dev) found high or critical vulnerabilities or could not complete. See the audit log."
+            echo "::warning::$message"
+            echo "- $message" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # Brand slop merge-gate (ADR 0022 D-CAD). Runs the deterministic
   # slop-detector only against the PR's changed in-scope files, so it blocks
