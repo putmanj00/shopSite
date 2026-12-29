@@ -28,7 +28,16 @@ const PAGES = [
 
 const LOADED_TYPES = new Set(['document', 'image', 'stylesheet', 'font', 'script', 'media']);
 
-type PageAssets = { urls: string[]; broken: string[] };
+type PageAssets = { urls: string[]; broken: string[]; blurry: string[] };
+
+// An image drawn bigger than its file has pixels looks soft or grainy (the
+// 868px homepage flower strip stretched to 1440px did). Judged in CSS pixels
+// (density 1): it catches art stretched past its own size; it does not demand
+// 2-3x files for high-density phones. 1.15 leaves room for rounding and small
+// object-cover crops. Opt-out: data-upscale-ok="<reason>" on the image, for
+// faded backdrops where softness does not show; keep that list short.
+const MAX_UPSCALE = 1.15;
+const DENSITY_CAP = 1;
 
 /** Load every <img> (lazy or hidden too), then report what failed and every URL it could pick. */
 async function collectAssets(page: Page): Promise<PageAssets> {
@@ -40,44 +49,78 @@ async function collectAssets(page: Page): Promise<PageAssets> {
     }
     window.scrollTo(0, 0);
   });
-  return page.evaluate(async () => {
-    const imgs = [...document.querySelectorAll('img')];
-    // Lazy images off-screen or inside closed drawers never load on their own.
-    for (const img of imgs) img.loading = 'eager';
-    await Promise.all(
-      imgs.map(img =>
-        img.complete
-          ? null
-          : new Promise(r => {
-              img.addEventListener('load', r, { once: true });
-              img.addEventListener('error', r, { once: true });
-              setTimeout(r, 15_000);
-            })
-      )
-    );
-    const broken = imgs
-      .filter(img => (img.currentSrc || img.src) && img.naturalWidth === 0)
-      .map(img => `<img alt="${img.alt}"> ${img.currentSrc || img.src}`);
+  return page.evaluate(
+    async ([maxUpscale, maxDensity]) => {
+      const imgs = [...document.querySelectorAll('img')];
+      // Lazy images off-screen or inside closed drawers never load on their own.
+      for (const img of imgs) img.loading = 'eager';
+      await Promise.all(
+        imgs.map(img =>
+          img.complete
+            ? null
+            : new Promise(r => {
+                img.addEventListener('load', r, { once: true });
+                img.addEventListener('error', r, { once: true });
+                setTimeout(r, 15_000);
+              })
+        )
+      );
+      const broken = imgs
+        .filter(img => (img.currentSrc || img.src) && img.naturalWidth === 0)
+        .map(img => `<img alt="${img.alt}"> ${img.currentSrc || img.src}`);
 
-    const urls = new Set<string>();
-    const add = (u: string | null | undefined) => {
-      if (u && !u.startsWith('data:') && !u.startsWith('blob:'))
-        urls.add(new URL(u, location.href).href);
-    };
-    const addSrcset = (srcset: string) => {
-      for (const candidate of srcset.split(/,\s+/)) add(candidate.trim().split(/\s+/)[0]);
-    };
-    for (const el of document.querySelectorAll('img, source')) {
-      add(el.getAttribute('src'));
-      const srcset = el.getAttribute('srcset');
-      if (srcset) addSrcset(srcset);
-    }
-    for (const el of document.querySelectorAll('*')) {
-      for (const m of getComputedStyle(el).backgroundImage.matchAll(/url\("?([^")]+)"?\)/g))
-        add(m[1]);
-    }
-    return { urls: [...urls], broken };
-  });
+      const urls = new Set<string>();
+      const add = (u: string | null | undefined) => {
+        if (u && !u.startsWith('data:') && !u.startsWith('blob:'))
+          urls.add(new URL(u, location.href).href);
+      };
+      const addSrcset = (srcset: string) => {
+        for (const candidate of srcset.split(/,\s+/)) add(candidate.trim().split(/\s+/)[0]);
+      };
+      for (const el of document.querySelectorAll('img, source')) {
+        add(el.getAttribute('src'));
+        const srcset = el.getAttribute('srcset');
+        if (srcset) addSrcset(srcset);
+      }
+      for (const el of document.querySelectorAll('*')) {
+        for (const m of getComputedStyle(el).backgroundImage.matchAll(/url\("?([^")]+)"?\)/g))
+          add(m[1]);
+      }
+      // Upscaled or stretched images. naturalWidth on an <img> with srcset is
+      // density-adjusted, so load the chosen file alone to read its real pixels.
+      const blurry: string[] = [];
+      const density = Math.min(devicePixelRatio, maxDensity);
+      for (const img of imgs) {
+        const file = img.currentSrc || img.src;
+        if (!file || img.naturalWidth === 0 || /\.svg(\?|$)/i.test(file)) continue;
+        const box = img.getBoundingClientRect();
+        if (box.width < 24 || box.height < 24) continue; // icons, hidden
+      if (img.closest('[data-upscale-ok]')) continue;
+        const probe = new Image();
+        probe.src = file;
+        try {
+          await probe.decode();
+        } catch {
+          continue; // load failures are reported above
+        }
+        const [w, h] = [probe.naturalWidth, probe.naturalHeight];
+        const fit = getComputedStyle(img).objectFit;
+        let sx = box.width / w;
+        let sy = box.height / h;
+        if (fit === 'contain' || fit === 'scale-down') sx = sy = Math.min(sx, sy);
+        else if (fit === 'cover') sx = sy = Math.max(sx, sy);
+        else if (fit === 'none') sx = sy = 1;
+        if (fit === 'scale-down') sx = sy = Math.min(sx, 1);
+        const name = `<img alt="${img.alt}"> ${file}`;
+        if (Math.abs(sx / sy - 1) > 0.03)
+          blurry.push(`stretched ${(sx / sy).toFixed(2)}:1 ${name}`);
+        const up = Math.max(sx, sy) * density;
+        if (up > maxUpscale) blurry.push(`drawn ${up.toFixed(2)}x its ${w}x${h} pixels ${name}`);
+      }
+      return { urls: [...urls], broken, blurry };
+    },
+    [MAX_UPSCALE, DENSITY_CAP] as const
+  );
 }
 
 /** A product page too: the first one in the grid, else the fixture product. */
@@ -137,8 +180,9 @@ test.describe('Assets load', { tag: '@smoke' }, () => {
         const res = await page.goto(path);
         expect(res?.status(), path).toBeLessThan(400);
         await page.waitForLoadState('networkidle');
-        const { broken } = await collectAssets(page);
+        const { broken, blurry } = await collectAssets(page);
         failures.push(...broken.map(b => `${b} (on ${path})`));
+        failures.push(...blurry.map(b => `${b} (on ${path})`));
       }
       expect(failures, 'broken images or subresources').toEqual([]);
     });
