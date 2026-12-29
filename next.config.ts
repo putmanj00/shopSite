@@ -87,6 +87,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+  // Client router cache for prerendered pages: 30 s (the minimum) instead of
+  // the 300 s default, so back/forward within a visit doesn't replay a
+  // listing from before a piece sold. The ISR cache is purged by the catalog
+  // webhooks (lib/catalog-revalidate.ts).
+  experimental: {
+    staleTimes: { static: 30 },
+  },
   async headers() {
     return [
       {

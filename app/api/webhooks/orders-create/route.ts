@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { sendEmail } from '@/lib/email';
 import { OrderConfirmationEmail } from '@/components/emails/order-confirmation-email';
 import {
@@ -8,6 +8,7 @@ import {
   type ShopifyOrder,
 } from '@/lib/shopify-webhook';
 import { alreadyProcessed, markProcessed } from '@/lib/webhook-dedup';
+import { refreshCatalogCache } from '@/lib/catalog-refresh';
 
 // HMAC verification and raw-body reading require the Node.js runtime.
 export const runtime = 'nodejs';
@@ -39,6 +40,22 @@ export async function POST(request: NextRequest) {
   if (!verifyShopifyWebhook(rawBody, hmacHeader)) {
     console.warn('[webhook orders/create] Invalid HMAC signature — rejecting.');
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
+  }
+
+  // A sale is how a one-of-one sells out: purge the cached listings and PDPs
+  // so the piece shows "Found a home" now, not after the ISR window. Before
+  // the dedup check on purpose: purging is idempotent, and it must not depend
+  // on the email succeeding.
+  try {
+    let parsed: unknown = null;
+    try {
+      parsed = JSON.parse(rawBody);
+    } catch {
+      // Purge anyway; the email path below handles the bad body.
+    }
+    after(refreshCatalogCache('orders/create', parsed, request.nextUrl.origin));
+  } catch (error) {
+    console.error('[webhook orders/create] Cache purge failed:', error);
   }
 
   if (alreadyProcessed(webhookId)) {

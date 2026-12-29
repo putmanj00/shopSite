@@ -150,6 +150,38 @@ export const GET_PRODUCT_BY_HANDLE_QUERY = `
 `;
 
 // Query to get all collections
+/**
+ * Live sale state for one product: just the availableForSale flags. The PDP
+ * reads this after hydration (app/api/availability) so a cached page can never
+ * keep offering a piece Shopify already marked sold.
+ */
+export const GET_PRODUCT_AVAILABILITY_QUERY = `
+  query getProductAvailability($handle: String!) {
+    product(handle: $handle) {
+      availableForSale
+      variants(first: 100) {
+        edges {
+          node {
+            id
+            availableForSale
+          }
+        }
+      }
+    }
+  }
+`;
+
+/** Handles for Storefront product ids (webhook payloads carry ids, not handles). */
+export const GET_PRODUCT_HANDLES_BY_IDS_QUERY = `
+  query getProductHandlesByIds($ids: [ID!]!) {
+    nodes(ids: $ids) {
+      ... on Product {
+        handle
+      }
+    }
+  }
+`;
+
 export const GET_COLLECTIONS_QUERY = `
   ${IMAGE_FRAGMENT}
 

@@ -51,6 +51,21 @@ Admin → **Settings → Notifications → Webhooks** (or via Admin API):
 > webhook created via the **Admin API** is signed with the app's API secret
 > instead — use whichever matches how you registered it.
 
+### 3c. Shopify — register the catalog webhooks (sold-out pieces update right away)
+
+Same page, same signing secret. Without these, a piece zeroed by hand in admin
+keeps its cached "Available" listing until the ISR window passes and someone
+loads the page (orders/create already purges on every sale):
+
+- [ ] Event: **Product update** · Format: **JSON** · URL: `https://shopsite-prod.vercel.app/api/webhooks/catalog-update`
+- [ ] Event: **Inventory level update** · same format and URL
+- [ ] (Optional) **Product creation** and **Product deletion** · same URL
+- [ ] **Send test** on one of them → Vercel log shows 200, not 401/500.
+
+> The product page also re-checks Shopify's `availableForSale` after it
+> loads (`/api/availability/<handle>`), so the add-to-cart button turns off
+> even if a webhook is missed. Listings rely on these webhooks.
+
 ### 3b. Shopify — register the shipping webhook (optional, for "your order shipped" emails)
 
 Same page, same signing secret (one `SHOPIFY_WEBHOOK_SECRET` covers all topics):

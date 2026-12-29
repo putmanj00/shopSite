@@ -1,0 +1,209 @@
+/**
+ * Sold-out pieces must never read as available (listing card, PDP, buttons),
+ * and the freshness plumbing must purge and overlay correctly.
+ * Run: npm run test:sold-out
+ *
+ * Renders the real components to static HTML (react-dom/server) with a
+ * sold-out product fixture — no Shopify, no browser. The e2e twin
+ * (e2e/sold-out.spec.ts) checks the same on the built site against Shopify.
+ */
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import type { ShopifyProduct, ShopifyProductVariant } from '../types/shopify';
+import ProductCard from '../components/product-card';
+import ProductInfo from '../components/product-info';
+import AddToCartButton from '../components/add-to-cart-button';
+import { CurrencyProvider } from '../lib/currency-context';
+import { applyLiveAvailability } from '../lib/live-availability';
+import {
+  isCatalogTopic,
+  warmPaths,
+  productIdsFromPayload,
+  handleFromPayload,
+  AVAILABILITY_ROUTES,
+} from '../lib/catalog-revalidate';
+
+let failures = 0;
+function check(name: string, fn: () => void) {
+  try {
+    fn();
+    console.log(`✅ ${name}`);
+  } catch (err) {
+    failures += 1;
+    console.error(`❌ ${name}\n   ${(err as Error).message}`);
+  }
+}
+
+const money = (amount: string) => ({ amount, currencyCode: 'USD' });
+
+function variant(id: string, availableForSale: boolean, title = 'L'): ShopifyProductVariant {
+  return {
+    id,
+    title,
+    availableForSale,
+    price: money('35.0'),
+    compareAtPrice: null,
+    selectedOptions: [{ name: 'Size', value: title }],
+    image: null,
+  } as ShopifyProductVariant;
+}
+
+function product(
+  availableForSale: boolean,
+  variants = [variant('gid://v/1', availableForSale)]
+): ShopifyProduct {
+  return {
+    id: 'gid://shopify/Product/1',
+    handle: 'tie-dye-tee-adult-large-01',
+    title: 'Tie-Dye Tee No. 01 · Adult Large',
+    description: 'One-of-a-kind hand-dyed tee.',
+    descriptionHtml: '<p>One-of-a-kind hand-dyed tee.</p>',
+    availableForSale,
+    vendor: 'Wildenflower',
+    productType: 'Tie-Dye',
+    tags: [],
+    priceRange: { minVariantPrice: money('35.0'), maxVariantPrice: money('35.0') },
+    compareAtPriceRange: { minVariantPrice: money('0.0'), maxVariantPrice: money('0.0') },
+    images: { edges: [] },
+    variants: { edges: variants.map(node => ({ node })) },
+    metafields: [
+      { namespace: 'custom', key: 'edition', value: 'one_of_one', type: 'single_line_text_field' },
+    ],
+  } as unknown as ShopifyProduct;
+}
+
+const html = (el: Parameters<typeof renderToStaticMarkup>[0]) =>
+  renderToStaticMarkup(createElement(CurrencyProvider, null, el));
+const text = (markup: string) => markup.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+// --- Listing card ------------------------------------------------------------
+
+check('listing card: sold-out product says "Found a home" and hides the price', () => {
+  const t = text(html(createElement(ProductCard, { product: product(false) })));
+  assert.match(t, /Found a home/);
+  assert.doesNotMatch(t, /\$35\.00/);
+  assert.doesNotMatch(t, /\bAvailable\b/);
+});
+
+check('listing card: available product shows its price, no sold label', () => {
+  const t = text(html(createElement(ProductCard, { product: product(true) })));
+  assert.match(t, /\$35\.00/);
+  assert.doesNotMatch(t, /Found a home/);
+});
+
+// --- Product page ------------------------------------------------------------
+
+check('PDP: sold-out product shows "Found a home", never "Available"', () => {
+  const markup = html(createElement(ProductInfo, { product: product(false) }));
+  const status = markup.match(/data-testid="stock-status">(.*?)<\/div><\/div>/)?.[1] ?? '';
+  assert.match(text(status), /Found a home/);
+  assert.doesNotMatch(text(markup), /Available · one of one|\bAvailable\b/);
+  assert.doesNotMatch(text(markup), /Add to Cart/);
+});
+
+check('PDP: every add-to-cart button is disabled for a sold-out product', () => {
+  const markup = html(createElement(ProductInfo, { product: product(false) }));
+  const buttons = [...markup.matchAll(/<button[^>]*>.*?<\/button>/g)]
+    .map(m => m[0])
+    .filter(b => /Found a home|Add to Cart/.test(b));
+  assert.ok(buttons.length >= 1, 'expected at least the main add-to-cart button');
+  for (const b of buttons) {
+    assert.match(b, /\sdisabled(=""|\s|>)/, `button not disabled: ${b.slice(0, 120)}`);
+  }
+});
+
+check('add-to-cart button: sold-out variant is disabled and labelled "Found a home"', () => {
+  const markup = html(
+    createElement(AddToCartButton, { variant: variant('v', false), soldLabel: 'Found a home' })
+  );
+  assert.match(markup, /\sdisabled/);
+  assert.match(text(markup), /Found a home/);
+});
+
+// --- Live overlay (stale cached page vs Shopify) -----------------------------
+
+check('live overlay: Shopify saying sold out beats a cached "available" page', () => {
+  const cached = [variant('a', true)];
+  const out = applyLiveAvailability(cached, { availableForSale: false, variants: { a: false } });
+  assert.equal(out[0].availableForSale, false);
+});
+
+check(
+  'live overlay: product not for sale wins even if a variant is missing from the answer',
+  () => {
+    const out = applyLiveAvailability([variant('a', true), variant('b', true, 'M')], {
+      availableForSale: false,
+      variants: { a: true },
+    });
+    assert.deepEqual(
+      out.map(v => v.availableForSale),
+      [false, false]
+    );
+  }
+);
+
+check('live overlay: per-variant flags apply; unmentioned keep cached; null is a no-op', () => {
+  const cached = [variant('a', true), variant('b', true, 'M')];
+  const out = applyLiveAvailability(cached, { availableForSale: true, variants: { a: false } });
+  assert.deepEqual(
+    out.map(v => v.availableForSale),
+    [false, true]
+  );
+  assert.equal(applyLiveAvailability(cached, null), cached);
+  assert.equal(out[1], cached[1], 'unchanged variants keep identity');
+});
+
+// --- Catalog purge ------------------------------------------------------------
+
+check('catalog topics: inventory and product events purge; others do not', () => {
+  for (const t of [
+    'inventory_levels/update',
+    'products/update',
+    'products/create',
+    'products/delete',
+  ]) {
+    assert.ok(isCatalogTopic(t), t);
+  }
+  for (const t of ['orders/create', 'customers/create', '', null])
+    assert.ok(!isCatalogTopic(t), String(t));
+});
+
+check('purge covers home, every collection and every PDP route', () => {
+  const routes = AVAILABILITY_ROUTES.map(([p]) => p);
+  assert.deepEqual(routes.sort(), ['/', '/collections/[handle]', '/products/[handle]']);
+});
+
+check('warm paths: home + all + collections + named PDPs, deduped, junk dropped', () => {
+  assert.deepEqual(warmPaths(['tie-dye', 'all', '../x'], ['tee-01', 'tee-01', 'bad handle']), [
+    '/',
+    '/collections/all',
+    '/collections/tie-dye',
+    '/products/tee-01',
+  ]);
+});
+
+check('payload → product ids: products/update and orders/create line items', () => {
+  assert.deepEqual(
+    productIdsFromPayload('products/update', {
+      id: 15755887804640,
+      admin_graphql_api_id: 'gid://shopify/Product/15755887804640',
+    }),
+    ['gid://shopify/Product/15755887804640']
+  );
+  assert.deepEqual(
+    productIdsFromPayload('orders/create', {
+      line_items: [{ product_id: 1 }, { product_id: 1 }, { product_id: null }, { product_id: 2 }],
+    }),
+    ['gid://shopify/Product/1', 'gid://shopify/Product/2']
+  );
+  assert.deepEqual(productIdsFromPayload('inventory_levels/update', { inventory_item_id: 9 }), []);
+  assert.equal(
+    handleFromPayload({ handle: 'tie-dye-tee-adult-large-01' }),
+    'tie-dye-tee-adult-large-01'
+  );
+  assert.equal(handleFromPayload({ handle: '../etc' }), null);
+});
+
+console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing check(s)`);
+process.exit(failures === 0 ? 0 : 1);

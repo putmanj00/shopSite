@@ -65,6 +65,7 @@ jobs:
           npm run test:customer-wishlist
           npm run test:csp-report
           npm run test:email-render
+          npm run test:sold-out
 
       - name: Build
         run: npm run build

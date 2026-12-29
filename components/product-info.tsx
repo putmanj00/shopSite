@@ -7,6 +7,8 @@ import { normalizeVendor } from '@/lib/product-filters';
 import { productFacets } from '@/lib/category-filters';
 
 import { parseEntry, isOneOfOne, soldStateLabel } from '@/lib/product-entry';
+import { applyLiveAvailability } from '@/lib/live-availability';
+import { useLiveAvailability } from '@/lib/hooks/use-live-availability';
 import TeeMeasurements from '@/components/tee-measurements';
 import Price from '@/components/price';
 import VariantSelector from '@/components/variant-selector';
@@ -22,10 +24,15 @@ interface ProductInfoProps {
 }
 
 export default function ProductInfo({ product }: ProductInfoProps) {
-  const variants = product.variants.edges.map((edge) => edge.node);
-  const [selectedVariant, setSelectedVariant] = useState<ShopifyProductVariant>(
-    variants[0]
-  );
+  const cachedVariants = product.variants.edges.map((edge) => edge.node);
+  const [selectedId, setSelectedId] = useState(cachedVariants[0].id);
+  // The page is ISR-cached; Shopify's live availableForSale wins once it
+  // arrives, so a piece that sold after this page was rendered is never
+  // offered (label + disabled button) even before the cache refreshes.
+  const live = useLiveAvailability(product.handle);
+  const variants = applyLiveAvailability(cachedVariants, live);
+  const selectedVariant = variants.find((v) => v.id === selectedId) ?? variants[0];
+  const setSelectedVariant = (v: ShopifyProductVariant) => setSelectedId(v.id);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
 
   // Entry model — nullable; a one-of-one states its facts (no pickers), a
@@ -89,7 +96,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       </div>
 
       {/* Stock Status */}
-      <div>
+      <div data-testid="stock-status">
         {selectedVariant.availableForSale ? (
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 bg-sage rounded-full"></div>

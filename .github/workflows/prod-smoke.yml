@@ -8,6 +8,7 @@ name: Prod smoke (nightly)
 #   PROD_MONITOR             = on
 #   E2E_TEST_PRODUCT_HANDLE  = a permanent, in-stock, published product handle
 #   E2E_TEST_PRODUCT_TITLE   = that product's exact title
+#   E2E_SOLD_OUT_HANDLE      = a sold-out ("Found a home") product handle
 # A failed run emails the repo owner (GitHub default for scheduled workflows).
 
 on:
@@ -28,6 +29,11 @@ jobs:
       BASE_URL: https://www.wildenflower.com
       E2E_TEST_PRODUCT_HANDLE: ${{ vars.E2E_TEST_PRODUCT_HANDLE }}
       E2E_TEST_PRODUCT_TITLE: ${{ vars.E2E_TEST_PRODUCT_TITLE }}
+      # e2e/sold-out.spec.ts: a piece that has found a home (listing + PDP
+      # check), and Storefront read access for the Shopify-vs-site drift check.
+      E2E_SOLD_OUT_HANDLE: ${{ vars.E2E_SOLD_OUT_HANDLE }}
+      SHOPIFY_STORE_DOMAIN: ${{ secrets.SHOPIFY_STORE_DOMAIN }}
+      SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN }}
     steps:
       - uses: actions/checkout@v7
 
