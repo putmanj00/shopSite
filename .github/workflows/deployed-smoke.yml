@@ -1,0 +1,109 @@
+name: Deployed smoke (assets + links)
+
+# Checks a REAL Vercel deployment, because some failures only exist there:
+# in Dec 2026 Vercel's metered image optimizer ran out of quota and answered
+# 402, breaking live images, while CI's `next start` passed. Runs:
+#
+#   - after every successful shopsite-prod deployment (Vercel's GitHub
+#     integration posts deployment_status): PR previews before merge, and
+#     production after merge;
+#   - every 6 hours against www.wildenflower.com, because quotas, CDN and
+#     Shopify-side changes can break prod with no deploy at all;
+#   - on demand (Actions → Run workflow, optional URL).
+#
+# Read-only GETs: no cart writes, no checkout. Needs no product variables.
+#
+# PR previews are behind Vercel Deployment Protection. To test them, create
+# a bypass secret (Vercel → shopsite-prod → Settings → Deployment Protection →
+# Protection Bypass for Automation) and store it as the repo secret
+# VERCEL_AUTOMATION_BYPASS_SECRET. Until then preview runs are skipped with a
+# warning; production and scheduled runs work without it.
+
+on:
+  deployment_status:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Deployment URL to test (default: https://www.wildenflower.com)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deployed-smoke-${{ github.event.deployment.environment || 'prod' }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Assets + links vs deployment
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       contains(github.event.deployment.environment, 'shopsite-prod'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - name: Pick target
+        id: target
+        env:
+          EVENT: ${{ github.event_name }}
+          ENVIRONMENT: ${{ github.event.deployment.environment }}
+          DEPLOY_URL: ${{ github.event.deployment_status.environment_url }}
+          INPUT_URL: ${{ inputs.url }}
+        run: |
+          url=https://www.wildenflower.com
+          if [ "$EVENT" = workflow_dispatch ] && [ -n "$INPUT_URL" ]; then url="$INPUT_URL"; fi
+          if [ "$EVENT" = deployment_status ]; then
+            case "$ENVIRONMENT" in
+              Production*)
+                # The deploy is ready; give the www alias a moment to move.
+                sleep 60 ;;
+              *)
+                url="$DEPLOY_URL"
+                if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+                  echo "::warning::Preview $url not tested: set repo secret VERCEL_AUTOMATION_BYPASS_SECRET (see workflow header)."
+                  echo "skip=true" >> "$GITHUB_OUTPUT"
+                fi ;;
+            esac
+          fi
+          echo "Testing $url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: steps.target.outputs.skip != 'true'
+        with:
+          # deployment_status runs on the default branch; test the deployed commit's specs.
+          ref: ${{ github.event.deployment.sha || github.sha }}
+
+      - uses: actions/setup-node@v7
+        if: steps.target.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - if: steps.target.outputs.skip != 'true'
+        run: npm ci
+
+      - if: steps.target.outputs.skip != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Assets, images and links
+        if: steps.target.outputs.skip != 'true'
+        env:
+          BASE_URL: ${{ steps.target.outputs.url }}
+        run: >-
+          npx playwright test e2e/assets.spec.ts e2e/catalog-images.spec.ts e2e/homepage.spec.ts e2e/browse.spec.ts
+          --grep @smoke --project=chromium --project=mobile-chrome --trace off
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.target.outputs.skip != 'true' }}
+        with:
+          name: deployed-smoke-report
+          path: playwright-report/
+          retention-days: 14

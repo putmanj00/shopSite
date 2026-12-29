@@ -95,7 +95,15 @@ throttled mobile; trace before/after any hero, image or animation change.
 ## Build & test
 - Next.js 16 App Router / TypeScript / Tailwind v4 / Shopify Storefront API / Vercel.
 - Local: `npm run typecheck`, `npm run lint`, `npm run test:ui`, `npm run test:e2e`
-  (Playwright), `npm run test:webhook`. `npm run build` runs `contrast:check` first.
+  (Playwright), `npm run test:webhook`. `npm run build` runs `contrast:check` and
+  `images:variants` first.
+- Images: `next/image` uses `lib/image-loader.ts`, never Vercel's `/_next/image`
+  optimizer (metered; it 402'd and broke live images Dec 2026). Shopify images resize on
+  Shopify's CDN; local `/public` rasters get build-time variants in `public/_img/`. Do not
+  add `unoptimized` or a new image host without updating the loader.
+- `e2e/assets.spec.ts` fails on any broken image, srcset width, subresource or dead
+  external link. `.github/workflows/deployed-smoke.yml` runs it against every Vercel
+  deployment and every 6 h against prod, because some failures exist only on Vercel.
 - Hooks: lefthook pre-commit runs `eslint --fix`, `tsc --noEmit`, **gitleaks** (secret
   scan), and `npm audit`. commit-msg enforces Conventional Commits
   (`feat|fix|docs|style|refactor|test|chore|build|ci|perf|revert`, scope optional).
