@@ -283,3 +283,100 @@ test.describe('Assets load', { tag: '@smoke' }, () => {
     expect(broken, `checked ${hrefs.size} external links`).toEqual([]);
   });
 });
+
+// Site art (not product photos) must have pixels to spare on big screens:
+// file width >= 1.5x the width it is drawn at on a 2x-density screen, at 1920
+// and 2560 wide. Art already known to be too small is listed with the width
+// a redraw needs; the test fails on anything new, and on a listed file that
+// is now big enough (so the list only shrinks). Tiling textures are exempt.
+const SHARPNESS_RULE = 1.5;
+const KNOWN_LOW_RES: Record<string, number> = {
+  // path: width a redraw needs (px), from the 2026-12-29 audit
+  '/assets/images/headers/botanical-header-blog.png': 7680,
+  '/assets/images/headers/botanical-header-faq.png': 7680,
+  '/assets/images/headers/botanical-header-large-about.png': 7680,
+  '/assets/images/dividers/divider-fern-mushroom-compact.png': 1680,
+  '/assets/images/about/dividder-fallen-log-no-bg.png': 2496,
+  '/assets/images/empty-states/empty-favorites.png': 768,
+  '/assets/images/headers/botanical-header-small-cutout.webp': 1800,
+  '/assets/images/headers/botanical-hero2-cutout.webp': 2058,
+  '/assets/images/about/love.jpeg': 1728,
+  '/assets/images/dividers/divider-wildflower-meadow.png': 4320,
+};
+const TILING = new Set(['/assets/images/ui/paper-grain.png']);
+
+test.describe('Site art is sharp on large screens', { tag: '@smoke' }, () => {
+  for (const width of [1920, 2560]) {
+    test(`site art has 1.5x pixels at ${width}px wide, 2x density`, async ({
+      browser,
+      baseURL,
+    }) => {
+      test.setTimeout(300_000);
+      const ctx = await browser.newContext({
+        viewport: { width, height: 1200 },
+        deviceScaleFactor: 2,
+        baseURL,
+        storageState: test.info().project.use.storageState,
+      });
+      const page = await ctx.newPage();
+      const worst = new Map<string, { file: number; drawn: number; path: string }>();
+      for (const path of PAGES) {
+        await page.goto(path);
+        await page.waitForLoadState('networkidle');
+        await collectAssets(page); // scroll + force-load everything
+        const rows = await page.evaluate(async () => {
+          const out: Array<{ src: string; file: number; drawn: number }> = [];
+          const original = (u: string) => {
+            const p = new URL(u, location.href).pathname;
+            // /_img/<path>.<w>.webp variants map back to the source file
+            return p.startsWith('/_img/') ? p.slice(4).replace(/\.\d+\.webp$/, '') : p;
+          };
+          for (const img of document.querySelectorAll('img')) {
+            const src = img.currentSrc || img.src;
+            if (!src || new URL(src).origin !== location.origin || /\.svg/i.test(src)) continue;
+            const box = img.getBoundingClientRect();
+            if (box.width < 24) continue;
+            const probe = new Image();
+            probe.src = original(src);
+            try {
+              await probe.decode();
+            } catch {
+              continue;
+            }
+            const fit = getComputedStyle(img).objectFit;
+            const s =
+              fit === 'contain' || fit === 'scale-down'
+                ? Math.min(box.width / probe.naturalWidth, box.height / probe.naturalHeight)
+                : Math.max(box.width / probe.naturalWidth, box.height / probe.naturalHeight);
+            out.push({
+              src: original(src),
+              file: probe.naturalWidth,
+              drawn: s * probe.naturalWidth,
+            });
+          }
+          return out;
+        });
+        for (const r of rows) {
+          const prev = worst.get(r.src);
+          if (!prev || r.drawn > prev.drawn)
+            worst.set(r.src, { file: r.file, drawn: r.drawn, path });
+        }
+      }
+      await ctx.close();
+      const tooSmall: string[] = [];
+      const nowSharp: string[] = [];
+      for (const [src, { file, drawn, path }] of worst) {
+        if (TILING.has(src)) continue;
+        const need = Math.ceil(drawn * 2 * SHARPNESS_RULE);
+        if (file < need && !(src in KNOWN_LOW_RES))
+          tooSmall.push(
+            `${src}: ${file}px wide, drawn ${Math.round(drawn)}px on ${path}; needs >= ${need}px`
+          );
+        if (file >= need && src in KNOWN_LOW_RES && width === 2560)
+          nowSharp.push(`${src}: now ${file}px, big enough; remove it from KNOWN_LOW_RES`);
+      }
+      expect(tooSmall, 'site art too small for large screens').toEqual([]);
+      expect(nowSharp, 'KNOWN_LOW_RES is stale').toEqual([]);
+    });
+  }
+});
