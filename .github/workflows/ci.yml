@@ -64,6 +64,7 @@ jobs:
           npm run test:customer-address
           npm run test:customer-wishlist
           npm run test:csp-report
+          npm run test:image-loader
           npm run test:email-render
           npm run test:sold-out
 
@@ -123,7 +124,7 @@ jobs:
       # Built here, not in the webServer command, so build time does not count
       # against the server-start timeout.
       - name: Build (production)
-        run: npx next build
+        run: npm run images:variants && npx next build
 
       - name: Run Playwright tests
         run: npx playwright test ${{ matrix.projects }}

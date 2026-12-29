@@ -19,6 +19,7 @@ export default function BlogPage() {
                         alt="Botanical illustration"
                         fill
                         className="object-cover opacity-40"
+                        data-upscale-ok="faded backdrop at 40% under a forest overlay; source art is 1170px wide"
                         priority
                         sizes="100vw"
                     />

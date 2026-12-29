@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { storeVercelBypassCookie } from './vercel-bypass';
 
 // Mirrors the either-or pairs lib/shopify.ts resolves at request time, so the
 // suite fails fast with one clear error instead of 7 per-test timeouts.
@@ -11,7 +12,7 @@ const REQUIRED_ENV_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ],
 ];
 
-export default function requireShopifyEnv(): void {
+export default async function requireShopifyEnv(): Promise<void> {
   // Load first even for a deployed target: .env.local may carry the
   // E2E_TEST_PRODUCT_* overrides a BASE_URL smoke run needs.
   const envFile = path.resolve(__dirname, '../../.env.local');
@@ -20,7 +21,11 @@ export default function requireShopifyEnv(): void {
   }
 
   // A deployed target (BASE_URL) carries its own Shopify config.
-  if (process.env.BASE_URL) return;
+  if (process.env.BASE_URL) {
+    const secret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+    if (secret) await storeVercelBypassCookie(process.env.BASE_URL, secret);
+    return;
+  }
 
   const missing = REQUIRED_ENV_PAIRS.filter(
     ([primary, fallback]) => !process.env[primary] && !process.env[fallback],

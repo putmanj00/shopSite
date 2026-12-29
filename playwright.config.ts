@@ -1,4 +1,5 @@
 import { defineConfig, devices } from 'playwright/test';
+import { BYPASS_STATE } from './e2e/support/vercel-bypass';
 
 // Three ways to run:
 //   - local (default):   `next dev` on 127.0.0.1:3000
@@ -7,6 +8,8 @@ import { defineConfig, devices } from 'playwright/test';
 //                        inside the webServer timeout
 //   - BASE_URL=<url>:    no local server; target a deployed preview or prod.
 //                        Use `--grep @smoke` against prod (read-only specs).
+//                        Protected Vercel previews also need
+//                        VERCEL_AUTOMATION_BYPASS_SECRET (e2e/support/vercel-bypass.ts).
 const BASE_URL = process.env.BASE_URL;
 const LOCAL_URL = 'http://127.0.0.1:3000';
 
@@ -22,6 +25,8 @@ export default defineConfig({
     : 'list',
   use: {
     baseURL: BASE_URL || LOCAL_URL,
+    storageState:
+      BASE_URL && process.env.VERCEL_AUTOMATION_BYPASS_SECRET ? BYPASS_STATE : undefined,
     trace: 'on-first-retry',
   },
   timeout: 30_000,
