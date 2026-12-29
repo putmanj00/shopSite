@@ -1,0 +1,50 @@
+name: Visual baselines
+
+# Makes (or refreshes) the screenshot baselines for e2e/visual.spec.ts on
+# CI's Linux runner and commits them to the chosen branch. Run it from
+# Actions → Visual baselines → Run workflow, on the branch with the change,
+# then review the committed PNGs in the PR before merging.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  baselines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: true
+      SHOPIFY_STORE_DOMAIN: ${{ secrets.CI_SHOPIFY_STORE_DOMAIN }}
+      SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.CI_SHOPIFY_STOREFRONT_ACCESS_TOKEN }}
+      NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: ${{ secrets.CI_SHOPIFY_STORE_DOMAIN }}
+      NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.CI_SHOPIFY_STOREFRONT_ACCESS_TOKEN }}
+      SHOPIFY_SHOP_ID: e2e-placeholder-shop-id
+      SHOPIFY_CUSTOMER_ACCOUNT_CLIENT_ID: e2e-placeholder-client-id
+      NEXT_PUBLIC_BASE_URL: http://localhost:3000
+      NEXT_PUBLIC_ORDERS_OPEN: 'true'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run images:variants && npx next build
+      - run: npx playwright test e2e/visual.spec.ts --project=chromium --update-snapshots=all --trace off
+      - name: Commit baselines
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add e2e/visual.spec.ts-snapshots
+          git diff --cached --quiet && { echo "Baselines unchanged."; exit 0; }
+          git commit -m "test(visual): refresh screenshot baselines"
+          git push
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: visual-baselines
+          path: e2e/visual.spec.ts-snapshots/
