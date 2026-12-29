@@ -76,7 +76,7 @@ async function soldOutHandles(request: APIRequestContext): Promise<string[]> {
   const res = await request.post(`https://${env.domain}/api/2026-04/graphql.json`, {
     headers: { 'X-Shopify-Storefront-Access-Token': env.token, 'Content-Type': 'application/json' },
     data: {
-      query: `{ products(first: 250, query: "available_for_sale:false") {
+      query: `{ products(first: 250) {
         edges { node { handle availableForSale } } } }`,
     },
   });
@@ -84,7 +84,7 @@ async function soldOutHandles(request: APIRequestContext): Promise<string[]> {
   const body = (await res.json()) as {
     data: { products: { edges: { node: { handle: string; availableForSale: boolean } }[] } };
   };
-  // The search filter is a hint; availableForSale is the truth.
+  // Filter here: the Storefront search filter for availability matched nothing on the CI store.
   return body.data.products.edges.filter(e => !e.node.availableForSale).map(e => e.node.handle);
 }
 
@@ -99,7 +99,8 @@ test.describe('Shopify availability matches the site', { tag: '@smoke' }, () => 
   }) => {
     test.setTimeout(120_000);
     const handles = (await soldOutHandles(request)).slice(0, DRIFT_SAMPLE);
-    test.skip(handles.length === 0, 'Shopify reports no sold-out products to check');
+    // The CI store always has ci-sold-out-product, so an empty list is a broken query, not a pass.
+    expect(handles.length, 'Shopify reported no sold-out products').toBeGreaterThan(0);
 
     for (const handle of handles) {
       // Served HTML = the cached copy. ISR may hand out one stale copy while it
