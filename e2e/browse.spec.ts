@@ -7,9 +7,10 @@ import { settle } from './support/settle';
 // (wildenflower-ci.myshopify.com); see e2e/support/shopify-test-product.ts.
 // The real store has different products, so fixture-bound specs are @full.
 
+// Shop grids list only pieces for sale: CI Sold Out Product ($25) is on
+// /sold instead (e2e/sold-out.spec.ts).
 const ALL_TITLES = [
   'CI Simple Product', // $20
-  'CI Sold Out Product', // $25
   'CI Variant Product', // $30
   'CI Small Run', // $40
   'CI One of One', // $120
