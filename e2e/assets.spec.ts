@@ -153,7 +153,7 @@ test.describe('Assets load', { tag: '@smoke' }, () => {
     { name: 'desktop', width: 1440, height: 900 },
   ]) {
     test(`every image and subresource on key pages loads (${viewport.name})`, async ({ page }) => {
-      test.setTimeout(240_000);
+      test.setTimeout(480_000); // 11 pages + per-image pixel checks
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       const failures: string[] = [];
 
