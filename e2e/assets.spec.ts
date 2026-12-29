@@ -28,7 +28,7 @@ const PAGES = [
 
 const LOADED_TYPES = new Set(['document', 'image', 'stylesheet', 'font', 'script', 'media']);
 
-type PageAssets = { urls: string[]; broken: string[]; blurry: string[] };
+type PageAssets = { urls: string[]; broken: string[]; blurry: string[]; lowResPhotos: string[] };
 
 // An image drawn bigger than its file has pixels looks soft or grainy (the
 // 868px homepage flower strip stretched to 1440px did). Judged in CSS pixels
@@ -89,13 +89,14 @@ async function collectAssets(page: Page): Promise<PageAssets> {
       // Upscaled or stretched images. naturalWidth on an <img> with srcset is
       // density-adjusted, so load the chosen file alone to read its real pixels.
       const blurry: string[] = [];
+      const lowResPhotos: string[] = [];
       const density = Math.min(devicePixelRatio, maxDensity);
       for (const img of imgs) {
         const file = img.currentSrc || img.src;
         if (!file || img.naturalWidth === 0 || /\.svg(\?|$)/i.test(file)) continue;
         const box = img.getBoundingClientRect();
         if (box.width < 24 || box.height < 24) continue; // icons, hidden
-      if (img.closest('[data-upscale-ok]')) continue;
+        if (img.closest('[data-upscale-ok]')) continue;
         const probe = new Image();
         probe.src = file;
         try {
@@ -115,9 +116,23 @@ async function collectAssets(page: Page): Promise<PageAssets> {
         if (Math.abs(sx / sy - 1) > 0.03)
           blurry.push(`stretched ${(sx / sy).toFixed(2)}:1 ${name}`);
         const up = Math.max(sx, sy) * density;
-        if (up > maxUpscale) blurry.push(`drawn ${up.toFixed(2)}x its ${w}x${h} pixels ${name}`);
+        if (up <= maxUpscale) continue;
+        // Only a file that is as big as it gets looks grainy. If a larger
+        // width existed and the browser chose a smaller one (cover crops,
+        // the deliberate phone `sizes` trade-off in product-card.tsx), that
+        // is a size hint, not a blurry image.
+        const url = new URL(file);
+        const asked = Number(
+          url.pathname.match(/\.(\d+)\.webp$/)?.[1] ?? url.searchParams.get('width') ?? 0
+        );
+        if (asked > 0 && w >= asked) continue;
+        const line = `drawn ${up.toFixed(2)}x its ${w}x${h} pixels ${name}`;
+        // Shopify photos are catalog content (CI's fixture store has tiny
+        // ones): reported, not failed. Site art we ship must be big enough.
+        if (url.hostname === 'cdn.shopify.com') lowResPhotos.push(line);
+        else blurry.push(line);
       }
-      return { urls: [...urls], broken, blurry };
+      return { urls: [...urls], broken, blurry, lowResPhotos };
     },
     [MAX_UPSCALE, DENSITY_CAP] as const
   );
@@ -152,7 +167,10 @@ test.describe('Assets load', { tag: '@smoke' }, () => {
     { name: 'phone', width: 390, height: 844 },
     { name: 'desktop', width: 1440, height: 900 },
   ]) {
-    test(`every image and subresource on key pages loads (${viewport.name})`, async ({ page }) => {
+    test(`every image and subresource on key pages loads (${viewport.name})`, async ({
+      page,
+      baseURL,
+    }) => {
       test.setTimeout(480_000); // 11 pages + per-image pixel checks
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       const failures: string[] = [];
@@ -179,8 +197,18 @@ test.describe('Assets load', { tag: '@smoke' }, () => {
       for (const path of [...PAGES, await productPath(page)]) {
         const res = await page.goto(path);
         expect(res?.status(), path).toBeLessThan(400);
+        // A login wall (Vercel SSO) or a redirect off-site has no broken
+        // images either: make sure this is really our page.
+        expect(new URL(page.url()).origin, `${path} stayed on the site`).toBe(
+          new URL(baseURL!).origin
+        );
         await page.waitForLoadState('networkidle');
-        const { broken, blurry } = await collectAssets(page);
+        const { broken, blurry, lowResPhotos } = await collectAssets(page);
+        for (const line of lowResPhotos)
+          test.info().annotations.push({
+            type: 'low-res product photo',
+            description: `${line} (on ${path})`,
+          });
         failures.push(...broken.map(b => `${b} (on ${path})`));
         failures.push(...blurry.map(b => `${b} (on ${path})`));
       }
