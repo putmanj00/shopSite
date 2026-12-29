@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { ShopifyProduct } from '@/types/shopify';
 import { isProductOnSale } from '@/lib/shopify-helpers';
 import { normalizeVendor } from '@/lib/product-filters';
-import { parseEntry, soldStateLabel } from '@/lib/product-entry';
+import { parseEntry, soldStateLabel, isOneOfOne } from '@/lib/product-entry';
 import Price from '@/components/price';
 import { useQuickViewStore } from '@/lib/quick-view-store';
 import WishlistButton from './wishlist-button';
@@ -46,6 +46,7 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
   // Entry model — nullable; renders sanely when a product has no metafields.
   const entry = parseEntry(product);
   const soldOut = !product.availableForSale;
+  const oneOfOne = isOneOfOne(entry);
 
   // Stretched-link card (Modern Web Guidance: card): the title is the only
   // link and its ::after covers the card, so wishlist and quick view are
@@ -107,17 +108,15 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
           <p className={`italic text-earth ${twoUp ? 'text-xs sm:text-sm' : 'text-sm'}`}>{entry.technique}</p>
         )}
 
-        <div className="mt-1 flex items-baseline gap-2">
-          {soldOut ? (
-            <span className="text-sm font-medium uppercase tracking-[0.1em] text-rose-ink">
-              {soldStateLabel(entry)}
-            </span>
-          ) : (
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          {/* A sold one-of-a-kind piece shows no price; a sold-out small run
+              keeps its price beside "Sold out" (it can come back). */}
+          {!(soldOut && oneOfOne) && (
             <>
               <span className={`font-heading font-semibold text-ink-brown ${twoUp ? 'text-base sm:text-xl' : 'text-xl'}`}>
                 <Price amount={minPrice.amount} currencyCode={minPrice.currencyCode} />
               </span>
-              {onSale && parseFloat(compareAtPrice.amount) > 0 && (
+              {onSale && !soldOut && parseFloat(compareAtPrice.amount) > 0 && (
                 <span className="text-sm text-neutral-600 line-through">
                   <Price
                     amount={compareAtPrice.amount}
@@ -126,6 +125,11 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
                 </span>
               )}
             </>
+          )}
+          {soldOut && (
+            <span className="text-sm font-medium uppercase tracking-[0.1em] text-rose-ink">
+              {soldStateLabel(entry)}
+            </span>
           )}
         </div>
 

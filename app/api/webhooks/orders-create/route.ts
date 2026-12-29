@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   }
 
   // A sale is how a one-of-one sells out: purge the cached listings and PDPs
-  // so the piece shows "Found a home" now, not after the ISR window. Before
+  // so the piece shows "Sold" now, not after the ISR window. Before
   // the dedup check on purpose: purging is idempotent, and it must not depend
   // on the email succeeding.
   try {

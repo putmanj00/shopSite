@@ -171,8 +171,9 @@ test.describe('Cart journeys', { tag: '@full' }, () => {
     await page.goto(SOLD_OUT);
     const button = page.locator('#main-add-to-cart');
     await expect(button).toBeDisabled();
-    // Entry voice from soldStateLabel (lib/product-entry), not "Out of Stock".
-    await expect(button).toHaveText('Found a home');
+    // soldStateLabel (lib/product-entry): "Sold" for a one-of-a-kind piece,
+    // "Sold out" otherwise; e2e/sold-out.spec.ts checks which is which.
+    await expect(button).toHaveText(/^Sold( out)?$/);
   });
 
   // A one-of-one exists once: after it is gathered, the CTA opens the cart

@@ -1,6 +1,8 @@
 // Helper functions for Shopify API operations with error handling
 
 import { shopifyFetch } from './shopify';
+import { collectProducts } from './for-sale';
+import { isListedInShop, isShowableProduct } from './product-filters';
 import type { ProductAvailability } from './live-availability';
 import {
   GET_PRODUCTS_QUERY,
@@ -64,6 +66,29 @@ export async function getProducts(
       `Failed to fetch products: ${error instanceof Error ? error.message : 'Unknown error'}`
     );
   }
+}
+
+/**
+ * Up to `want` shop products (fit to show), paging past sold one-of-a-kind pieces.
+ * Use instead of a fixed getProducts window wherever sold pieces are dropped.
+ */
+export async function getShopProducts(
+  options: Omit<GetProductsOptions, 'first' | 'after'>,
+  want: number,
+  extraKeep: (p: ShopifyProduct) => boolean = () => true
+): Promise<ShopifyProduct[]> {
+  return collectProducts(
+    async (after) => {
+      const data = await getProducts({ ...options, first: 50, after });
+      return {
+        products: data.products.edges.map((e) => e.node),
+        hasNextPage: data.products.pageInfo.hasNextPage,
+        endCursor: data.products.pageInfo.endCursor,
+      };
+    },
+    (p) => isListedInShop(p) && isShowableProduct(p) && extraKeep(p),
+    want
+  );
 }
 
 /**

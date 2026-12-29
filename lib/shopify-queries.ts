@@ -116,6 +116,7 @@ export const GET_PRODUCTS_QUERY = `
       pageInfo {
         hasNextPage
         hasPreviousPage
+        endCursor
       }
     }
   }

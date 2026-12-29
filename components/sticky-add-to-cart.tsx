@@ -65,7 +65,9 @@ export default function StickyAddToCart({
     };
   }, []);
 
-  if (!ORDERS_OPEN) return null;
+  // A sold one-of-a-kind piece has no bar (and no price); a sold-out small
+  // run keeps it, with the button off.
+  if (!ORDERS_OPEN || (oneOfOne && !selectedVariant.availableForSale)) return null;
 
   const price = selectedVariant.price;
   const compareAtPrice = selectedVariant.compareAtPrice;

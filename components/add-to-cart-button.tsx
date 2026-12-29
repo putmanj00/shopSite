@@ -13,7 +13,7 @@ interface AddToCartButtonProps {
   title?: string;
   /** One-of-one pieces can be in the cart at most once. */
   oneOfOne?: boolean;
-  /** Label when the variant can't be bought (entry voice, e.g. "Sold — one of one"). */
+  /** Label when the variant can't be bought (e.g. "Sold"). */
   soldLabel?: string;
 }
 
@@ -24,7 +24,7 @@ export default function AddToCartButton({
   id,
   title = 'This piece',
   oneOfOne = false,
-  soldLabel = 'Found a home',
+  soldLabel = 'Sold',
 }: AddToCartButtonProps) {
   const { addToCart, openCart } = useCartStore();
   const [isLoading, setIsLoading] = useState(false);

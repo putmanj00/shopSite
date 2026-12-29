@@ -1,5 +1,4 @@
-import { getProducts } from '@/lib/shopify-helpers';
-import { isShowableProduct } from '@/lib/product-filters';
+import { getShopProducts } from '@/lib/shopify-helpers';
 import ProductCard from '@/components/product-card';
 import type { ShopifyProduct } from '@/types/shopify';
 
@@ -24,19 +23,12 @@ export default async function RelatedProducts({
         ? `tag:${tags[0]}`
         : '';
 
-    const response = await getProducts({
-      first: 8,
-      query: query || undefined,
-      sortKey: 'BEST_SELLING',
-    });
-
-    products = response.products.edges
-      .map((edge) => edge.node)
-      .filter(isShowableProduct)
-      // Filter out the current product
-      .filter((p) => p.id !== currentProductId)
-      // Limit to 4 products
-      .slice(0, 4);
+    // Pages past sold pieces until 4 for sale (not this one) are found.
+    products = await getShopProducts(
+      { query: query || undefined, sortKey: 'BEST_SELLING' },
+      4,
+      p => p.id !== currentProductId
+    );
   } catch (error) {
     console.error('Error fetching related products:', error);
     products = [];
@@ -45,16 +37,11 @@ export default async function RelatedProducts({
   // If no related products found, try to get best sellers
   if (products.length === 0) {
     try {
-      const response = await getProducts({
-        first: 5,
-        sortKey: 'BEST_SELLING',
-      });
-
-      products = response.products.edges
-        .map((edge) => edge.node)
-        .filter(isShowableProduct)
-        .filter((p) => p.id !== currentProductId)
-        .slice(0, 4);
+      products = await getShopProducts(
+        { sortKey: 'BEST_SELLING' },
+        4,
+        p => p.id !== currentProductId
+      );
     } catch (error) {
       console.error('Error fetching best sellers:', error);
       products = [];
@@ -67,7 +54,7 @@ export default async function RelatedProducts({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      {products.map((product) => (
+      {products.map(product => (
         <ProductCard key={product.id} product={product} />
       ))}
     </div>

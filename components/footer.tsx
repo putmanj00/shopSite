@@ -8,6 +8,7 @@ const footerLinks = {
     { name: 'Jewelry', href: '/collections/jewelry' },
     { name: 'Crystals', href: '/collections/crystals' },
     { name: 'Artwork', href: '/collections/artwork' },
+    { name: 'Sold pieces', href: '/sold' },
   ],
   support: [
     { name: 'Contact Us', href: '/contact' },

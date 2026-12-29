@@ -1,13 +1,19 @@
 import { Suspense } from 'react';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { getCollectionByHandle, getAllCollectionsHandles, getProducts } from '@/lib/shopify-helpers';
+import {
+  getCollectionByHandle,
+  getAllCollectionsHandles,
+  getProducts,
+} from '@/lib/shopify-helpers';
 import CollectionContent from '@/components/collection-content';
 import ProductCardSkeleton from '@/components/product-card-skeleton';
 import type { Metadata } from 'next';
 import type { ShopifyCollection } from '@/types/shopify';
 import { BotanicalHeader } from '@/components/ui/botanical-header';
 import { buildBreadcrumbList, SITE_URL } from '@/lib/structured-data';
+import Link from 'next/link';
+import { splitBySale, isShowableProduct } from '@/lib/product-filters';
 
 interface CollectionPageProps {
   params: Promise<{
@@ -32,14 +38,12 @@ export async function generateStaticParams() {
   if (!handles.includes('all')) {
     handles.push('all');
   }
-  return handles.map((handle) => ({
+  return handles.map(handle => ({
     handle,
   }));
 }
 
-export async function generateMetadata({
-  params,
-}: CollectionPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
   const { handle } = await params;
 
   // Handle virtual "all" collection
@@ -82,10 +86,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function CollectionPage({
-  params,
-  searchParams,
-}: CollectionPageProps) {
+export default async function CollectionPage({ params, searchParams }: CollectionPageProps) {
   const { handle } = await params;
   const resolvedSearchParams = await searchParams;
 
@@ -126,6 +127,15 @@ export default async function CollectionPage({
   if (!collection) {
     notFound();
   }
+
+  // Sold one-of-a-kind pieces move to /sold; everything else stays listed.
+  const { shop, sold } = splitBySale(collection.products.edges.map(({ node }) => node));
+  const soldCount = sold.filter(isShowableProduct).length;
+  const forSaleCollection: ShopifyCollection = {
+    ...collection,
+    products: { ...collection.products, edges: shop.map(node => ({ node })) },
+  };
+  const soldHref = handle === 'all' ? '/sold' : `/sold/${handle}`;
 
   const breadcrumbData = buildBreadcrumbList([
     { name: 'Home', url: SITE_URL },
@@ -170,11 +180,20 @@ export default async function CollectionPage({
           </div>
         }
       >
-        <CollectionContent
-          collection={collection}
-          searchParams={resolvedSearchParams}
-        />
+        <CollectionContent collection={forSaleCollection} searchParams={resolvedSearchParams} />
       </Suspense>
+
+      {soldCount > 0 && (
+        <p className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 text-center">
+          <Link
+            href={soldHref}
+            data-testid="sold-link"
+            className="font-medium text-ink-brown underline decoration-gold/50 underline-offset-4 hover:text-terracotta hover:decoration-terracotta"
+          >
+            {handle === 'all' ? 'View sold pieces' : `View sold pieces in ${collection.title}`} →
+          </Link>
+        </p>
+      )}
 
       {handle === 'all' && (
         <div className="w-full flex justify-center pb-16 pt-8 px-4">

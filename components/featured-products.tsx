@@ -1,5 +1,4 @@
-import { getProducts } from '@/lib/shopify-helpers';
-import { isShowableProduct } from '@/lib/product-filters';
+import { getShopProducts } from '@/lib/shopify-helpers';
 import ProductCard from './product-card';
 import Link from 'next/link';
 
@@ -7,12 +6,8 @@ function EmptyProducts() {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
       <div className="text-center">
-        <h2 className="mb-4 text-3xl sm:text-4xl font-bold text-forest font-heading">
-          Featured
-        </h2>
-        <p className="text-earth">
-          No products available at the moment. Check back soon!
-        </p>
+        <h2 className="mb-4 text-3xl sm:text-4xl font-bold text-forest font-heading">Featured</h2>
+        <p className="text-earth">No products available at the moment. Check back soon!</p>
       </div>
     </section>
   );
@@ -22,9 +17,7 @@ function ErrorProducts() {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
       <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-center">
-        <h2 className="mb-2 text-xl font-semibold text-red-900">
-          Failed to Load Products
-        </h2>
+        <h2 className="mb-2 text-xl font-semibold text-red-900">Failed to Load Products</h2>
         <p className="text-red-700">
           We encountered an error loading products. Please try again later.
         </p>
@@ -34,21 +27,15 @@ function ErrorProducts() {
 }
 
 export default async function FeaturedProducts() {
-  let data;
+  let products;
 
   try {
-    data = await getProducts({
-      first: 8,
-      sortKey: 'BEST_SELLING',
-    });
+    // Best sellers are mostly sold one-of-ones: page past them until 8 for sale.
+    products = await getShopProducts({ sortKey: 'BEST_SELLING' }, 8);
   } catch (error) {
     console.error('Error loading featured products:', error);
     return <ErrorProducts />;
   }
-
-  const products = data.products.edges
-    .map((edge) => edge.node)
-    .filter(isShowableProduct);
 
   if (products.length === 0) {
     return <EmptyProducts />;
@@ -58,9 +45,7 @@ export default async function FeaturedProducts() {
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
       <div className="mb-8 flex items-end justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-forest sm:text-4xl font-heading">
-            Featured
-          </h2>
+          <h2 className="text-3xl font-bold text-forest sm:text-4xl font-heading">Featured</h2>
         </div>
         <Link
           href="/collections/all"
@@ -70,7 +55,7 @@ export default async function FeaturedProducts() {
         </Link>
       </div>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {products.map((product) => (
+        {products.map(product => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>
