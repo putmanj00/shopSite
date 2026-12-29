@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { getProducts } from '@/lib/shopify-helpers';
-import { isForSale } from '@/lib/product-filters';
+import { getProductsForSale } from '@/lib/shopify-helpers';
 import type { ShopifyProduct } from '@/types/shopify';
 import Price from '@/components/price';
 
@@ -13,9 +12,8 @@ export default async function PostPurchaseUpsell() {
   let products: ShopifyProduct[] = [];
 
   try {
-    const response = await getProducts({ first: 40 });
-    // Never offer a piece that has sold.
-    products = response.products.edges.map(edge => edge.node).filter(isForSale);
+    // Never offer a piece that has sold; page past sold pieces.
+    products = await getProductsForSale({}, 4);
   } catch (error) {
     console.error('Failed to fetch upsell products:', error);
     return null;

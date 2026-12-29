@@ -1,5 +1,4 @@
-import { getProducts } from '@/lib/shopify-helpers';
-import { isShowableProduct, isForSale } from '@/lib/product-filters';
+import { getProductsForSale } from '@/lib/shopify-helpers';
 import ProductCard from './product-card';
 import Link from 'next/link';
 
@@ -28,24 +27,15 @@ function ErrorProducts() {
 }
 
 export default async function FeaturedProducts() {
-  let data;
+  let products;
 
   try {
-    data = await getProducts({
-      // Wide fetch: best sellers are mostly sold one-of-ones, filtered out below.
-      first: 60,
-      sortKey: 'BEST_SELLING',
-    });
+    // Best sellers are mostly sold one-of-ones: page past them until 8 for sale.
+    products = await getProductsForSale({ sortKey: 'BEST_SELLING' }, 8);
   } catch (error) {
     console.error('Error loading featured products:', error);
     return <ErrorProducts />;
   }
-
-  const products = data.products.edges
-    .map(edge => edge.node)
-    .filter(isShowableProduct)
-    .filter(isForSale)
-    .slice(0, 8);
 
   if (products.length === 0) {
     return <EmptyProducts />;

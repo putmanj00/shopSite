@@ -190,6 +190,7 @@ export interface ProductsQueryResponse {
     pageInfo: {
       hasNextPage: boolean;
       hasPreviousPage: boolean;
+      endCursor?: string | null;
     };
   };
 }

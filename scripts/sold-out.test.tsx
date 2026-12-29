@@ -28,6 +28,7 @@ import {
 } from '../lib/catalog-revalidate';
 import { handleCatalogWebhook } from '../lib/catalog-webhook';
 import { handleAvailabilityRequest } from '../lib/availability-route';
+import { collectProducts } from '../lib/for-sale';
 
 let failures = 0;
 function check(name: string, fn: () => void) {
@@ -421,8 +422,79 @@ async function availabilityRouteChecks() {
   );
 }
 
+async function pagingChecks() {
+  // 60 best sellers, all sold, then pieces for sale on later pages: the Codex #174 case.
+  const sold = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ ...product(false), id: `s${i}` }) as ShopifyProduct);
+  const avail = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ ...product(true), id: `a${i}` }) as ShopifyProduct);
+  const pages = [
+    { products: sold(50), hasNextPage: true, endCursor: 'c1' },
+    { products: [...sold(10), ...avail(3)], hasNextPage: true, endCursor: 'c2' },
+    { products: avail(20), hasNextPage: false, endCursor: 'c3' },
+  ];
+
+  await checkAsync(
+    'paging: finds pieces for sale past a full page of sold best sellers',
+    async () => {
+      const asked: (string | undefined)[] = [];
+      const got = await collectProducts(
+        async after => {
+          asked.push(after);
+          return pages[asked.length - 1];
+        },
+        isForSale,
+        8
+      );
+      assert.equal(got.length, 8);
+      assert.ok(got.every(isForSale));
+      assert.deepEqual(asked, [undefined, 'c1', 'c2']);
+    }
+  );
+
+  await checkAsync('paging: stops at the end of the listing and at maxPages', async () => {
+    let calls = 0;
+    const got = await collectProducts(
+      async () => {
+        calls += 1;
+        return { products: sold(50), hasNextPage: true, endCursor: `c${calls}` };
+      },
+      isForSale,
+      4,
+      3
+    );
+    assert.equal(got.length, 0);
+    assert.equal(calls, 3);
+    calls = 0;
+    await collectProducts(
+      async () => {
+        calls += 1;
+        return { products: sold(5), hasNextPage: false };
+      },
+      isForSale,
+      4
+    );
+    assert.equal(calls, 1);
+  });
+
+  await checkAsync('paging: stops fetching once it has enough', async () => {
+    let calls = 0;
+    const got = await collectProducts(
+      async () => {
+        calls += 1;
+        return { products: avail(50), hasNextPage: true, endCursor: 'x' };
+      },
+      isForSale,
+      8
+    );
+    assert.equal(got.length, 8);
+    assert.equal(calls, 1);
+  });
+}
+
 webhookChecks()
   .then(availabilityRouteChecks)
+  .then(pagingChecks)
   .then(() => {
     console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing check(s)`);
     process.exit(failures === 0 ? 0 : 1);

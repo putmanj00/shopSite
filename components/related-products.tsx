@@ -1,5 +1,4 @@
-import { getProducts } from '@/lib/shopify-helpers';
-import { isShowableProduct, isForSale } from '@/lib/product-filters';
+import { getProductsForSale } from '@/lib/shopify-helpers';
 import ProductCard from '@/components/product-card';
 import type { ShopifyProduct } from '@/types/shopify';
 
@@ -24,21 +23,12 @@ export default async function RelatedProducts({
         ? `tag:${tags[0]}`
         : '';
 
-    const response = await getProducts({
-      // Wide fetch: sold pieces are filtered out below.
-      first: 40,
-      query: query || undefined,
-      sortKey: 'BEST_SELLING',
-    });
-
-    products = response.products.edges
-      .map(edge => edge.node)
-      .filter(isShowableProduct)
-      .filter(isForSale)
-      // Filter out the current product
-      .filter(p => p.id !== currentProductId)
-      // Limit to 4 products
-      .slice(0, 4);
+    // Pages past sold pieces until 4 for sale (not this one) are found.
+    products = await getProductsForSale(
+      { query: query || undefined, sortKey: 'BEST_SELLING' },
+      4,
+      p => p.id !== currentProductId
+    );
   } catch (error) {
     console.error('Error fetching related products:', error);
     products = [];
@@ -47,17 +37,11 @@ export default async function RelatedProducts({
   // If no related products found, try to get best sellers
   if (products.length === 0) {
     try {
-      const response = await getProducts({
-        first: 40,
-        sortKey: 'BEST_SELLING',
-      });
-
-      products = response.products.edges
-        .map(edge => edge.node)
-        .filter(isShowableProduct)
-        .filter(isForSale)
-        .filter(p => p.id !== currentProductId)
-        .slice(0, 4);
+      products = await getProductsForSale(
+        { sortKey: 'BEST_SELLING' },
+        4,
+        p => p.id !== currentProductId
+      );
     } catch (error) {
       console.error('Error fetching best sellers:', error);
       products = [];
