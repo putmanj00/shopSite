@@ -32,11 +32,10 @@ test.describe('Visual baselines', { tag: '@visual' }, () => {
       test(`${pg.name} at ${view.name}`, async ({ page, isMobile }, testInfo) => {
         test.skip(isMobile, 'viewport set explicitly; one run is enough');
         const file = `${pg.name}-${view.name}.png`;
-        const updating =
-          testInfo.config.updateSnapshots !== 'none' &&
-          testInfo.config.updateSnapshots !== 'missing';
+        // Only an explicit --update-snapshots=all|changed run makes baselines.
+        const updating = ['all', 'changed'].includes(testInfo.config.updateSnapshots);
         test.skip(
-          !updating && !existsSync(testInfo.snapshotPath(file)),
+          !updating && !existsSync(testInfo.snapshotPath(file, { kind: 'screenshot' })),
           `no baseline yet (${file}); run the "Visual baselines" workflow`
         );
         await page.setViewportSize({ width: view.width, height: view.height });

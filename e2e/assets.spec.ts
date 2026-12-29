@@ -187,6 +187,7 @@ test.describe('Assets load', { tag: '@smoke' }, () => {
         const reason = req.failure()?.errorText ?? '';
         // Leaving a page cancels its in-flight lazy requests; not breakage.
         if (
+          !req.url().includes('/_vercel/') && // analytics, stubbed by the fixture
           LOADED_TYPES.has(req.resourceType()) &&
           !/ABORTED|cancelled|NS_BINDING_ABORTED/i.test(reason)
         ) {
