@@ -8,6 +8,7 @@
  * (e2e/sold-out.spec.ts) checks the same on the built site against Shopify.
  */
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ShopifyProduct, ShopifyProductVariant } from '../types/shopify';
@@ -23,6 +24,7 @@ import {
   handleFromPayload,
   AVAILABILITY_ROUTES,
 } from '../lib/catalog-revalidate';
+import { handleCatalogWebhook } from '../lib/catalog-webhook';
 
 let failures = 0;
 function check(name: string, fn: () => void) {
@@ -205,5 +207,122 @@ check('payload → product ids: products/update and orders/create line items', (
   assert.equal(handleFromPayload({ handle: '../etc' }), null);
 });
 
-console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing check(s)`);
-process.exit(failures === 0 ? 0 : 1);
+// --- Catalog webhook handler -------------------------------------------------
+
+const SECRET = 'test_catalog_secret';
+const sign = (body: string, secret = SECRET) =>
+  crypto.createHmac('sha256', secret).update(body, 'utf8').digest('base64');
+
+function delivery(body: string, topic: string | null, hmac: string | null) {
+  const headers = new Headers({ 'content-type': 'application/json' });
+  if (topic) headers.set('x-shopify-topic', topic);
+  if (hmac) headers.set('x-shopify-hmac-sha256', hmac);
+  return new Request('https://shopsite-prod.vercel.app/api/webhooks/catalog-update', {
+    method: 'POST',
+    headers,
+    body,
+  });
+}
+
+function fakeDeps() {
+  const calls: { refresh: [string, unknown, string][]; scheduled: number } = {
+    refresh: [],
+    scheduled: 0,
+  };
+  return {
+    calls,
+    deps: {
+      refresh: (topic: string, payload: unknown, origin: string) => {
+        calls.refresh.push([topic, payload, origin]);
+        return async () => {};
+      },
+      schedule: () => {
+        calls.scheduled += 1;
+      },
+    },
+  };
+}
+
+async function checkAsync(name: string, fn: () => Promise<void>) {
+  try {
+    await fn();
+    console.log(`✅ ${name}`);
+  } catch (err) {
+    failures += 1;
+    console.error(`❌ ${name}\n   ${(err as Error).message}`);
+  }
+}
+
+const BODY = JSON.stringify({ id: 1, handle: 'tie-dye-tee-adult-large-01' });
+
+async function webhookChecks() {
+  const prev = process.env.SHOPIFY_WEBHOOK_SECRET;
+
+  await checkAsync('webhook: no secret configured → 500, nothing purged', async () => {
+    delete process.env.SHOPIFY_WEBHOOK_SECRET;
+    const { calls, deps } = fakeDeps();
+    const res = await handleCatalogWebhook(delivery(BODY, 'products/update', sign(BODY)), deps);
+    assert.equal(res.status, 500);
+    assert.equal(calls.refresh.length + calls.scheduled, 0);
+  });
+
+  process.env.SHOPIFY_WEBHOOK_SECRET = SECRET;
+
+  await checkAsync('webhook: bad or missing signature → 401, nothing purged', async () => {
+    for (const hmac of [sign(BODY, 'wrong'), null]) {
+      const { calls, deps } = fakeDeps();
+      const res = await handleCatalogWebhook(delivery(BODY, 'products/update', hmac), deps);
+      assert.equal(res.status, 401);
+      assert.equal(calls.refresh.length + calls.scheduled, 0);
+    }
+  });
+
+  await checkAsync(
+    'webhook: signed but unsupported topic → 200 skipped, nothing purged',
+    async () => {
+      for (const topic of ['customers/create', null]) {
+        const { calls, deps } = fakeDeps();
+        const res = await handleCatalogWebhook(delivery(BODY, topic, sign(BODY)), deps);
+        assert.equal(res.status, 200);
+        assert.deepEqual(await res.json(), { received: true, skipped: 'topic' });
+        assert.equal(calls.refresh.length + calls.scheduled, 0);
+      }
+    }
+  );
+
+  await checkAsync(
+    'webhook: signed inventory/product events purge once and schedule the warm',
+    async () => {
+      for (const topic of ['inventory_levels/update', 'products/update']) {
+        const { calls, deps } = fakeDeps();
+        const res = await handleCatalogWebhook(delivery(BODY, topic, sign(BODY)), deps);
+        assert.equal(res.status, 200);
+        assert.deepEqual(await res.json(), { received: true, revalidated: true });
+        assert.deepEqual(calls.refresh, [
+          [topic, JSON.parse(BODY), 'https://shopsite-prod.vercel.app'],
+        ]);
+        assert.equal(calls.scheduled, 1);
+      }
+    }
+  );
+
+  await checkAsync('webhook: signed but unparseable body still purges', async () => {
+    const { calls, deps } = fakeDeps();
+    const res = await handleCatalogWebhook(
+      delivery('not json', 'products/update', sign('not json')),
+      deps
+    );
+    assert.equal(res.status, 200);
+    assert.deepEqual(calls.refresh, [
+      ['products/update', null, 'https://shopsite-prod.vercel.app'],
+    ]);
+  });
+
+  if (prev === undefined) delete process.env.SHOPIFY_WEBHOOK_SECRET;
+  else process.env.SHOPIFY_WEBHOOK_SECRET = prev;
+}
+
+webhookChecks().then(() => {
+  console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing check(s)`);
+  process.exit(failures === 0 ? 0 : 1);
+});
