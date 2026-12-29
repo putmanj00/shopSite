@@ -1,10 +1,13 @@
 // Helper functions for Shopify API operations with error handling
 
 import { shopifyFetch } from './shopify';
+import type { ProductAvailability } from './live-availability';
 import {
   GET_PRODUCTS_QUERY,
   GET_PRODUCT_BY_HANDLE_QUERY,
   GET_PRODUCTS_BY_IDS_QUERY,
+  GET_PRODUCT_AVAILABILITY_QUERY,
+  GET_PRODUCT_HANDLES_BY_IDS_QUERY,
   GET_COLLECTIONS_QUERY,
   GET_COLLECTION_BY_HANDLE_QUERY,
   GET_ALL_PRODUCTS_HANDLES,
@@ -86,6 +89,41 @@ export async function getProductByHandle(
       `Failed to fetch product: ${error instanceof Error ? error.message : 'Unknown error'}`
     );
   }
+}
+
+/**
+ * Live availableForSale flags for one product, straight from Shopify (no page
+ * cache in between). null when the handle is unknown or unpublished.
+ */
+export async function getProductAvailability(
+  handle: string
+): Promise<ProductAvailability | null> {
+  const data = await shopifyFetch<{
+    product: {
+      availableForSale: boolean;
+      variants: { edges: { node: { id: string; availableForSale: boolean } }[] };
+    } | null;
+  }>({
+    query: GET_PRODUCT_AVAILABILITY_QUERY,
+    variables: { handle },
+  });
+  if (!data.product) return null;
+  return {
+    availableForSale: data.product.availableForSale,
+    variants: Object.fromEntries(
+      data.product.variants.edges.map(({ node }) => [node.id, node.availableForSale])
+    ),
+  };
+}
+
+/** Handles for product ids (gid://shopify/Product/…). Unknown ids are dropped. */
+export async function getProductHandlesByIds(ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const data = await shopifyFetch<{ nodes: ({ handle?: string } | null)[] }>({
+    query: GET_PRODUCT_HANDLES_BY_IDS_QUERY,
+    variables: { ids },
+  });
+  return data.nodes.flatMap((n) => (n?.handle ? [n.handle] : []));
 }
 
 /** Products for a list of ids, in that order. Deleted or unpublished ones are dropped. */
