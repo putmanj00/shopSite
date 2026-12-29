@@ -96,6 +96,11 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // Vercel's /_next/image optimizer is metered: past the plan quota it
+    // answers 402 and images break in prod. lib/image-loader.ts resizes via
+    // Shopify's CDN and build-time variants instead (scripts/image-variants.ts).
+    loader: 'custom',
+    loaderFile: './lib/image-loader.ts',
     remotePatterns: [
       { protocol: 'https', hostname: 'cdn.shopify.com' },
       // TODO: Remove images.unsplash.com once placeholder images in instagram-gallery,

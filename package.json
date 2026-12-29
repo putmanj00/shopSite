@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "CONTRAST_STRICT=1 npm run contrast:check && next build",
+    "build": "CONTRAST_STRICT=1 npm run contrast:check && npm run images:variants && next build",
+    "images:variants": "npx tsx scripts/image-variants.ts",
     "start": "next start",
     "prepare": "lefthook install",
     "lint": "eslint",
@@ -36,6 +37,7 @@
     "test:sage-text": "npx tsx scripts/sage-text.test.ts",
     "test:orders-open": "npx tsx scripts/orders-open.test.ts",
     "test:csp-report": "npx tsx scripts/csp-report.test.ts",
+    "test:image-loader": "npx tsx scripts/image-loader.test.ts",
     "a11y:all": "npm run contrast:check && npm run a11y:test",
     "test:ui": "npx tsx scripts/ui-tests.ts",
     "test:routes": "npx tsx scripts/validate-routes.ts",
