@@ -14,7 +14,7 @@ import AddToCartButton from './add-to-cart-button';
 import WishlistButton from './wishlist-button';
 
 // Inner component that handles state - resets when product changes via key
-function QuickViewContent({ product, onClose }: { product: ShopifyProduct; onClose: () => void }) {
+export function QuickViewContent({ product, onClose }: { product: ShopifyProduct; onClose: () => void }) {
   const modalRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<Element | null>(null);
 

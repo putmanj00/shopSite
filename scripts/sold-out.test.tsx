@@ -15,6 +15,7 @@ import type { ShopifyProduct, ShopifyProductVariant } from '../types/shopify';
 import ProductCard from '../components/product-card';
 import ProductInfo from '../components/product-info';
 import AddToCartButton from '../components/add-to-cart-button';
+import { QuickViewContent } from '../components/quick-view-modal';
 import { CurrencyProvider } from '../lib/currency-context';
 import { applyLiveAvailability } from '../lib/live-availability';
 import { splitBySale, isForSale, isListedInShop, isSoldOneOfOne } from '../lib/product-filters';
@@ -207,6 +208,56 @@ check('label: small run and unmarked say "Sold out"', () => {
   assert.equal(soldStateLabel(parseEntry(smallRun(false))), 'Sold out');
   assert.equal(soldStateLabel(parseEntry(smallRun(false, null))), 'Sold out');
 });
+
+// --- Ordering on: labels come from sale state, sticky bar follows the rule ----
+// Run with NEXT_PUBLIC_ORDERS_OPEN=true (npm run test:sold-out). Static render
+// disables every button before hydration, so the label is the signal here;
+// e2e/sold-out.spec.ts checks the button is really disabled after hydration.
+
+check(
+  'ordering on: an available piece offers "Add to Cart" (so "Sold" comes from sale state)',
+  () => {
+    assert.equal(process.env.NEXT_PUBLIC_ORDERS_OPEN, 'true', 'run via npm run test:sold-out');
+    const t = text(html(createElement(ProductInfo, { product: product(true) })));
+    assert.match(t, /Add to Cart/);
+    assert.doesNotMatch(t, /\bSold\b/);
+  }
+);
+
+const hasStickyBar = (markup: string) => /class="[^"]*lg:hidden fixed bottom-0/.test(markup);
+
+check('sticky bar: none for a sold one-of-a-kind piece', () => {
+  assert.equal(hasStickyBar(html(createElement(ProductInfo, { product: product(false) }))), false);
+});
+
+check('sticky bar: kept (button off) for an available piece and a sold-out small run', () => {
+  assert.equal(hasStickyBar(html(createElement(ProductInfo, { product: product(true) }))), true);
+  const sr = html(createElement(ProductInfo, { product: smallRun(false) }));
+  assert.equal(hasStickyBar(sr), true);
+});
+
+// --- Quick view: same price rule as the product page --------------------------
+
+const quickView = (p: ShopifyProduct) =>
+  text(html(createElement(QuickViewContent, { product: p, onClose: () => {} })));
+
+check('quick view: sold one-of-a-kind hides its price', () => {
+  const t = quickView(product(false));
+  assert.doesNotMatch(t, /\$35\.00/);
+  assert.match(t, /\bSold\b/);
+});
+
+check('quick view: available one-of-a-kind keeps its price', () => {
+  assert.match(quickView(product(true)), /\$35\.00/);
+});
+
+for (const edition of ['small_run', null] as const) {
+  check(`quick view: sold-out ${edition ?? 'unmarked'} keeps its price`, () => {
+    const t = quickView(smallRun(false, edition));
+    assert.match(t, /\$48\.00/);
+    assert.match(t, /Sold out/);
+  });
+}
 
 // --- Shop grids vs /sold -----------------------------------------------------
 

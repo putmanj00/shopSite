@@ -40,7 +40,7 @@
     "test:ui": "npx tsx scripts/ui-tests.ts",
     "test:routes": "npx tsx scripts/validate-routes.ts",
     "test:webhook": "npx tsx scripts/test-webhook.ts",
-    "test:sold-out": "npx tsx scripts/sold-out.test.tsx",
+    "test:sold-out": "NEXT_PUBLIC_ORDERS_OPEN=true npx tsx scripts/sold-out.test.tsx",
     "test:autofix": "node --test 'scripts/codex-autofix/*.test.mjs'",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
