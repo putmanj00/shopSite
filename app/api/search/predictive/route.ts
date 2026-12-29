@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { searchProducts } from '@/lib/shopify-helpers';
-import { isForSale } from '@/lib/product-filters';
+import { isListedInShop } from '@/lib/product-filters';
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -12,12 +12,12 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    // Sold pieces stay out of search (they live on /sold): over-fetch, then trim.
+    // Sold one-of-a-kind pieces stay out of search (they live on /sold): over-fetch, then trim.
     const data = await searchProducts(query, { first: Math.min(Math.max(limit, 1) * 4, 50) });
 
     // Transform formatting for frontend
     const results = data.products.edges
-      .filter(({ node }) => isForSale(node))
+      .filter(({ node }) => isListedInShop(node))
       .slice(0, limit)
       .map(({ node }) => ({
         id: node.id,

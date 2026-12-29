@@ -128,12 +128,12 @@ export default async function CollectionPage({ params, searchParams }: Collectio
     notFound();
   }
 
-  // Shop grids list only what can be bought; sold pieces move to /sold.
-  const { forSale, sold } = splitBySale(collection.products.edges.map(({ node }) => node));
+  // Sold one-of-a-kind pieces move to /sold; everything else stays listed.
+  const { shop, sold } = splitBySale(collection.products.edges.map(({ node }) => node));
   const soldCount = sold.filter(isShowableProduct).length;
   const forSaleCollection: ShopifyCollection = {
     ...collection,
-    products: { ...collection.products, edges: forSale.map(node => ({ node })) },
+    products: { ...collection.products, edges: shop.map(node => ({ node })) },
   };
   const soldHref = handle === 'all' ? '/sold' : `/sold/${handle}`;
 

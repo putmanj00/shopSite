@@ -17,7 +17,7 @@ import ProductInfo from '../components/product-info';
 import AddToCartButton from '../components/add-to-cart-button';
 import { CurrencyProvider } from '../lib/currency-context';
 import { applyLiveAvailability } from '../lib/live-availability';
-import { splitBySale, isForSale } from '../lib/product-filters';
+import { splitBySale, isForSale, isListedInShop, isSoldOneOfOne } from '../lib/product-filters';
 import { soldStateLabel, parseEntry } from '../lib/product-entry';
 import {
   isCatalogTopic,
@@ -76,6 +76,27 @@ function product(
     metafields: [
       { namespace: 'custom', key: 'edition', value: 'one_of_one', type: 'single_line_text_field' },
     ],
+  } as unknown as ShopifyProduct;
+}
+
+/** A small-run (restockable) product: edition small_run, or no edition at all. */
+function smallRun(
+  availableForSale: boolean,
+  edition: 'small_run' | null = 'small_run'
+): ShopifyProduct {
+  return {
+    ...product(availableForSale),
+    id: `gid://shopify/Product/sr-${edition ?? 'none'}`,
+    handle: 'sunstone-pendant',
+    title: 'Sunstone Pendant',
+    productType: 'Jewelry',
+    priceRange: { minVariantPrice: money('48.0'), maxVariantPrice: money('48.0') },
+    variants: {
+      edges: [{ node: { ...variant('gid://v/sr', availableForSale), price: money('48.0') } }],
+    },
+    metafields: edition
+      ? [{ namespace: 'custom', key: 'edition', value: edition, type: 'single_line_text_field' }]
+      : [],
   } as unknown as ShopifyProduct;
 }
 
@@ -144,15 +165,58 @@ check('label: sold pieces say exactly "Sold"', () => {
   assert.equal(soldStateLabel(parseEntry(product(false))), 'Sold');
 });
 
+// --- Small run: none of the one-of-a-kind rules apply --------------------------
+
+for (const edition of ['small_run', null] as const) {
+  const kind = edition ?? 'unmarked';
+
+  check(`${kind}: sold-out card keeps its price and says "Sold out"`, () => {
+    const t = text(html(createElement(ProductCard, { product: smallRun(false, edition) })));
+    assert.match(t, /\$48\.00/);
+    assert.match(t, /Sold out/);
+    assert.doesNotMatch(t, /\bSold\b(?! out)/);
+  });
+
+  check(`${kind}: sold-out PDP keeps its price, says "Sold out", button off, no sold link`, () => {
+    const markup = html(createElement(ProductInfo, { product: smallRun(false, edition) }));
+    assert.match(text(markup), /\$48\.00/);
+    const status = markup.match(/data-testid="stock-status">(.*?)<\/div><\/div>/)?.[1] ?? '';
+    assert.equal(text(status).trim(), 'Sold out');
+    assert.doesNotMatch(markup, /shop-available/);
+    const main = markup.match(/<button[^>]*id="main-add-to-cart"[^>]*>/)?.[0] ?? '';
+    assert.match(main, /\sdisabled/);
+  });
+
+  check(`${kind}: sold-out product stays in the shop grid and off /sold`, () => {
+    const p = smallRun(false, edition);
+    const { shop, sold } = splitBySale([p]);
+    assert.deepEqual([shop.length, sold.length], [1, 0]);
+    assert.equal(isListedInShop(p), true);
+    assert.equal(isSoldOneOfOne(p), false);
+  });
+}
+
+check('one-of-a-kind sold → /sold; in stock either kind → shop', () => {
+  assert.equal(isSoldOneOfOne(product(false)), true);
+  assert.equal(isListedInShop(product(false)), false);
+  assert.equal(isListedInShop(product(true)), true);
+  assert.equal(isListedInShop(smallRun(true)), true);
+});
+
+check('label: small run and unmarked say "Sold out"', () => {
+  assert.equal(soldStateLabel(parseEntry(smallRun(false))), 'Sold out');
+  assert.equal(soldStateLabel(parseEntry(smallRun(false, null))), 'Sold out');
+});
+
 // --- Shop grids vs /sold -----------------------------------------------------
 
 check('splitBySale: sold pieces leave the shop list, order kept', () => {
   const a = product(true);
   const b = { ...product(false), id: 'b' } as ShopifyProduct;
   const c = { ...product(true), id: 'c' } as ShopifyProduct;
-  const { forSale, sold } = splitBySale([a, b, c]);
+  const { shop, sold } = splitBySale([a, b, c]);
   assert.deepEqual(
-    forSale.map(p => p.id),
+    shop.map(p => p.id),
     [a.id, 'c']
   );
   assert.deepEqual(
@@ -459,7 +523,7 @@ async function pagingChecks() {
         calls += 1;
         return { products: sold(50), hasNextPage: true, endCursor: `c${calls}` };
       },
-      isForSale,
+      isListedInShop,
       4,
       3
     );
@@ -484,7 +548,7 @@ async function pagingChecks() {
         calls += 1;
         return { products: avail(50), hasNextPage: true, endCursor: 'x' };
       },
-      isForSale,
+      isListedInShop,
       8
     );
     assert.equal(got.length, 8);

@@ -1,4 +1,5 @@
 import type { ShopifyProduct } from '@/types/shopify';
+import { parseEntry, isOneOfOne } from '@/lib/product-entry';
 
 // PRDS-01: Vendor display normalization
 // Maps known incorrect Shopify vendor values to correct brand display names.
@@ -35,21 +36,37 @@ export function isShowableProduct(product: Pick<ShopifyProduct, 'title' | 'image
 }
 
 /**
- * Sold pieces (Shopify availableForSale false) leave the shop grids, home
- * picks, related pieces and search; they live on /sold, and each one keeps its
- * own product page. Decision: James, 2026-12-29 (option C,
- * SecondBrain/AI/audits/wildenflower-sold-pieces-2026-12-29/).
+ * Sold one-of-a-kind pieces (edition one_of_one, availableForSale false) leave
+ * the shop grids, home picks, related pieces and search; they live on /sold,
+ * and each one keeps its own product page. Small-run and unmarked products
+ * that sell out stay where they are, labelled "Sold out" with their price,
+ * because they can come back. Decision: James, 2026-12-29 (option C, one-of-a-
+ * kind only; SecondBrain/AI/audits/wildenflower-sold-pieces-2026-12-29/).
  */
 export function isForSale(product: Pick<ShopifyProduct, 'availableForSale'>): boolean {
   return product.availableForSale === true;
 }
 
-/** Split a product list into what can be bought and what has sold, order kept. */
-export function splitBySale<T extends Pick<ShopifyProduct, 'availableForSale'>>(
+/** A one-of-a-kind piece that has sold: shown on /sold, not in the shop. */
+export function isSoldOneOfOne(
+  product: Pick<ShopifyProduct, 'availableForSale' | 'metafields'>
+): boolean {
+  return !isForSale(product) && isOneOfOne(parseEntry(product as ShopifyProduct));
+}
+
+/** Belongs in the shop grids: everything except sold one-of-a-kind pieces. */
+export function isListedInShop(
+  product: Pick<ShopifyProduct, 'availableForSale' | 'metafields'>
+): boolean {
+  return !isSoldOneOfOne(product);
+}
+
+/** Split a product list into shop grid and /sold, order kept. */
+export function splitBySale<T extends Pick<ShopifyProduct, 'availableForSale' | 'metafields'>>(
   products: T[]
-): { forSale: T[]; sold: T[] } {
-  const forSale: T[] = [];
+): { shop: T[]; sold: T[] } {
+  const shop: T[] = [];
   const sold: T[] = [];
-  for (const p of products) (isForSale(p) ? forSale : sold).push(p);
-  return { forSale, sold };
+  for (const p of products) (isSoldOneOfOne(p) ? sold : shop).push(p);
+  return { shop, sold };
 }

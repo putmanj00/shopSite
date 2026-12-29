@@ -2,7 +2,7 @@
 
 import { shopifyFetch } from './shopify';
 import { collectProducts } from './for-sale';
-import { isForSale, isShowableProduct } from './product-filters';
+import { isListedInShop, isShowableProduct } from './product-filters';
 import type { ProductAvailability } from './live-availability';
 import {
   GET_PRODUCTS_QUERY,
@@ -69,10 +69,10 @@ export async function getProducts(
 }
 
 /**
- * Up to `want` products for sale (and fit to show), paging past sold pieces.
+ * Up to `want` shop products (fit to show), paging past sold one-of-a-kind pieces.
  * Use instead of a fixed getProducts window wherever sold pieces are dropped.
  */
-export async function getProductsForSale(
+export async function getShopProducts(
   options: Omit<GetProductsOptions, 'first' | 'after'>,
   want: number,
   extraKeep: (p: ShopifyProduct) => boolean = () => true
@@ -86,7 +86,7 @@ export async function getProductsForSale(
         endCursor: data.products.pageInfo.endCursor,
       };
     },
-    (p) => isForSale(p) && isShowableProduct(p) && extraKeep(p),
+    (p) => isListedInShop(p) && isShowableProduct(p) && extraKeep(p),
     want
   );
 }

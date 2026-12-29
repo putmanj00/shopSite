@@ -98,15 +98,10 @@ check('blank text values collapse to null', () => {
   assert.equal(e.maker, null);
 });
 
-check('soldStateLabel is "Sold" for every sold piece (fix 9)', () => {
-  // Every piece is one of a kind: no restock promise, no stock wording.
-  for (const fields of [
-    [mf('edition', 'small_run')],
-    [mf('edition', 'one_of_one')],
-    [mf('edition', 'limited')],
-    undefined,
-  ]) {
-    assert.equal(soldStateLabel(parseEntry(product(fields))), 'Sold');
+check('soldStateLabel: one-of-a-kind "Sold", everything else "Sold out" (2026-12-29)', () => {
+  assert.equal(soldStateLabel(parseEntry(product([mf('edition', 'one_of_one')]))), 'Sold');
+  for (const fields of [[mf('edition', 'small_run')], [mf('edition', 'limited')], undefined]) {
+    assert.equal(soldStateLabel(parseEntry(product(fields))), 'Sold out');
   }
 });
 

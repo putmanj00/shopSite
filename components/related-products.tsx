@@ -1,4 +1,4 @@
-import { getProductsForSale } from '@/lib/shopify-helpers';
+import { getShopProducts } from '@/lib/shopify-helpers';
 import ProductCard from '@/components/product-card';
 import type { ShopifyProduct } from '@/types/shopify';
 
@@ -24,7 +24,7 @@ export default async function RelatedProducts({
         : '';
 
     // Pages past sold pieces until 4 for sale (not this one) are found.
-    products = await getProductsForSale(
+    products = await getShopProducts(
       { query: query || undefined, sortKey: 'BEST_SELLING' },
       4,
       p => p.id !== currentProductId
@@ -37,7 +37,7 @@ export default async function RelatedProducts({
   // If no related products found, try to get best sellers
   if (products.length === 0) {
     try {
-      products = await getProductsForSale(
+      products = await getShopProducts(
         { sortKey: 'BEST_SELLING' },
         4,
         p => p.id !== currentProductId

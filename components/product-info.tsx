@@ -33,8 +33,6 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   const variants = applyLiveAvailability(cachedVariants, live);
   const selectedVariant = variants.find(v => v.id === selectedId) ?? variants[0];
   const setSelectedVariant = (v: ShopifyProductVariant) => setSelectedId(v.id);
-  // Whole piece sold (every variant): no price, and point at what is for sale.
-  const productSold = variants.every(v => !v.availableForSale);
   const shopAvailableHref = product.productType
     ? `/collections/all?type=${encodeURIComponent(product.productType)}`
     : '/collections/all';
@@ -44,6 +42,9 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   // small-run keeps variant chips. Empty entry → renders as before (fallback).
   const entry = parseEntry(product);
   const oneOfOne = isOneOfOne(entry);
+  // A sold one-of-a-kind piece (every variant): no price, and point at what
+  // is for sale. A sold-out small run keeps its price (it can come back).
+  const productSold = oneOfOne && variants.every(v => !v.availableForSale);
   const facets = productFacets(product.tags, product.productType);
 
   // Determine if this product type should show size guide

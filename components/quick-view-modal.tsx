@@ -183,8 +183,8 @@ function QuickViewContent({ product, onClose }: { product: ShopifyProduct; onClo
               {product.title}
             </h2>
 
-            {/* Price — none for a sold piece (same rule as the product page). */}
-            {product.availableForSale && (
+            {/* Price — none for a sold one-of-a-kind piece (same rule as the product page). */}
+            {!(isOneOfOne(entry) && !product.availableForSale) && (
               <div className="flex items-baseline gap-3 mb-5">
                 <span className="text-2xl font-bold text-terracotta font-heading">
                   {selectedVariant && (

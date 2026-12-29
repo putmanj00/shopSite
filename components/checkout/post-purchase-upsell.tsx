@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { getProductsForSale } from '@/lib/shopify-helpers';
+import { getShopProducts } from '@/lib/shopify-helpers';
 import type { ShopifyProduct } from '@/types/shopify';
 import Price from '@/components/price';
 
@@ -13,7 +13,7 @@ export default async function PostPurchaseUpsell() {
 
   try {
     // Never offer a piece that has sold; page past sold pieces.
-    products = await getProductsForSale({}, 4);
+    products = await getShopProducts({}, 4);
   } catch (error) {
     console.error('Failed to fetch upsell products:', error);
     return null;
