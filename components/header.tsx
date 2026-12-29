@@ -16,6 +16,28 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
   const [isMounted, setIsMounted] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const shopButtonRef = useRef<HTMLButtonElement>(null);
+  // Shop menu = WAI-ARIA APG "disclosure navigation menu": a button that
+  // shows/hides a list of links. Mouse hover opens it; leaving closes it after
+  // a short grace period so the pointer can travel from "Shop" into the list.
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openedByHover = useRef(false);
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  };
+  const openByHover = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return; // touch/pen: tap toggles instead
+    cancelClose();
+    if (!shopOpen) openedByHover.current = true;
+    setShopOpen(true);
+  };
+  const closeSoon = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    cancelClose();
+    closeTimer.current = setTimeout(() => setShopOpen(false), 250);
+  };
+  useEffect(() => cancelClose, []);
 
   // Handle client-side hydration for Zustand stores
   useEffect(() => {
@@ -26,7 +48,10 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
   // Close Shop dropdown on Escape key or outside click
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShopOpen(false);
+      if (e.key !== 'Escape') return;
+      // Return focus to "Shop" if it was inside the menu (APG disclosure).
+      if (dropdownRef.current?.contains(document.activeElement)) shopButtonRef.current?.focus();
+      setShopOpen(false);
     };
     const handleClickOutside = (e: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
@@ -107,13 +132,27 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             <div
               ref={dropdownRef}
               className="relative"
-              onMouseEnter={() => setShopOpen(true)}
-              onMouseLeave={() => setShopOpen(false)}
+              onPointerEnter={openByHover}
+              onPointerLeave={closeSoon}
+              onBlur={(e) => {
+                // Tabbing out of the menu closes it.
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setShopOpen(false);
+              }}
             >
               <button
-                onClick={() => setShopOpen((prev) => !prev)}
+                ref={shopButtonRef}
+                type="button"
+                onClick={() => {
+                  // A click right after hover-open keeps it open (it would
+                  // otherwise snap shut under the pointer); else it toggles.
+                  if (openedByHover.current) {
+                    openedByHover.current = false;
+                    setShopOpen(true);
+                  } else {
+                    setShopOpen((prev) => !prev);
+                  }
+                }}
                 aria-expanded={shopOpen}
-                aria-haspopup="true"
                 aria-controls="shop-dropdown"
                 className="text-parchment hover:text-gold font-medium transition-colors duration-200 flex items-center gap-1"
               >
@@ -130,23 +169,25 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
               </button>
 
               {shopOpen && (
-                <div
-                  id="shop-dropdown"
-                  role="menu"
-                  aria-label="Shop categories"
-                  className="absolute top-full left-0 mt-1 bg-forest border border-gold/30 rounded-lg shadow-lg py-2 min-w-[10rem] z-50"
-                >
-                  {navItems.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      role="menuitem"
-                      className="block px-4 py-2 text-parchment hover:text-gold hover:bg-white/5 transition-colors font-medium"
-                      onClick={() => setShopOpen(false)}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
+                // pt-2 (not mt-*): the space between "Shop" and the list is
+                // part of the hover area, so crossing it does not close it.
+                <div id="shop-dropdown" className="absolute top-full left-0 pt-2 z-50">
+                  <ul
+                    aria-label="Shop categories"
+                    className="bg-forest border border-gold/30 rounded-lg shadow-lg py-2 min-w-[10rem]"
+                  >
+                    {navItems.map((item) => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          className="block px-4 py-2 text-parchment hover:text-gold hover:bg-white/5 focus-visible:text-gold transition-colors font-medium"
+                          onClick={() => setShopOpen(false)}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>
