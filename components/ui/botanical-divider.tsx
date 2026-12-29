@@ -4,7 +4,15 @@ import React from 'react';
 import Image from 'next/image';
 
 interface BotanicalDividerProps {
-    variant?: 'fern-mushroom' | 'wildflower' | 'vine-trail' | 'mushroom-cluster' | 'fern-spiral';
+    variant?:
+        | 'fern-mushroom'
+        | 'wildflower'
+        | 'wildflower-meadow'
+        | 'wildflower-sprigs'
+        | 'wildflower-garden'
+        | 'vine-trail'
+        | 'mushroom-cluster'
+        | 'fern-spiral';
     className?: string;
     /** Height of the strip; default h-32. */
     heightClassName?: string;
@@ -19,6 +27,10 @@ interface BotanicalDividerProps {
 const DIVIDER_ASSETS = {
     'fern-mushroom': { src: '/assets/images/dividers/divider-fern-mushroom.png', width: 1170 },
     'wildflower': { src: '/assets/images/dividers/divider-wildflower.png', width: 868 },
+    // Dec 29 redraws (Flux 2 Pro batch 3, images 4 / 1 / 2), backgrounds removed.
+    'wildflower-meadow': { src: '/assets/images/dividers/divider-wildflower-meadow.png', width: 2400 },
+    'wildflower-sprigs': { src: '/assets/images/dividers/divider-wildflower-sprigs.png', width: 2400 },
+    'wildflower-garden': { src: '/assets/images/dividers/divider-wildflower-garden.png', width: 2400 },
     'vine-trail': { src: '/assets/images/dividers/divider-vine-trail.png', width: 1170 },
     'mushroom-cluster': { src: '/assets/images/dividers/divider-mushroom-cluster.png', width: 1170 },
     'fern-spiral': { src: '/assets/images/dividers/divider-fern-spiral.png', width: 1170 },

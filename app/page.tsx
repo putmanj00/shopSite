@@ -65,7 +65,7 @@ export default function Home() {
           Elsewhere the section colour change already separates sections. */}
       {/* Whole strip, never cropped: edge to edge on phones (largest that fits). */}
       <BotanicalDivider
-        variant="wildflower"
+        variant="wildflower-meadow"
         heightClassName="h-12 sm:h-28 lg:h-32"
         imageClassName="object-contain"
       />
