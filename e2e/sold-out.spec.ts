@@ -1,5 +1,6 @@
 import type { Page, APIRequestContext } from 'playwright/test';
 import { test, expect } from './support/test';
+import { TEST_PRODUCT_HANDLE } from './support/shopify-test-product';
 
 // A sold-out piece stays on the site as "Found a home": on the listing (no
 // price) and on its page (status line + disabled add-to-cart, main and
@@ -124,4 +125,17 @@ test.describe('Shopify availability matches the site', { tag: '@smoke' }, () => 
       await expectPdpSoldOut(page, handle);
     }
   });
+});
+
+// A cached PDP rendered while the piece was for sale must turn itself off when
+// Shopify's live answer says it sold. The live answer is stubbed so an
+// in-stock fixture can stand in for a stale page. CI store only (not @smoke).
+test('stale "available" page turns sold out when the live check says so', async ({ page }) => {
+  await page.route(`**/api/availability/${TEST_PRODUCT_HANDLE}`, route =>
+    route.fulfill({
+      json: { availableForSale: false, variants: {} },
+      headers: { 'cache-control': 'no-store' },
+    })
+  );
+  await expectPdpSoldOut(page, TEST_PRODUCT_HANDLE);
 });

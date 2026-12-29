@@ -25,6 +25,7 @@ import {
   AVAILABILITY_ROUTES,
 } from '../lib/catalog-revalidate';
 import { handleCatalogWebhook } from '../lib/catalog-webhook';
+import { handleAvailabilityRequest } from '../lib/availability-route';
 
 let failures = 0;
 function check(name: string, fn: () => void) {
@@ -322,7 +323,62 @@ async function webhookChecks() {
   else process.env.SHOPIFY_WEBHOOK_SECRET = prev;
 }
 
-webhookChecks().then(() => {
-  console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing check(s)`);
-  process.exit(failures === 0 ? 0 : 1);
-});
+async function availabilityRouteChecks() {
+  const live = { availableForSale: false, variants: { 'gid://v/1': false } };
+  const noStore = (res: Response) => assert.equal(res.headers.get('cache-control'), 'no-store');
+
+  await checkAsync('availability route: live sold-out answer, no-store', async () => {
+    const asked: string[] = [];
+    const res = await handleAvailabilityRequest('tie-dye-tee-adult-large-01', async h => {
+      asked.push(h);
+      return live;
+    });
+    assert.equal(res.status, 200);
+    noStore(res);
+    assert.deepEqual(await res.json(), live);
+    assert.deepEqual(asked, ['tie-dye-tee-adult-large-01']);
+  });
+
+  await checkAsync('availability route: invalid handle → 400 without asking Shopify', async () => {
+    for (const h of ['../x', '', 'a b', 'x'.repeat(300)]) {
+      let asked = false;
+      const res = await handleAvailabilityRequest(h, async () => {
+        asked = true;
+        return live;
+      });
+      assert.equal(res.status, 400, h);
+      noStore(res);
+      assert.equal(asked, false);
+    }
+  });
+
+  await checkAsync('availability route: unknown product → 404, no-store', async () => {
+    const res = await handleAvailabilityRequest('gone', async () => null);
+    assert.equal(res.status, 404);
+    noStore(res);
+  });
+
+  await checkAsync(
+    'availability route: Shopify failure → 502, no-store (PDP keeps its flags)',
+    async () => {
+      const orig = console.error;
+      console.error = () => {};
+      try {
+        const res = await handleAvailabilityRequest('tee', async () => {
+          throw new Error('boom');
+        });
+        assert.equal(res.status, 502);
+        noStore(res);
+      } finally {
+        console.error = orig;
+      }
+    }
+  );
+}
+
+webhookChecks()
+  .then(availabilityRouteChecks)
+  .then(() => {
+    console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing check(s)`);
+    process.exit(failures === 0 ? 0 : 1);
+  });
