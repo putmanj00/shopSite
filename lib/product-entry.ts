@@ -120,13 +120,14 @@ export function isOneOfOne(entry: ProductEntry): boolean {
 }
 
 /**
- * Sold copy (fix 9, Dec 14 brief). Every piece is one of a kind, so a sold piece
- * keeps its page and says "Found a home" — no restock promise, no stock counts.
+ * Sold copy. Plain "Sold" (James, 2026-12-29; replaced "Sold" from the
+ * Dec 14 brief). A sold piece keeps its page and leaves the shop grids for /sold;
+ * no restock promise, no stock counts.
  * The site learns a piece sold from Shopify: inventory is tracked (qty 1, deny
  * overselling), so the variant's availableForSale flips to false at checkout and
  * the page picks it up on the next ISR revalidate.
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function soldStateLabel(_entry: ProductEntry): string {
-  return 'Found a home';
+  return 'Sold';
 }

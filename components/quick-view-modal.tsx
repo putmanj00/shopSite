@@ -14,28 +14,14 @@ import AddToCartButton from './add-to-cart-button';
 import WishlistButton from './wishlist-button';
 
 // Inner component that handles state - resets when product changes via key
-function QuickViewContent({
-  product,
-  onClose,
-}: {
-  product: ShopifyProduct;
-  onClose: () => void;
-}) {
+function QuickViewContent({ product, onClose }: { product: ShopifyProduct; onClose: () => void }) {
   const modalRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<Element | null>(null);
 
-  const variants = useMemo(
-    () => product.variants.edges.map((edge) => edge.node),
-    [product]
-  );
-  const images = useMemo(
-    () => product.images.edges.map((edge) => edge.node),
-    [product]
-  );
+  const variants = useMemo(() => product.variants.edges.map(edge => edge.node), [product]);
+  const images = useMemo(() => product.images.edges.map(edge => edge.node), [product]);
 
-  const [selectedVariant, setSelectedVariant] = useState<ShopifyProductVariant>(
-    variants[0]
-  );
+  const [selectedVariant, setSelectedVariant] = useState<ShopifyProductVariant>(variants[0]);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const entry = parseEntry(product);
 
@@ -114,8 +100,18 @@ function QuickViewContent({
           className="absolute right-4 top-4 z-10 p-2 rounded-full bg-parchment/90 hover:bg-parchment shadow-md transition-colors"
           aria-label="Close quick view"
         >
-          <svg className="w-5 h-5 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          <svg
+            className="w-5 h-5 text-forest"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
           </svg>
         </button>
 
@@ -151,10 +147,11 @@ function QuickViewContent({
                   <button
                     key={index}
                     onClick={() => setSelectedImageIndex(index)}
-                    className={`relative aspect-square rounded-sm overflow-hidden transition-all ${index === selectedImageIndex
+                    className={`relative aspect-square rounded-sm overflow-hidden transition-all ${
+                      index === selectedImageIndex
                         ? 'ring-2 ring-forest ring-offset-1 ring-offset-parchment'
                         : 'ring-1 ring-ink-brown/30 hover:ring-ink-brown/60'
-                      }`}
+                    }`}
                   >
                     <Image
                       src={image.url}
@@ -186,27 +183,30 @@ function QuickViewContent({
               {product.title}
             </h2>
 
-            {/* Price */}
-            <div className="flex items-baseline gap-3 mb-5">
-              <span className="text-2xl font-bold text-terracotta font-heading">
-                {selectedVariant && (
-                  <Price
-                    amount={selectedVariant.price.amount}
-                    currencyCode={selectedVariant.price.currencyCode}
-                  />
-                )}
-              </span>
-              {onSale && compareAtPrice && parseFloat(compareAtPrice.amount) > 0 && (
-                <span className="text-lg text-neutral-600 line-through">
-                  <Price amount={compareAtPrice.amount} currencyCode={compareAtPrice.currencyCode} />
+            {/* Price — none for a sold piece (same rule as the product page). */}
+            {product.availableForSale && (
+              <div className="flex items-baseline gap-3 mb-5">
+                <span className="text-2xl font-bold text-terracotta font-heading">
+                  {selectedVariant && (
+                    <Price
+                      amount={selectedVariant.price.amount}
+                      currencyCode={selectedVariant.price.currencyCode}
+                    />
+                  )}
                 </span>
-              )}
-            </div>
+                {onSale && compareAtPrice && parseFloat(compareAtPrice.amount) > 0 && (
+                  <span className="text-lg text-neutral-600 line-through">
+                    <Price
+                      amount={compareAtPrice.amount}
+                      currencyCode={compareAtPrice.currencyCode}
+                    />
+                  </span>
+                )}
+              </div>
+            )}
 
             {/* Description */}
-            <p className="text-earth leading-relaxed mb-6 line-clamp-3">
-              {product.description}
-            </p>
+            <p className="text-earth leading-relaxed mb-6 line-clamp-3">{product.description}</p>
 
             {/* Variant Selector */}
             {variants.length > 1 && selectedVariant && (
@@ -236,10 +236,7 @@ function QuickViewContent({
               {/* Wishlist and View Details */}
               <div className="flex gap-3 items-center">
                 {/* Small circular wishlist icon button — no flex-1 so it stays its natural size */}
-                <WishlistButton
-                  product={product}
-                  className="flex-none"
-                />
+                <WishlistButton product={product} className="flex-none" />
                 <Button
                   href={`/products/${product.handle}`}
                   onClick={onClose}
@@ -263,11 +260,5 @@ export default function QuickViewModal() {
 
   if (!isOpen || !product) return null;
 
-  return (
-    <QuickViewContent
-      key={product.id}
-      product={product}
-      onClose={closeQuickView}
-    />
-  );
+  return <QuickViewContent key={product.id} product={product} onClose={closeQuickView} />;
 }

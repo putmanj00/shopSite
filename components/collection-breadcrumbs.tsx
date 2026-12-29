@@ -3,6 +3,8 @@ import Link from 'next/link';
 interface CollectionBreadcrumbsProps {
   collectionTitle: string;
   collectionHandle: string;
+  /** Replaces the default Home › Shop all › collection trail (e.g. the sold pages). */
+  crumbs?: { name: string; href: string }[];
 }
 
 /**
@@ -12,8 +14,9 @@ interface CollectionBreadcrumbsProps {
 export default function CollectionBreadcrumbs({
   collectionTitle,
   collectionHandle,
+  crumbs: customCrumbs,
 }: CollectionBreadcrumbsProps) {
-  const crumbs = [
+  const crumbs = customCrumbs ?? [
     { name: 'Home', href: '/' },
     // Shop all is itself the top of the shop, so it has no parent crumb.
     ...(collectionHandle === 'all' ? [] : [{ name: 'Shop all', href: '/collections/all' }]),

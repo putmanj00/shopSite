@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { searchProducts } from '@/lib/shopify-helpers';
+import { isForSale } from '@/lib/product-filters';
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -11,26 +12,27 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const data = await searchProducts(query, { first: limit });
-    
+    // Sold pieces stay out of search (they live on /sold): over-fetch, then trim.
+    const data = await searchProducts(query, { first: Math.min(Math.max(limit, 1) * 4, 50) });
+
     // Transform formatting for frontend
-    const results = data.products.edges.map(({ node }) => ({
-      id: node.id,
-      handle: node.handle,
-      title: node.title,
-      price: parseFloat(node.priceRange.minVariantPrice.amount),
-      currencyCode: node.priceRange.minVariantPrice.currencyCode,
-      image: node.images.edges[0]?.node?.url || null,
-      imageAlt: node.images.edges[0]?.node?.altText || null,
-      category: node.productType,
-    }));
+    const results = data.products.edges
+      .filter(({ node }) => isForSale(node))
+      .slice(0, limit)
+      .map(({ node }) => ({
+        id: node.id,
+        handle: node.handle,
+        title: node.title,
+        price: parseFloat(node.priceRange.minVariantPrice.amount),
+        currencyCode: node.priceRange.minVariantPrice.currencyCode,
+        image: node.images.edges[0]?.node?.url || null,
+        imageAlt: node.images.edges[0]?.node?.altText || null,
+        category: node.productType,
+      }));
 
     return NextResponse.json({ results });
   } catch (error) {
     console.error('Predictive search error:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch search results' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch search results' }, { status: 500 });
   }
 }

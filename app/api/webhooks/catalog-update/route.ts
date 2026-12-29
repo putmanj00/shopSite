@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 /**
  * Shopify catalog webhooks: products/create, products/update, products/delete
  * and inventory_levels/update. Each purges the cached listings and PDPs so a
- * sold-out piece shows "Found a home" right away instead of after the ISR
+ * sold-out piece shows "Sold" right away instead of after the ISR
  * window (lib/catalog-revalidate.ts). Contract: lib/catalog-webhook.ts.
  *
  * Register in Shopify admin (Settings → Notifications → Webhooks), JSON, same

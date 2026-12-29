@@ -31,11 +31,12 @@ export function isCatalogTopic(topic: string | null | undefined): boolean {
   return !!topic && (CATALOG_TOPICS as readonly string[]).includes(topic);
 }
 
-/** Route patterns that render availability (all products, every collection). */
+/** Route patterns that render availability (home, collections, PDPs, sold pages). */
 export const AVAILABILITY_ROUTES: ReadonlyArray<[string, 'page' | 'layout' | undefined]> = [
   ['/', undefined],
   ['/collections/[handle]', 'page'],
   ['/products/[handle]', 'page'],
+  ['/sold/[[...handle]]', 'page'],
 ];
 
 export function revalidateCatalog(): void {
@@ -57,6 +58,8 @@ export function warmPaths(collectionHandles: string[], productHandles: string[])
   return [
     '/',
     ...[...collections].map(h => `/collections/${h}`),
+    '/sold',
+    ...[...collections].filter(h => h !== 'all').map(h => `/sold/${h}`),
     ...[...products].map(h => `/products/${h}`),
   ];
 }

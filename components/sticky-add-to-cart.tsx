@@ -65,7 +65,8 @@ export default function StickyAddToCart({
     };
   }, []);
 
-  if (!ORDERS_OPEN) return null;
+  // Nothing to buy: no bar (and no price) for a sold piece.
+  if (!ORDERS_OPEN || !selectedVariant.availableForSale) return null;
 
   const price = selectedVariant.price;
   const compareAtPrice = selectedVariant.compareAtPrice;

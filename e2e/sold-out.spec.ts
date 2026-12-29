@@ -2,63 +2,90 @@ import type { Page, APIRequestContext } from 'playwright/test';
 import { test, expect } from './support/test';
 import { TEST_PRODUCT_HANDLE } from './support/shopify-test-product';
 
-// A sold-out piece stays on the site as "Found a home": on the listing (no
-// price) and on its page (status line + disabled add-to-cart, main and
-// sticky). Two layers:
+// Sold pieces (James, 2026-12-29, option C): they leave the shop grids, are
+// listed on /sold with the label "Sold" and no price, and each keeps its own
+// product page (status "Sold", no price, add-to-cart off, link to what is for
+// sale). Two layers:
 //
-//   1. A known sold-out fixture. CI store: ci-sold-out-product (permanent,
-//      see support/shopify-test-product.ts). Prod smoke: set
-//      E2E_SOLD_OUT_HANDLE to a piece that has found a home.
+//   1. A known sold piece. CI store: ci-sold-out-product (permanent, see
+//      support/shopify-test-product.ts). Prod smoke: set E2E_SOLD_OUT_HANDLE.
 //   2. Drift: ask Shopify's Storefront API which products are NOT
-//      availableForSale and check the site agrees, including the server HTML
-//      (the cached copy), so a stale ISR page claiming "Available" fails.
-//      Needs Storefront credentials in env (CI has them; prod smoke gets
-//      them from repo secrets).
+//      availableForSale and check the site agrees, including the served HTML
+//      (the cached copy), so a stale page claiming "Available" fails.
+//      Needs Storefront credentials in env (CI has them; prod smoke gets them
+//      from repo secrets).
 
 // Deployed targets (BASE_URL) have no CI fixture; they must name their own.
 const SOLD_OUT_HANDLE =
   process.env.E2E_SOLD_OUT_HANDLE || (process.env.BASE_URL ? '' : 'ci-sold-out-product');
 const DRIFT_SAMPLE = 6;
 
-async function findCard(page: Page, handle: string) {
-  // The grid is paged client-side (12 per page): walk pages until the card shows.
+/** Walk a paged grid (12 per page, paged client-side), page by page. */
+async function* gridPages(page: Page, path: string) {
   for (let n = 1; n <= 40; n++) {
-    await page.goto(`/collections/all?page=${n}`);
+    await page.goto(`${path}?page=${n}`);
     const grid = page.getByRole('list', { name: 'Products' });
     await expect(grid.getByRole('listitem').first()).toBeVisible();
+    yield grid;
+    const next = page.getByRole('button', { name: 'Go to next page' });
+    if (!(await next.isVisible()) || (await next.isDisabled())) return;
+  }
+}
+
+async function gridHandles(page: Page, path: string): Promise<Set<string>> {
+  const handles = new Set<string>();
+  for await (const grid of gridPages(page, path)) {
+    const hrefs = await grid
+      .locator('article a[href^="/products/"]')
+      .evaluateAll(as => as.map(a => a.getAttribute('href') ?? ''));
+    hrefs.forEach(h => handles.add(h.replace('/products/', '')));
+  }
+  return handles;
+}
+
+async function findSoldCard(page: Page, handle: string) {
+  for await (const grid of gridPages(page, '/sold')) {
     const card = grid.locator('article', { has: page.locator(`a[href="/products/${handle}"]`) });
     if ((await card.count()) > 0) return card.first();
-    const next = page.getByRole('button', { name: 'Go to next page' });
-    if (!(await next.isVisible()) || (await next.isDisabled())) break;
   }
-  throw new Error(`no listing card for ${handle} on /collections/all`);
+  throw new Error(`no card for ${handle} on /sold`);
 }
 
-async function expectPdpSoldOut(page: Page, handle: string) {
+async function expectPdpSold(page: Page, handle: string) {
   await page.goto(`/products/${handle}`);
   const status = page.getByTestId('stock-status');
-  await expect(status).toHaveText(/Found a home/);
-  await expect(status).not.toHaveText(/Available/);
+  await expect(status).toHaveText('Sold');
   const main = page.locator('#main-add-to-cart');
   await expect(main).toBeDisabled();
-  await expect(main).toHaveText('Found a home');
+  await expect(main).toHaveText('Sold');
   // Sticky bar (phones) and any other add button on the page: none may be live.
   await expect(page.getByRole('button', { name: 'Add to Cart' })).toHaveCount(0);
+  // No price for a sold piece, and a way on to what is for sale.
+  await expect(page.getByTestId('product-info')).not.toContainText('$');
+  await expect(page.getByTestId('shop-available')).toBeVisible();
 }
 
-test.describe('sold-out piece', { tag: '@smoke' }, () => {
+test.describe('sold piece', { tag: '@smoke' }, () => {
   test.beforeEach(() => {
-    test.skip(!SOLD_OUT_HANDLE, 'Set E2E_SOLD_OUT_HANDLE to a sold-out product on this target');
+    test.skip(!SOLD_OUT_HANDLE, 'Set E2E_SOLD_OUT_HANDLE to a sold product on this target');
   });
 
-  test('listing card says "Found a home" and shows no price', async ({ page }) => {
-    const card = await findCard(page, SOLD_OUT_HANDLE);
-    await expect(card).toContainText(/Found a home/i);
+  test('is not in the shop grid, which links to the sold pieces', async ({ page }) => {
+    const handles = await gridHandles(page, '/collections/all');
+    expect(handles.size).toBeGreaterThan(0);
+    expect([...handles]).not.toContain(SOLD_OUT_HANDLE);
+    await expect(page.getByTestId('sold-link')).toHaveAttribute('href', '/sold');
+  });
+
+  test('is on /sold, labelled "Sold" with no price', async ({ page }) => {
+    const card = await findSoldCard(page, SOLD_OUT_HANDLE);
+    await expect(card).toContainText('Sold');
     await expect(card).not.toContainText('$');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sold pieces');
   });
 
-  test('product page says "Found a home" with add-to-cart disabled', async ({ page }) => {
-    await expectPdpSoldOut(page, SOLD_OUT_HANDLE);
+  test('keeps its product page: "Sold", no price, add-to-cart off', async ({ page }) => {
+    await expectPdpSold(page, SOLD_OUT_HANDLE);
   });
 });
 
@@ -94,7 +121,7 @@ test.describe('Shopify availability matches the site', { tag: '@smoke' }, () => 
     test.skip(!storefrontEnv(), 'Storefront credentials not in env; drift check needs them');
   });
 
-  test('every sold-out product is "Found a home" in the served HTML and on the page', async ({
+  test('every sold product shows Sold in the served HTML and on the page', async ({
     page,
     request,
   }) => {
@@ -102,6 +129,13 @@ test.describe('Shopify availability matches the site', { tag: '@smoke' }, () => 
     const handles = (await soldOutHandles(request)).slice(0, DRIFT_SAMPLE);
     // The CI store always has ci-sold-out-product, so an empty list is a broken query, not a pass.
     expect(handles.length, 'Shopify reported no sold-out products').toBeGreaterThan(0);
+
+    // None of them may be offered in the shop grid.
+    const shop = await gridHandles(page, '/collections/all');
+    expect(
+      handles.filter(h => shop.has(h)),
+      'sold pieces listed in the shop'
+    ).toEqual([]);
 
     for (const handle of handles) {
       // Served HTML = the cached copy. ISR may hand out one stale copy while it
@@ -122,7 +156,7 @@ test.describe('Shopify availability matches the site', { tag: '@smoke' }, () => 
           }
         )
         .toBe('ok');
-      await expectPdpSoldOut(page, handle);
+      await expectPdpSold(page, handle);
     }
   });
 });
@@ -130,12 +164,12 @@ test.describe('Shopify availability matches the site', { tag: '@smoke' }, () => 
 // A cached PDP rendered while the piece was for sale must turn itself off when
 // Shopify's live answer says it sold. The live answer is stubbed so an
 // in-stock fixture can stand in for a stale page. CI store only (not @smoke).
-test('stale "available" page turns sold out when the live check says so', async ({ page }) => {
+test('stale "available" page turns to Sold when the live check says so', async ({ page }) => {
   await page.route(`**/api/availability/${TEST_PRODUCT_HANDLE}`, route =>
     route.fulfill({
       json: { availableForSale: false, variants: {} },
       headers: { 'cache-control': 'no-store' },
     })
   );
-  await expectPdpSoldOut(page, TEST_PRODUCT_HANDLE);
+  await expectPdpSold(page, TEST_PRODUCT_HANDLE);
 });

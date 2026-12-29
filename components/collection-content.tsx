@@ -39,11 +39,14 @@ interface CollectionContentProps {
     page?: string;
     [key: string]: string | undefined;
   };
+  /** Breadcrumb trail override, for pages that reuse the grid (app/sold). */
+  crumbs?: { name: string; href: string }[];
 }
 
 export default function CollectionContent({
   collection,
   searchParams,
+  crumbs,
 }: CollectionContentProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -325,7 +328,7 @@ export default function CollectionContent({
   if (!collection.products.edges.some(({ node }) => isShowableProduct(node))) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <CollectionBreadcrumbs collectionTitle={collection.title} collectionHandle={collection.handle} />
+        <CollectionBreadcrumbs collectionTitle={collection.title} collectionHandle={collection.handle} crumbs={crumbs} />
         <EmptyCollection title={collection.title} handle={collection.handle} />
       </div>
     );
@@ -348,6 +351,7 @@ export default function CollectionContent({
       <CollectionBreadcrumbs
         collectionTitle={collection.title}
         collectionHandle={collection.handle}
+        crumbs={crumbs}
       />
 
       {/* Search and Controls Bar */}

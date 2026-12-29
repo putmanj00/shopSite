@@ -98,7 +98,7 @@ check('blank text values collapse to null', () => {
   assert.equal(e.maker, null);
 });
 
-check('soldStateLabel is "Found a home" for every sold piece (fix 9)', () => {
+check('soldStateLabel is "Sold" for every sold piece (fix 9)', () => {
   // Every piece is one of a kind: no restock promise, no stock wording.
   for (const fields of [
     [mf('edition', 'small_run')],
@@ -106,7 +106,7 @@ check('soldStateLabel is "Found a home" for every sold piece (fix 9)', () => {
     [mf('edition', 'limited')],
     undefined,
   ]) {
-    assert.equal(soldStateLabel(parseEntry(product(fields))), 'Found a home');
+    assert.equal(soldStateLabel(parseEntry(product(fields))), 'Sold');
   }
 });
 

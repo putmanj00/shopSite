@@ -17,6 +17,8 @@ import ProductInfo from '../components/product-info';
 import AddToCartButton from '../components/add-to-cart-button';
 import { CurrencyProvider } from '../lib/currency-context';
 import { applyLiveAvailability } from '../lib/live-availability';
+import { splitBySale, isForSale } from '../lib/product-filters';
+import { soldStateLabel, parseEntry } from '../lib/product-entry';
 import {
   isCatalogTopic,
   warmPaths,
@@ -82,9 +84,9 @@ const text = (markup: string) => markup.replace(/<[^>]+>/g, ' ').replace(/\s+/g,
 
 // --- Listing card ------------------------------------------------------------
 
-check('listing card: sold-out product says "Found a home" and hides the price', () => {
+check('listing card: sold-out product says "Sold" and hides the price', () => {
   const t = text(html(createElement(ProductCard, { product: product(false) })));
-  assert.match(t, /Found a home/);
+  assert.match(t, /Sold/);
   assert.doesNotMatch(t, /\$35\.00/);
   assert.doesNotMatch(t, /\bAvailable\b/);
 });
@@ -92,15 +94,15 @@ check('listing card: sold-out product says "Found a home" and hides the price', 
 check('listing card: available product shows its price, no sold label', () => {
   const t = text(html(createElement(ProductCard, { product: product(true) })));
   assert.match(t, /\$35\.00/);
-  assert.doesNotMatch(t, /Found a home/);
+  assert.doesNotMatch(t, /Sold/);
 });
 
 // --- Product page ------------------------------------------------------------
 
-check('PDP: sold-out product shows "Found a home", never "Available"', () => {
+check('PDP: sold-out product shows "Sold", never "Available"', () => {
   const markup = html(createElement(ProductInfo, { product: product(false) }));
   const status = markup.match(/data-testid="stock-status">(.*?)<\/div><\/div>/)?.[1] ?? '';
-  assert.match(text(status), /Found a home/);
+  assert.match(text(status), /Sold/);
   assert.doesNotMatch(text(markup), /Available · one of one|\bAvailable\b/);
   assert.doesNotMatch(text(markup), /Add to Cart/);
 });
@@ -109,19 +111,55 @@ check('PDP: every add-to-cart button is disabled for a sold-out product', () => 
   const markup = html(createElement(ProductInfo, { product: product(false) }));
   const buttons = [...markup.matchAll(/<button[^>]*>.*?<\/button>/g)]
     .map(m => m[0])
-    .filter(b => /Found a home|Add to Cart/.test(b));
+    .filter(b => /Sold|Add to Cart/.test(b));
   assert.ok(buttons.length >= 1, 'expected at least the main add-to-cart button');
   for (const b of buttons) {
     assert.match(b, /\sdisabled(=""|\s|>)/, `button not disabled: ${b.slice(0, 120)}`);
   }
 });
 
-check('add-to-cart button: sold-out variant is disabled and labelled "Found a home"', () => {
+check('add-to-cart button: sold-out variant is disabled and labelled "Sold"', () => {
   const markup = html(
-    createElement(AddToCartButton, { variant: variant('v', false), soldLabel: 'Found a home' })
+    createElement(AddToCartButton, { variant: variant('v', false), soldLabel: 'Sold' })
   );
   assert.match(markup, /\sdisabled/);
-  assert.match(text(markup), /Found a home/);
+  assert.match(text(markup), /Sold/);
+});
+
+check('PDP: sold piece shows no price and links to what is for sale', () => {
+  const markup = html(createElement(ProductInfo, { product: product(false) }));
+  assert.doesNotMatch(text(markup), /\$35\.00/);
+  assert.match(markup, /data-testid="shop-available"[^>]*>Shop available Tie-Dye</);
+  assert.match(markup, /href="\/collections\/all\?type=Tie-Dye"/);
+});
+
+check('PDP: available piece keeps its price and has no sold link', () => {
+  const markup = html(createElement(ProductInfo, { product: product(true) }));
+  assert.match(text(markup), /\$35\.00/);
+  assert.doesNotMatch(markup, /shop-available/);
+});
+
+check('label: sold pieces say exactly "Sold"', () => {
+  assert.equal(soldStateLabel(parseEntry(product(false))), 'Sold');
+});
+
+// --- Shop grids vs /sold -----------------------------------------------------
+
+check('splitBySale: sold pieces leave the shop list, order kept', () => {
+  const a = product(true);
+  const b = { ...product(false), id: 'b' } as ShopifyProduct;
+  const c = { ...product(true), id: 'c' } as ShopifyProduct;
+  const { forSale, sold } = splitBySale([a, b, c]);
+  assert.deepEqual(
+    forSale.map(p => p.id),
+    [a.id, 'c']
+  );
+  assert.deepEqual(
+    sold.map(p => p.id),
+    ['b']
+  );
+  assert.equal(isForSale(b), false);
+  assert.equal(isForSale({ availableForSale: undefined as unknown as boolean }), false);
 });
 
 // --- Live overlay (stale cached page vs Shopify) -----------------------------
@@ -172,16 +210,23 @@ check('catalog topics: inventory and product events purge; others do not', () =>
     assert.ok(!isCatalogTopic(t), String(t));
 });
 
-check('purge covers home, every collection and every PDP route', () => {
+check('purge covers home, collections, PDPs and the sold pages', () => {
   const routes = AVAILABILITY_ROUTES.map(([p]) => p);
-  assert.deepEqual(routes.sort(), ['/', '/collections/[handle]', '/products/[handle]']);
+  assert.deepEqual(routes.sort(), [
+    '/',
+    '/collections/[handle]',
+    '/products/[handle]',
+    '/sold/[[...handle]]',
+  ]);
 });
 
-check('warm paths: home + all + collections + named PDPs, deduped, junk dropped', () => {
+check('warm paths: home, collections, sold pages, named PDPs; deduped, junk dropped', () => {
   assert.deepEqual(warmPaths(['tie-dye', 'all', '../x'], ['tee-01', 'tee-01', 'bad handle']), [
     '/',
     '/collections/all',
     '/collections/tie-dye',
+    '/sold',
+    '/sold/tie-dye',
     '/products/tee-01',
   ]);
 });
