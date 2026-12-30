@@ -6,6 +6,8 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {
+  APPAREL_SIZE_ORDER,
+  TIE_DYE_GARMENTS,
   availableFilterConfig,
   nextCollectionQuery,
   productFacets,
@@ -95,7 +97,7 @@ assert.deepEqual(
 // 6. Pre-added options for future batches exist with these exact tag values, and a
 // product tagged with one makes that option appear (so new batches need tags only, no PR).
 const preAdded: [string, string, string[]][] = [
-  ['tie-dye', 'size', ['2t', '3t', 'youth-s', 'youth-m', 'youth-l', 'youth-xl']],
+  ['tie-dye', 'size', ['2t', '3t', '4t', '5t', 'youth-s', 'youth-m', 'youth-l', 'youth-xl']],
   ['tie-dye', 'garment', ['tee', 'onesie', 'long-sleeve', 'long-sleeve-crop-top', 'sweatshirt',
     'hoodie', 'dress', 'pants', 'handkerchief', 'tapestry']],
   ['jewelry', 'stone', ['clear-quartz', 'carnelian', 'aventurine', 'lapis-lazuli', 'sodalite',
@@ -110,6 +112,39 @@ for (const [collection, group, values] of preAdded) {
     assert.deepEqual(shown, [v], `${collection} ${group}:${v} should be offered when a product has it`);
     assert.ok(productMatchesFilters(tags, { [group]: [v] }), `${group}:${v} matches`);
   }
+}
+
+// 7. Kids' sizes: one size order, kept apart from adult, and the photo tool can only
+// write tags the site knows (scripts/photos/wf_photos.py PROFILES / YOUTH_CODES / TODDLER_CODES).
+assert.deepEqual([...APPAREL_SIZE_ORDER], [
+  '0-3m', '3-6m', '6-9m', '12m', '18m', '24m',
+  '2t', '3t', '4t', '5t',
+  'youth-s', 'youth-m', 'youth-l', 'youth-xl',
+  'xs', 's', 'm', 'l', 'xl', '2xl', '3xl',
+], 'size order: baby, toddler, youth, adult — each smallest first');
+assert.equal(productMatchesFilters(['garment:tee', 'size:youth-s'], { size: ['s'] }), false, 'adult S never shows a youth S tee');
+assert.equal(productMatchesFilters(['garment:tee', 'size:s'], { size: ['youth-s'] }), false, 'youth S never shows an adult S tee');
+assert.equal(productMatchesFilters(['garment:tee', 'size:4t'], { size: ['4t'], garment: ['tee'] }), true);
+assert.deepEqual(productFacets(['garment:tee', 'size:youth-m'], 'Tie-Dye').map((f) => f.label), ['Youth M', 'T-Shirt']);
+assert.deepEqual(productFacets(['garment:tee', 'size:5t'], 'Tie-Dye').map((f) => f.label), ['5T', 'T-Shirt']);
+assert.deepEqual(productFacets(['garment:dress', 'size:m'], 'Tie-Dye').map((f) => f.label), ['Medium', 'Dress']);
+assert.deepEqual(productFacets(['garment:tapestry'], 'Tie-Dye').map((f) => f.label), ['Tapestry']);
+{
+  const py = readFileSync('scripts/photos/wf_photos.py', 'utf8');
+  const profiles = py.slice(py.indexOf('PROFILES = {'), py.indexOf('TYPE_FOLDERS = {'));
+  const keys = [...profiles.matchAll(/^    '([a-z-]+)': dict\(/gm)].map((m) => m[1]);
+  assert.ok(keys.length >= 9, `found photo profiles: ${keys}`);
+  const block = (name: string) => profiles.slice(profiles.indexOf(`'${name}': dict(`)).split(/\n    '[a-z-]+': dict\(/)[0];
+  for (const k of keys) {
+    const garment = block(k).match(/tag='([a-z-]+)'/)?.[1] ?? k;
+    assert.ok(TIE_DYE_GARMENTS.includes(garment), `photo profile ${k} writes garment:${garment}, which the site has no filter for`);
+  }
+  const codes = (name: string) => [...(py.match(new RegExp(`${name} = \\(([^)]*)\\)`))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const youth = codes('YOUTH_CODES').map((c) => `youth-${c.toLowerCase()}`);
+  const toddler = codes('TODDLER_CODES').map((c) => c.toLowerCase());
+  assert.deepEqual(youth, ['youth-s', 'youth-m', 'youth-l', 'youth-xl']);
+  assert.deepEqual(toddler, ['2t', '3t', '4t', '5t']);
+  for (const v of [...youth, ...toddler]) assert.ok(APPAREL_SIZE_ORDER.includes(v), `photo tool size ${v} missing from the site`);
 }
 
 // Collection query: one URL per change, so a price range keeps both ends.

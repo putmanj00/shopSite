@@ -20,7 +20,7 @@ interface CategoryFilterPanelProps {
 
 /**
  * Category-specific filter panel with collapsible sections.
- * Apparel size sections render as compact grouped grids (Adult / Youth / Infant & Toddler);
+ * Apparel size sections render as compact grouped grids (Adult / Youth / Toddler / Baby);
  * all other sections render as clean vertical checkbox lists.
  */
 export default function CategoryFilterPanel({

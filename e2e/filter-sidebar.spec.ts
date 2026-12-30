@@ -8,7 +8,7 @@ import { test, expect } from './support/test';
 //  - When the sidebar content exceeds the viewport height, it scrolls
 //    independently without scrolling the page.
 //  - Apparel Size sections render a compact grouped grid (Adult / Youth /
-//    Infant & Toddler) backed by accessible native checkboxes.
+//    Toddler / Baby) backed by accessible native checkboxes.
 //  - Active selections stay visible as removable filter chips above the product
 //    grid and count badges on collapsed headers; Clear all resets selections.
 //  - MobileFilterDrawer renders the shared panel without sticky positioning or

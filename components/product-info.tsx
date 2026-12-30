@@ -16,6 +16,7 @@ import ProductProvenance from '@/components/product-provenance';
 import AddToCartButton from '@/components/add-to-cart-button';
 import WishlistButton from '@/components/wishlist-button';
 import SizeGuideModal from '@/components/size-guide-modal';
+import { hasKidsSize } from '@/lib/shirt-measurements';
 import SocialShareButtons from '@/components/social-share-buttons';
 import StickyAddToCart from '@/components/sticky-add-to-cart';
 
@@ -49,7 +50,9 @@ export default function ProductInfo({ product }: ProductInfoProps) {
 
   // Determine if this product type should show size guide
   const productType = product.productType?.toLowerCase() || '';
+  // The size guide is an adult chart: never on youth, toddler or baby sizes.
   const showSizeGuideButton =
+    !hasKidsSize(product.tags) && (
     productType.includes('apparel') ||
     productType.includes('clothing') ||
     productType.includes('tie-dye') ||
@@ -57,7 +60,7 @@ export default function ProductInfo({ product }: ProductInfoProps) {
     productType.includes('hoodie') ||
     productType.includes('jewelry') ||
     productType.includes('ring') ||
-    productType.includes('bracelet');
+    productType.includes('bracelet'));
 
   const price = selectedVariant.price;
   const compareAtPrice = selectedVariant.compareAtPrice;

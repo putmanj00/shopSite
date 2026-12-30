@@ -146,20 +146,131 @@ class ProfileTest(TmpTree):
         self.assertTrue(os.path.exists(os.path.join(self.repo, 'catalog', 'images', 'tie-dye-tee-adult-small-09', '03.jpg')))
 
 
+class KidsAndNewGarmentsTest(TmpTree):
+    """Youth/toddler tees, rayon dresses, tapestries and hoodies: tags the site filters know, titles, handles."""
+
+    # Every size: tag value the site must have as a tie-dye size option (scripts/category-filters.test.ts
+    # checks catalog tags against lib/category-filters.ts, so a size missing there fails CI).
+    CASES = [  # folder, garment (None = inferred), handle, title, Size option, tags
+        ('New/Tie-Dye/YOUTH T-SHIRTS/YOUTH SMALL', None, 'tie-dye-tee-youth-small-01',
+         'Tie-Dye Tee No. 01 · Youth Small', 'Youth S', 'garment:tee|size:youth-s'),
+        ('New/Tie-Dye/YOUTH T-SHIRTS/YOUTH MEDIUM', None, 'tie-dye-tee-youth-medium-01',
+         'Tie-Dye Tee No. 01 · Youth Medium', 'Youth M', 'garment:tee|size:youth-m'),
+        ('New/Tie-Dye/YOUTH T-SHIRTS/YOUTH LARGE', None, 'tie-dye-tee-youth-large-01',
+         'Tie-Dye Tee No. 01 · Youth Large', 'Youth L', 'garment:tee|size:youth-l'),
+        ('New/Tie-Dye/YOUTH T-SHIRTS/YOUTH XL', None, 'tie-dye-tee-youth-x-large-01',
+         'Tie-Dye Tee No. 01 · Youth X-Large', 'Youth XL', 'garment:tee|size:youth-xl'),
+        ('New/Tie-Dye/TODDLER T-SHIRTS/TODDLER 2T', None, 'tie-dye-tee-toddler-2t-01',
+         'Tie-Dye Tee No. 01 · Toddler 2T', '2T', 'garment:tee|size:2t'),
+        ('New/Tie-Dye/TODDLER T-SHIRTS/TODDLER 3T', None, 'tie-dye-tee-toddler-3t-01',
+         'Tie-Dye Tee No. 01 · Toddler 3T', '3T', 'garment:tee|size:3t'),
+        ('New/Tie-Dye/TODDLER T-SHIRTS/TODDLER 4T', None, 'tie-dye-tee-toddler-4t-01',
+         'Tie-Dye Tee No. 01 · Toddler 4T', '4T', 'garment:tee|size:4t'),
+        ('New/Tie-Dye/TODDLER T-SHIRTS/TODDLER 5T', None, 'tie-dye-tee-toddler-5t-01',
+         'Tie-Dye Tee No. 01 · Toddler 5T', '5T', 'garment:tee|size:5t'),
+        ('New/Tie-Dye/RAYON DRESSES/MEDIUM', None, 'tie-dye-rayon-dress-medium-01',
+         'Tie-Dye Rayon Dress No. 01 · Medium', 'M', 'garment:dress|size:m'),
+        ('New/Tie-Dye/RAYON DRESSES/YOUTH LARGE', None, 'tie-dye-rayon-dress-youth-large-01',
+         'Tie-Dye Rayon Dress No. 01 · Youth Large', 'Youth L', 'garment:dress|size:youth-l'),
+        ('New/Tie-Dye/TAPESTRIES', None, 'tie-dye-tapestry-01', 'Tie-Dye Tapestry No. 01', '', 'garment:tapestry'),
+        ('New/Tie-Dye/HOODIES/ADULT XL', None, 'tie-dye-hoodie-adult-x-large-01',
+         'Tie-Dye Hoodie No. 01 · Adult X-Large', 'XL', 'garment:hoodie|size:xl'),
+        ('New/Tie-Dye/YOUTH HOODIES/YOUTH SMALL', None, 'tie-dye-hoodie-youth-small-01',
+         'Tie-Dye Hoodie No. 01 · Youth Small', 'Youth S', 'garment:hoodie|size:youth-s'),
+    ]
+
+    def test_rows_for_each_new_folder(self):
+        for folder, garment, handle, title, option, tags in self.CASES:
+            with self.subTest(folder):
+                self.edited(folder)
+                g = wf_photos.garment_for(folder, garment)
+                (_, h), = wf_photos.catalog(folder, price=30, weight_oz=6, garment=g)
+                r = self.rows(self.prod)[-1]
+                self.assertEqual((h, r['title'], r['sizes'], r['tags']), (handle, title, option, tags))
+                self.assertNotIn('{', r['description'])
+                self.assertTrue(r['description'].startswith('One-of-a-kind hand-dyed '), r['description'])
+
+    def test_kids_descriptions(self):
+        self.edited('YOUTH T-SHIRTS/YOUTH SMALL')
+        self.edited('TODDLER T-SHIRTS/TODDLER 4T')
+        wf_photos.catalog('YOUTH T-SHIRTS/YOUTH SMALL', price=30, weight_oz=6, garment='youth-tee')
+        wf_photos.catalog('TODDLER T-SHIRTS/TODDLER 4T', price=30, weight_oz=6, garment='toddler-tee')
+        youth, toddler = self.rows(self.prod)[-2:]
+        self.assertTrue(youth['description'].startswith('One-of-a-kind hand-dyed tee, youth small. '))
+        self.assertTrue(toddler['description'].startswith('One-of-a-kind hand-dyed toddler tee, size 4T. '))
+        alts = [a['alt'] for a in self.rows(self.alt) if a['handle'] == 'tie-dye-tee-toddler-4t-01']
+        self.assertEqual(alts[1], 'Back of tie-dye toddler tee No. 01, laid flat on a wood table')
+
+    def test_numbers_per_size_never_mix_with_adult(self):
+        # fixture has tie-dye-tee-adult-small-07; youth small must start its own count at 01
+        self.edited('YOUTH T-SHIRTS/YOUTH SMALL', n=2)
+        added = wf_photos.catalog('YOUTH T-SHIRTS/YOUTH SMALL', price=30, weight_oz=6, garment='youth-tee')
+        self.assertEqual([h for _, h in added], ['tie-dye-tee-youth-small-01', 'tie-dye-tee-youth-small-02'])
+
+    def test_wrong_size_kind_refused(self):
+        for folder, garment in [('YOUTH T-SHIRTS/YOUTH SMALL', 'tee'), ('ADULT T-SHIRTS/ADULT SMALL', 'youth-tee'),
+                                ('TODDLER T-SHIRTS/TODDLER 2T', 'youth-tee'), ('ONESIES/0-3 MONTHS', 'toddler-tee'),
+                                ('YOUTH SMALL', None)]:  # no type folder -> tee, and tee refuses a youth size
+            with self.subTest(folder):
+                self.edited(folder)
+                with self.assertRaises(SystemExit):
+                    wf_photos.catalog(folder, price=30, weight_oz=6, garment=wf_photos.garment_for(folder, garment))
+
+    def test_unset_price_refused(self):
+        for folder, garment in [('YOUTH T-SHIRTS/YOUTH SMALL', 'youth-tee'), ('TAPESTRIES', 'tapestry'),
+                                ('RAYON DRESSES/MEDIUM', 'dress'), ('HOODIES/ADULT LARGE', 'hoodie')]:
+            with self.subTest(garment):
+                self.edited(folder)
+                with self.assertRaises(SystemExit):
+                    wf_photos.catalog(folder, garment=garment)
+        self.assertEqual(len(self.rows(self.prod)), 1, 'nothing appended')
+
+    def test_batch_infers_garment_and_takes_price(self):
+        for size in ('TODDLER 2T', 'TODDLER 4T'):
+            os.makedirs(os.path.join(wf_photos.raw_dir('TODDLER T-SHIRTS'), size))
+            self.edited(f'TODDLER T-SHIRTS/{size}')
+        with self.assertRaises(SystemExit):  # no price for toddler tees yet
+            wf_photos.batch('TODDLER T-SHIRTS', None, 'catalog')
+        wf_photos.batch('TODDLER T-SHIRTS', None, 'catalog', price=28, weight_oz=5)
+        got = [(r['handle'], r['price'], r['tags']) for r in self.rows(self.prod)[1:]]
+        self.assertEqual(got, [('tie-dye-tee-toddler-2t-01', '28', 'garment:tee|size:2t'),
+                               ('tie-dye-tee-toddler-4t-01', '28', 'garment:tee|size:4t')])
+
+    def test_batch_tapestries_without_size_folders(self):
+        self.edited('TAPESTRIES', n=2)
+        wf_photos.batch('TAPESTRIES', None, 'catalog', price=60, weight_oz=12)
+        self.assertEqual([r['handle'] for r in self.rows(self.prod)[1:]], ['tie-dye-tapestry-01', 'tie-dye-tapestry-02'])
+
+    def test_type_folders_map_to_profiles(self):
+        for folder, want in [('New/Tie-Dye/ADULT T-SHIRTS/ADULT LARGE', 'tee'),
+                             ('New/Tie-Dye/YOUTH T-SHIRTS', 'youth-tee'), ('TODDLER T-SHIRTS/TODDLER 5T', 'toddler-tee'),
+                             ('RAYON DRESSES', 'dress'), ('New/Tie-Dye/TAPESTRIES', 'tapestry'),
+                             ('ADULT LONG SLEEVE /SMALL', 'long-sleeve'), ('LONG SLEEVE CROP TOP /MEDIUM ', 'long-sleeve-crop-top'),
+                             ('ONESIES/12 MONTHS ', 'onesie'), ('HOODIES/ADULT XL', 'hoodie'), ('ADULT SMALL', 'tee')]:
+            self.assertEqual(wf_photos.garment_for(folder), want, folder)
+        self.assertEqual(wf_photos.garment_for('YOUTH T-SHIRTS', 'tee'), 'tee', '--garment wins')
+        self.assertTrue(set(wf_photos.TYPE_FOLDERS.values()) <= set(wf_photos.PROFILES))
+
+
 class ParseSizeTest(unittest.TestCase):
     def test_folder_names(self):
         for name, want in [('ADULT SMALL', ('S', 'Small')), ('ADULT LONG SLEEVE /MEDIUM ', ('M', 'Medium')),
                            ('X/XL', ('XL', 'X-Large')), ('ADULT 2XL', ('2XL', '2X-Large')),
-                           ('ONESIE 0-3 MONTHS', ('0-3M', '0-3 Months')), ('ONESIES/12 MONTHS', ('12M', '12 Months'))]:
+                           ('ONESIE 0-3 MONTHS', ('0-3M', '0-3 Months')), ('ONESIES/12 MONTHS', ('12M', '12 Months')),
+                           ('YOUTH SMALL', ('YOUTH-S', 'Youth Small')), ('YOUTH T-SHIRTS/YOUTH XL', ('YOUTH-XL', 'Youth X-Large')),
+                           ('TODDLER 2T', ('2T', '2T')), ('TODDLER T-SHIRTS/TODDLER 5T', ('5T', '5T')), ('4T', ('4T', '4T'))]:
             self.assertEqual(wf_photos.parse_size(name), want, name)
 
     def test_unknown_exits(self):
-        with self.assertRaises(SystemExit):
-            wf_photos.parse_size('BRACELETS')
+        for name in ('BRACELETS', 'YOUTH 2XL', 'TODDLER 6T', 'TAPESTRIES'):
+            with self.subTest(name), self.assertRaises(SystemExit):
+                wf_photos.parse_size(name)
 
     def test_size_word(self):
         self.assertEqual(wf_photos.size_word('M'), 'Medium')
         self.assertEqual(wf_photos.size_word('6-9M'), '6-9 Months')
+        self.assertEqual(wf_photos.size_word('YOUTH-M'), 'Youth Medium')
+        self.assertEqual(wf_photos.size_word('3T'), '3T')
 
 
 class AppendTest(TmpTree):

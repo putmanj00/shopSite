@@ -71,6 +71,16 @@ jobs:
           npm run test:email-render
           npm run test:sold-out
 
+      # Photo tool (scripts/photos/wf_photos.py): garment profiles, Drive folder names,
+      # size codes -> tags/titles/handles. rembg/onnxruntime are stubbed by the tests.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Photo tool tests (Python)
+        run: |
+          python -m pip install --quiet pillow numpy scipy
+          python scripts/photos/test_wf_photos.py
+
       - name: Build
         run: npm run build
         env:

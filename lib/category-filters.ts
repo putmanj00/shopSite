@@ -36,6 +36,12 @@ export interface CategoryFilterConfig {
 // Values match product tags written as `group:value` (catalog/products.csv `tags`),
 // e.g. size:s, design:guitar, color:rainbow. Options with no products are hidden
 // (availableFilterConfig), so listing future values here is harmless.
+// Size tags: adult sizes are bare (size:s … size:3xl); kids' sizes carry their age
+// band so they never collide with adult ones: youth size:youth-s … size:youth-xl,
+// toddler size:2t … size:5t, baby size:0-3m … size:24m. The size option order below
+// is THE size order (smallest child to largest adult): the filter grid
+// (lib/filter-ui.ts) and the admin saved views (lib/admin-saved-views.ts) follow it.
+// Youth and toddler tees stay garment:tee; the size tag says whose tee it is.
 const tieDyeFilters: CategoryFilterConfig = {
   handle: 'tie-dye',
   name: 'Tie-Dye',
@@ -54,6 +60,8 @@ const tieDyeFilters: CategoryFilterConfig = {
         { value: '24m', label: '24 Months' },
         { value: '2t', label: '2T' },
         { value: '3t', label: '3T' },
+        { value: '4t', label: '4T' },
+        { value: '5t', label: '5T' },
         { value: 'youth-s', label: 'Youth S' },
         { value: 'youth-m', label: 'Youth M' },
         { value: 'youth-l', label: 'Youth L' },
@@ -120,6 +128,14 @@ const tieDyeFilters: CategoryFilterConfig = {
     },
   ],
 };
+
+/** Every apparel size tag value (`size:<value>`), smallest child to largest adult. */
+export const APPAREL_SIZE_ORDER: readonly string[] =
+  tieDyeFilters.filters.find((f) => f.id === 'size')!.options!.map((o) => o.value);
+
+/** Every tie-dye garment tag value (`garment:<value>`). */
+export const TIE_DYE_GARMENTS: readonly string[] =
+  tieDyeFilters.filters.find((f) => f.id === 'garment')!.options!.map((o) => o.value);
 
 // Leather Goods Collection Filters
 const leatherFilters: CategoryFilterConfig = {

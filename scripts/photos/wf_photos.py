@@ -4,7 +4,9 @@
 Drive (phone uploads) -> cut out shirt -> place on wood backdrop -> close-up ->
 upload edited set to Drive -> sort into catalog/images/<handle>/ + CSV rows.
 
-One garment type at a time (--garment tee|long-sleeve|long-sleeve-crop-top|onesie, default tee):
+One garment type at a time. --garment is read from the Drive type folder (TYPE_FOLDERS: ADULT T-SHIRTS
+-> tee, YOUTH T-SHIRTS -> youth-tee, TODDLER T-SHIRTS -> toddler-tee, RAYON DRESSES -> dress,
+TAPESTRIES -> tapestry, HOODIES -> hoodie, ...) or given; profiles: see PROFILES.
 
     wf-photos batch "ADULT LONG SLEEVE " --garment long-sleeve --stage raw      # pull + raw sheets per size
     wf-photos batch "ADULT LONG SLEEVE " --garment long-sleeve --stage edit     # process + edited sheets
@@ -44,46 +46,145 @@ SHIRT_FILL = 0.86
 SIZE_WORDS = {'XS': 'X-Small', 'S': 'Small', 'M': 'Medium', 'L': 'Large', 'XL': 'X-Large', '2XL': '2X-Large', '3XL': '3X-Large'}
 SIZE_NAMES = {'X-SMALL': 'XS', 'XS': 'XS', 'SMALL': 'S', 'S': 'S', 'MEDIUM': 'M', 'M': 'M', 'LARGE': 'L', 'L': 'L',
               'X-LARGE': 'XL', 'XL': 'XL', '2XL': '2XL', 'XXL': '2XL', '2X-LARGE': '2XL', '3XL': '3XL', 'XXXL': '3XL', '3X-LARGE': '3XL'}
+# Kids' sizes the site filter knows (lib/category-filters.ts, lib/filter-ui.ts). A size outside these
+# would make a tag no filter option matches, so the tool refuses it instead.
+YOUTH_CODES = ('S', 'M', 'L', 'XL')
+TODDLER_CODES = ('2T', '3T', '4T', '5T')
 
-# One entry per garment type. Handles: <stem>-<size word slug>-NN. Titles: "<noun> No. NN · <size_label>".
-# desc/size_label take {w} = size word ("Small", "0-3 Months"). short = noun in alt text.
+# Size codes (the products.csv `sizes` column; tag = size:<code lower>):
+#   adult   S, M, L, XL, 2XL, 3XL      tag size:s ...       (unchanged since launch)
+#   youth   YOUTH-S ... YOUTH-XL       tag size:youth-s ...  (kept apart from adult size:s)
+#   toddler 2T, 3T, 4T, 5T             tag size:2t ...       (unambiguous already)
+#   baby    0-3M ... 24M               tag size:0-3m ...
+
+# One entry per garment type. Handles: <stem>-<size word slug>-NN (no size: <stem>-NN).
+# Titles: "<noun> No. NN · <size_label>". size_label/desc take {w} = size word ("Small", "Youth Small",
+# "2T", "0-3 Months"; lower-cased in desc) and {W} = the same word as written. short = noun in alt text.
+# tag = the garment:<tag> value (default: the profile key), so youth and toddler tees stay garment:tee.
+# sizes = size kinds the garment comes in; () = no size (one piece, no Size option, no size: tag).
+# price/weight_oz None = not set yet: catalog refuses until --price/--weight-oz is given (James sets prices).
 # auto_rotate: sleeve-width heuristic (works for tees only). trim: default trim_tails on every photo.
 # Per-photo rotate/trim go in raw/<folder>/overrides.csv instead (see README).
 _EVERY = 'Every {piece} is folded, tied and dyed by hand, so no two come out alike.'
 PROFILES = {
     'tee': dict(stem='tie-dye-tee-adult', noun='Tie-Dye Tee', short='tee', size_label='Adult {w}',
                 desc='One-of-a-kind hand-dyed tee, adult {w}. ' + _EVERY.format(piece='shirt'),
-                price=35, weight_oz=8, auto_rotate=True, trim=True),
+                price=35, weight_oz=8, auto_rotate=True, trim=True, sizes=('adult',)),
+    'youth-tee': dict(stem='tie-dye-tee', noun='Tie-Dye Tee', short='youth tee', size_label='{W}', tag='tee',
+                      desc='One-of-a-kind hand-dyed tee, {w}. ' + _EVERY.format(piece='shirt'),
+                      price=None, weight_oz=None, auto_rotate=True, trim=True, sizes=('youth',)),
+    'toddler-tee': dict(stem='tie-dye-tee-toddler', noun='Tie-Dye Tee', short='toddler tee', size_label='Toddler {W}',
+                        tag='tee', desc='One-of-a-kind hand-dyed toddler tee, size {W}. ' + _EVERY.format(piece='shirt'),
+                        price=None, weight_oz=None, auto_rotate=True, trim=True, sizes=('toddler',)),
     'long-sleeve': dict(stem='tie-dye-long-sleeve-adult', noun='Tie-Dye Long Sleeve', short='long sleeve',
                         size_label='Adult {w}',
                         desc='One-of-a-kind hand-dyed long-sleeve tee, adult {w}. ' + _EVERY.format(piece='piece'),
-                        price=45, weight_oz=10, auto_rotate=False, trim=False),
+                        price=45, weight_oz=10, auto_rotate=False, trim=False, sizes=('adult',)),
     'long-sleeve-crop-top': dict(stem='tie-dye-long-sleeve-crop-top', noun='Tie-Dye Long Sleeve Crop Top',
                                  short='crop top', size_label='{w}',
                                  desc='One-of-a-kind hand-dyed long-sleeve crop top, size {w}. ' + _EVERY.format(piece='piece'),
-                                 price=45, weight_oz=8, auto_rotate=False, trim=False),
+                                 price=45, weight_oz=8, auto_rotate=False, trim=False, sizes=('adult',)),
     'onesie': dict(stem='tie-dye-onesie', noun='Tie-Dye Onesie', short='onesie', size_label='{w}',
                    desc='One-of-a-kind hand-dyed baby onesie, short sleeves, size {w}. ' + _EVERY.format(piece='piece'),
-                   price=20, weight_oz=4, auto_rotate=False, trim=False),
+                   price=20, weight_oz=4, auto_rotate=False, trim=False, sizes=('baby',)),
+    'dress': dict(stem='tie-dye-rayon-dress', noun='Tie-Dye Rayon Dress', short='rayon dress', size_label='{W}',
+                  desc='One-of-a-kind hand-dyed rayon dress, size {w}. ' + _EVERY.format(piece='dress'),
+                  price=None, weight_oz=None, auto_rotate=False, trim=False, sizes=('adult', 'youth')),
+    'tapestry': dict(stem='tie-dye-tapestry', noun='Tie-Dye Tapestry', short='tapestry', size_label=None,
+                     desc='One-of-a-kind hand-dyed tapestry. ' + _EVERY.format(piece='tapestry'),
+                     price=None, weight_oz=None, auto_rotate=False, trim=False, sizes=()),
+    'hoodie': dict(stem='tie-dye-hoodie-adult', noun='Tie-Dye Hoodie', short='hoodie', size_label='Adult {w}',
+                   desc='One-of-a-kind hand-dyed hoodie, adult {w}. ' + _EVERY.format(piece='piece'),
+                   price=None, weight_oz=None, auto_rotate=False, trim=False, sizes=('adult',)),
+    'youth-hoodie': dict(stem='tie-dye-hoodie', noun='Tie-Dye Hoodie', short='youth hoodie', size_label='{W}',
+                         tag='hoodie', desc='One-of-a-kind hand-dyed hoodie, {w}. ' + _EVERY.format(piece='piece'),
+                         price=None, weight_oz=None, auto_rotate=False, trim=False, sizes=('youth',)),
 }
+
+# Drive type folder (New/Tie-Dye/<TYPE>/, or the older root folders) -> profile, so batch needs no --garment.
+TYPE_FOLDERS = {
+    'ADULT T-SHIRTS': 'tee', 'YOUTH T-SHIRTS': 'youth-tee', 'TODDLER T-SHIRTS': 'toddler-tee',
+    'ADULT LONG SLEEVE': 'long-sleeve', 'LONG SLEEVE CROP TOP': 'long-sleeve-crop-top', 'ONESIES': 'onesie',
+    'RAYON DRESSES': 'dress', 'TAPESTRIES': 'tapestry',
+    'HOODIES': 'hoodie', 'ADULT HOODIES': 'hoodie', 'YOUTH HOODIES': 'youth-hoodie',
+}
+
+
+def garment_for(folder, garment=None):
+    """--garment if given, else the profile of the first known type folder in the path
+    ('New/Tie-Dye/YOUTH T-SHIRTS/YOUTH SMALL' -> 'youth-tee'), else 'tee' (the old default;
+    the size check in resolve_size still refuses a youth or toddler folder for it)."""
+    if garment:
+        return garment
+    for part in folder.split('/'):
+        g = TYPE_FOLDERS.get(part.strip().upper())
+        if g:
+            return g
+    return 'tee'
 
 
 def parse_size(folder):
     """Size code + word from a size folder name: 'ADULT LONG SLEEVE /MEDIUM ' -> ('M', 'Medium'),
-    'ONESIE 0-3 MONTHS' -> ('0-3M', '0-3 Months'). Unknown -> exit (pass --size)."""
+    'ONESIE 0-3 MONTHS' -> ('0-3M', '0-3 Months'), 'YOUTH SMALL' -> ('YOUTH-S', 'Youth Small'),
+    'TODDLER 2T' -> ('2T', '2T'). Unknown -> exit (pass --size)."""
     name = folder.rstrip('/').split('/')[-1].strip().upper()
     m = re.search(r'(\d+(?:-\d+)?)\s*MONTHS?$', name)
     if m:
         return f'{m.group(1)}M', f'{m.group(1)} Months'
-    code = SIZE_NAMES.get(name.split()[-1] if name else '')
+    m = re.search(r'(?:^|\s)(\d+T)$', name)
+    if m:
+        if m.group(1) not in TODDLER_CODES:
+            sys.exit(f'toddler size {m.group(1)} in {folder!r} is not one the site knows ({", ".join(TODDLER_CODES)})')
+        return m.group(1), m.group(1)
+    words = name.split()
+    code = SIZE_NAMES.get(words[-1] if words else '')
     if not code:
         sys.exit(f'cannot tell the size from folder {folder!r}; pass --size')
+    if 'YOUTH' in words[:-1]:
+        if code not in YOUTH_CODES:
+            sys.exit(f'youth size {code} in {folder!r} is not one the site knows ({", ".join(YOUTH_CODES)})')
+        return f'YOUTH-{code}', f'Youth {SIZE_WORDS[code]}'
     return code, SIZE_WORDS[code]
+
+
+def size_kind(code):
+    if re.fullmatch(r'\d+(?:-\d+)?M', code):
+        return 'baby'
+    if re.fullmatch(r'\d+T', code):
+        return 'toddler'
+    if code.startswith('YOUTH-'):
+        return 'youth'
+    return 'adult'
 
 
 def size_word(code):
     m = re.fullmatch(r'(\d+(?:-\d+)?)M', code)
-    return f'{m.group(1)} Months' if m else SIZE_WORDS.get(code, code)
+    if m:
+        return f'{m.group(1)} Months'
+    if code.startswith('YOUTH-'):
+        return f'Youth {SIZE_WORDS.get(code[6:], code[6:])}'
+    return SIZE_WORDS.get(code, code)
+
+
+def size_option(code):
+    """Shopify Size option value a shopper sees: 'S', '2T', '0-3M', 'Youth S'."""
+    return f'Youth {code[6:]}' if code.startswith('YOUTH-') else code
+
+
+def resolve_size(folder, garment, size=None):
+    """(code, word) for folder under garment's profile, or (None, None) for a garment with no size.
+    Refuses a size kind the garment does not come in (an adult folder under youth-tee, a youth one under tee)."""
+    prof = PROFILES[garment]
+    if not prof['sizes']:
+        if size:
+            sys.exit(f'{garment} has no size; drop --size')
+        return None, None
+    code, word = (size.upper(), size_word(size.upper())) if size else parse_size(folder)
+    kind = size_kind(code)
+    if kind not in prof['sizes']:
+        sys.exit(f'{folder!r} is a {kind} size ({code}) but {garment} comes in {"/".join(prof["sizes"])} sizes; '
+                 f'pass the right --garment')
+    return code, word
 
 
 def read_rows(path):
@@ -390,17 +491,20 @@ def catalog(folder, size=None, price=None, weight_oz=None, collections='tie-dye'
     shirts = sorted({f.split('-')[0] for f in os.listdir(out) if re.match(r'\d+-\d\.jpg$', f)}) if os.path.isdir(out) else []
     if not shirts:
         sys.exit(f'nothing in {out} (run process first)')
-    size, word = (size, size_word(size)) if size else parse_size(folder)
+    size, word = resolve_size(folder, garment, size)
     price = prof['price'] if price is None else price
     weight_oz = prof['weight_oz'] if weight_oz is None else weight_oz
+    if price is None or weight_oz is None:
+        sys.exit(f'no price/weight set for {garment} yet; pass --price and --weight-oz (James sets prices)')
     tags = load_tags(folder)
     prod_csv, alt_csv = os.path.join(REPO, 'catalog', 'products.csv'), os.path.join(REPO, 'catalog', 'alt.csv')
     with open(prod_csv, newline='') as fh:
         rdr = csv.DictReader(fh)
         fields, taken = rdr.fieldnames, {r['handle'] for r in rdr}
-    prefix = f"{prof['stem']}-{slug(word)}-"
+    prefix = f"{prof['stem']}-{slug(word)}-" if word else f"{prof['stem']}-"
     n = max([int(h[len(prefix):]) for h in taken if h.startswith(prefix) and h[len(prefix):].isdigit()] or [0])
-    short, label = prof['short'], prof['size_label'].format(w=word)
+    short = prof['short']
+    label = prof['size_label'].format(w=word, W=word) if word else None
     rows, alt_rows, added = [], [], []
     for s in shirts:
         n += 1
@@ -412,10 +516,12 @@ def catalog(folder, size=None, price=None, weight_oz=None, collections='tie-dye'
         if not extra:
             print(f'warning: no tags.csv row for item {s}; add design:/color: tags by hand')
         rows.append({k: '' for k in fields} | {
-            'handle': handle, 'title': f"{prof['noun']} No. {n:02d} · {label}",
-            'description': prof['desc'].format(w=word.lower()),
-            'price': str(price), 'weight_oz': str(weight_oz), 'inventory': '1', 'sizes': size,
-            'tags': '|'.join(t for t in (f"garment:{garment}", f'size:{size.lower()}', extra) if t),
+            'handle': handle, 'title': f"{prof['noun']} No. {n:02d}" + (f' · {label}' if label else ''),
+            'description': prof['desc'].format(w=(word or '').lower(), W=word or ''),
+            'price': str(price), 'weight_oz': str(weight_oz), 'inventory': '1',
+            'sizes': size_option(size) if size else '',
+            'tags': '|'.join(t for t in (f"garment:{prof.get('tag', garment)}",
+                                         f'size:{size.lower()}' if size else '', extra) if t),
             'collections': collections, 'edition': 'one_of_one', 'technique': 'Hand-dyed',
         })
         no = f'{short} No. {n:02d}'
@@ -462,12 +568,19 @@ def size_folders(type_folder, remote):
     return sorted(f'{type_folder.rstrip("/")}/{d}' for d in subs)
 
 
-def batch(type_folder, garment, stage, collections='tie-dye', per_shirt=2):
+def batch(type_folder, garment, stage, collections='tie-dye', per_shirt=2, price=None, weight_oz=None):
     """Stages stop where a person reviews: raw (pull + raw sheets; then fill overrides.csv),
-    edit (process + edited sheets; then fill tags.csv), catalog (catalog every size)."""
+    edit (process + edited sheets; then fill tags.csv), catalog (catalog every size).
+    garment None = from the type folder name (TYPE_FOLDERS)."""
+    garment = garment_for(type_folder, garment)
     folders = size_folders(type_folder, remote=(stage == 'raw'))
+    if not PROFILES[garment]['sizes']:
+        folders = [type_folder]  # one-piece garments (tapestries): every photo in the type folder
     for f in folders:
-        parse_size(f)  # fail before any slow work if a folder name has no size
+        resolve_size(f, garment)  # fail before any slow work if a folder name has no (or the wrong) size
+    prof = PROFILES[garment]
+    if stage == 'catalog' and (prof['price'] if price is None else price) is None:
+        sys.exit(f'no price/weight set for {garment} yet; pass --price and --weight-oz (James sets prices)')
     for f in folders:
         if stage == 'raw':
             pull(f)
@@ -476,7 +589,8 @@ def batch(type_folder, garment, stage, collections='tie-dye', per_shirt=2):
             process(f, per_shirt, garment=garment)
             review_sheet(f, edited=True)
         elif stage == 'catalog':
-            catalog(f, collections=collections, per_shirt=per_shirt, garment=garment)
+            catalog(f, price=price, weight_oz=weight_oz, collections=collections, per_shirt=per_shirt,
+                    garment=garment)
         elif stage == 'upload':
             upload(f, collections)
     nxt = {'raw': 'look at the raw sheets, write raw/<size folder>/overrides.csv if needed, then --stage edit',
@@ -490,10 +604,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('step', choices=['pull', 'process', 'upload', 'catalog', 'all', 'sheet', 'batch'])
     p.add_argument('folder', help='Drive subfolder name, e.g. "ADULT SMALL" (batch: the type folder)')
-    p.add_argument('--garment', choices=sorted(PROFILES), default='tee')
+    p.add_argument('--garment', choices=sorted(PROFILES),
+                   help='default: from the type folder name (YOUTH T-SHIRTS -> youth-tee, ...), else tee')
     p.add_argument('--stage', choices=['raw', 'edit', 'catalog', 'upload'], help='batch only')
     p.add_argument('--edited', action='store_true', help='sheet: edited/ instead of raw/')
-    p.add_argument('--size', help='default: read from the folder name (SMALL -> S, 0-3 MONTHS -> 0-3M)')
+    p.add_argument('--size', help='default: read from the folder name (SMALL -> S, YOUTH SMALL -> YOUTH-S, '
+                                  'TODDLER 2T -> 2T, 0-3 MONTHS -> 0-3M)')
     p.add_argument('--price', type=float, help='default: from the garment profile')
     p.add_argument('--weight-oz', type=float, help='packed shipping weight; default: from the garment profile')
     p.add_argument('--collections', default='tie-dye')
@@ -506,15 +622,16 @@ def main():
             p.error('batch needs --stage raw|edit|catalog')
         if a.order:  # positions are per folder; run process "<type>/<size>" --order ... for that folder
             p.error('--order is per folder; use: process "<type folder>/<size>" --order ..., then batch the rest')
-        return batch(a.folder, a.garment, a.stage, a.collections, a.per_shirt)
+        return batch(a.folder, a.garment, a.stage, a.collections, a.per_shirt, price, a.weight_oz)
     if a.step == 'sheet':
         return review_sheet(a.folder, a.edited)
     if a.step in ('pull', 'all'):
         pull(a.folder)
+    garment = garment_for(a.folder, a.garment)
     if a.step in ('process', 'all'):
-        process(a.folder, a.per_shirt, a.order, a.garment)
+        process(a.folder, a.per_shirt, a.order, garment)
     if a.step in ('catalog', 'all'):
-        catalog(a.folder, a.size, price, a.weight_oz, a.collections, a.per_shirt, a.garment)
+        catalog(a.folder, a.size, price, a.weight_oz, a.collections, a.per_shirt, garment)
     if a.step in ('upload', 'all'):
         upload(a.folder, a.collections)
 
