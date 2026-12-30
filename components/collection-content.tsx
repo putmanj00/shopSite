@@ -418,39 +418,45 @@ export default function CollectionContent({
 
       <div className="flex gap-8">
         {/* Desktop Filter Panel */}
-        <aside className="hidden lg:block w-64 flex-shrink-0" aria-label="Product filters">
-          {hasSpecificFilters && categoryConfig ? (
-            <CategoryFilterPanel
-              config={categoryConfig}
-              selectedFilters={categoryFilters}
-              onFilterChange={handleCategoryFilterChange}
-              onClearFilters={clearFilters}
-              hasActiveFilters={hasActiveFilters}
-              minPrice={searchParams.minPrice}
-              maxPrice={searchParams.maxPrice}
-              onPriceChange={handlePriceChange}
-            />
-          ) : (
-            <FilterPanel
-              productTypes={productTypes}
-              tags={allTags}
-              selectedType={searchParams.type}
-              selectedTags={searchParams.tags?.split(',').filter(Boolean) || []}
-              minPrice={searchParams.minPrice}
-              maxPrice={searchParams.maxPrice}
-              onTypeChange={(type) => {
-                updateSearchParams({ type });
-                announceChange(type ? `Filtered by ${type}` : 'Type filter cleared');
-              }}
-              onTagsChange={(tags) => {
-                updateSearchParams({ tags: tags.join(',') });
-                announceChange(`${tags.length} tags selected`);
-              }}
-              onPriceChange={handlePriceChange}
-              onClearFilters={clearFilters}
-              hasActiveFilters={hasActiveFilters}
-            />
-          )}
+        <aside className="hidden lg:block w-64 shrink-0" aria-label="Product filters">
+          <div
+            data-testid="desktop-filter-scroll"
+            className="filter-sidebar-scroll sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
+          >
+            {hasSpecificFilters && categoryConfig ? (
+              <CategoryFilterPanel
+                config={categoryConfig}
+                selectedFilters={categoryFilters}
+                onFilterChange={handleCategoryFilterChange}
+                onClearFilters={clearFilters}
+                hasActiveFilters={hasActiveFilters}
+                minPrice={searchParams.minPrice}
+                maxPrice={searchParams.maxPrice}
+                onPriceChange={handlePriceChange}
+              />
+            ) : (
+              <FilterPanel
+                key={`${searchParams.minPrice}-${searchParams.maxPrice}`}
+                productTypes={productTypes}
+                tags={allTags}
+                selectedType={searchParams.type}
+                selectedTags={searchParams.tags?.split(',').filter(Boolean) || []}
+                minPrice={searchParams.minPrice}
+                maxPrice={searchParams.maxPrice}
+                onTypeChange={(type) => {
+                  updateSearchParams({ type });
+                  announceChange(type ? `Filtered by ${type}` : 'Type filter cleared');
+                }}
+                onTagsChange={(tags) => {
+                  updateSearchParams({ tags: tags.join(',') });
+                  announceChange(`${tags.length} tags selected`);
+                }}
+                onPriceChange={handlePriceChange}
+                onClearFilters={clearFilters}
+                hasActiveFilters={hasActiveFilters}
+              />
+            )}
+          </div>
         </aside>
 
         {/* Product Grid */}

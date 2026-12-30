@@ -29,6 +29,7 @@
     "catalog:sync": "npx tsx scripts/catalog-sync.ts",
     "test:catalog-sync": "npx tsx scripts/catalog-sync.test.ts",
     "test:category-filters": "npx tsx scripts/category-filters.test.ts",
+    "test:filter-sidebar": "npx tsx scripts/filter-sidebar.test.tsx",
     "test:size-preference": "npx tsx scripts/size-preference.test.ts",
     "test:shirt-measurements": "npx tsx scripts/shirt-measurements.test.ts",
     "test:signup": "npx tsx scripts/customer-signup.test.ts",
