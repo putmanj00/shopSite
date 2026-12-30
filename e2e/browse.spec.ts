@@ -125,14 +125,25 @@ test.describe('Browse on a phone: filter drawer', { tag: '@full' }, () => {
 test.describe('Shop all filters', { tag: '@smoke' }, () => {
   test('groups have plain names and never show raw catalog codes', async ({ page }) => {
     await page.goto('/collections/all');
+    // Wait for hydration: the server-rendered "Open filters" button is
+    // visible before React attaches its handler, and a tap then does nothing
+    // (failed 2 in 3 against prod, Dec 2026).
+    await page.waitForLoadState('networkidle');
     // Phones open the same panel in a drawer.
     const open = page.getByRole('button', { name: 'Open filters' });
     const onPhone = await open.isVisible();
-    if (onPhone) await open.click();
     const panel = onPhone
       ? page.getByRole('dialog', { name: 'Filters' })
       : page.getByRole('complementary', { name: 'Product filters' });
-    await expect(panel.getByRole('heading', { name: 'Filter products' })).toBeVisible();
+    const heading = panel.getByRole('heading', { name: 'Filter products' });
+    if (onPhone) {
+      // Re-tap if the first tap still landed before hydration.
+      await expect(async () => {
+        if (!(await heading.isVisible())) await open.click();
+        await expect(heading).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 15_000 });
+    }
+    await expect(heading).toBeVisible();
     await expect(panel.getByText(/\b(color|size|garment|design|stone|jewelry-type):/i)).toHaveCount(0);
   });
 });
