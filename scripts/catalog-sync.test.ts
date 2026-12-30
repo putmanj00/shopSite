@@ -245,8 +245,10 @@ const OK = { userErrors: [] };
          tags: 'garment:tee|size:youth-s|design:spiral' }, 'Size', ['Youth S']],
       [{ handle: 'tie-dye-tee-toddler-4t-01', title: 'Tie-Dye Tee No. 01 · Toddler 4T', sizes: '4T',
          tags: 'garment:tee|size:4t' }, 'Size', ['4T']],
-      [{ handle: 'tie-dye-rayon-dress-medium-01', title: 'Tie-Dye Rayon Dress No. 01 · Medium', sizes: 'M',
+      [{ handle: 'tie-dye-dress-medium-01', title: 'Tie-Dye Dress No. 01 · Medium', sizes: 'M',
          tags: 'garment:dress|size:m' }, 'Size', ['M']],
+      [{ handle: 'tie-dye-dress-age-4-01', title: 'Tie-Dye Dress No. 01 · Age 4', sizes: 'Age 4',
+         tags: 'garment:dress|size:youth-4' }, 'Size', ['Age 4']],
       [{ handle: 'tie-dye-tapestry-01', title: 'Tie-Dye Tapestry No. 01', sizes: '',
          tags: 'garment:tapestry' }, 'Title', ['Default Title']],
     ];

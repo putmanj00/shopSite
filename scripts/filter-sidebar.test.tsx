@@ -112,9 +112,10 @@ check('groupApparelSizes buckets Adult, Youth, Toddler and Baby sizes in size or
   );
   const short = (id: string) => groups.find((g) => g.id === id)!.options.map((o) => o.shortLabel);
   const values = (id: string) => groups.find((g) => g.id === id)!.options.map((o) => o.value);
-  assert.deepEqual(short('adult'), ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL']);
-  assert.deepEqual(values('youth'), ['youth-s', 'youth-m', 'youth-l', 'youth-xl']);
-  assert.deepEqual(short('youth'), ['S', 'M', 'L', 'XL']);
+  assert.deepEqual(short('adult'), ['XS', 'S', 'M', 'L', 'XL', '1X', '2XL', '3XL']);
+  assert.deepEqual(values('youth'), ['youth-4', 'youth-6', 'youth-8', 'youth-10', 'youth-12',
+    'youth-s', 'youth-m', 'youth-l', 'youth-xl']);
+  assert.deepEqual(short('youth'), ['Age 4', 'Age 6', 'Age 8', 'Age 10', 'Age 12', 'S', 'M', 'L', 'XL']);
   assert.deepEqual(values('toddler'), ['2t', '3t', '4t', '5t']);
   assert.deepEqual(short('toddler'), ['2T', '3T', '4T', '5T']);
   assert.deepEqual(short('baby'), ['0–3m', '3–6m', '6–9m', '12m', '18m', '24m']);

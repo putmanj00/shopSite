@@ -43,17 +43,20 @@ RCLONE = ['rclone', '--drive-root-folder-id', DRIVE_FOLDER_ID]
 BACKDROP = os.path.join(HOME, 'assets', 'wood_backdrop.jpg')
 TW, TH = 2000, 2500  # 4:5, matches product cards
 SHIRT_FILL = 0.86
-SIZE_WORDS = {'XS': 'X-Small', 'S': 'Small', 'M': 'Medium', 'L': 'Large', 'XL': 'X-Large', '2XL': '2X-Large', '3XL': '3X-Large'}
+SIZE_WORDS = {'XS': 'X-Small', 'S': 'Small', 'M': 'Medium', 'L': 'Large', 'XL': 'X-Large', '1X': '1X',
+              '2XL': '2X-Large', '3XL': '3X-Large'}
 SIZE_NAMES = {'X-SMALL': 'XS', 'XS': 'XS', 'SMALL': 'S', 'S': 'S', 'MEDIUM': 'M', 'M': 'M', 'LARGE': 'L', 'L': 'L',
-              'X-LARGE': 'XL', 'XL': 'XL', '2XL': '2XL', 'XXL': '2XL', '2X-LARGE': '2XL', '3XL': '3XL', 'XXXL': '3XL', '3X-LARGE': '3XL'}
+              'X-LARGE': 'XL', 'XL': 'XL', '2XL': '2XL', 'XXL': '2XL', '2X-LARGE': '2XL', '3XL': '3XL', 'XXXL': '3XL', '3X-LARGE': '3XL', '1X': '1X'}
 # Kids' sizes the site filter knows (lib/category-filters.ts, lib/filter-ui.ts). A size outside these
 # would make a tag no filter option matches, so the tool refuses it instead.
 YOUTH_CODES = ('S', 'M', 'L', 'XL')
+YOUTH_AGE_CODES = ('4', '6', '8', '10', '12')  # girls' dresses are sized by age (supplier: "Age 4" ... "Age 12")
 TODDLER_CODES = ('2T', '3T', '4T', '5T')
 
 # Size codes (the products.csv `sizes` column; tag = size:<code lower>):
-#   adult   S, M, L, XL, 2XL, 3XL      tag size:s ...       (unchanged since launch)
+#   adult   S, M, L, XL, 1X, 2XL, 3XL  tag size:s ...       (unchanged since launch; 1X = dresses)
 #   youth   YOUTH-S ... YOUTH-XL       tag size:youth-s ...  (kept apart from adult size:s)
+#           YOUTH-4 ... YOUTH-12       tag size:youth-4 ...  (by age: girls' dresses; option "Age 4")
 #   toddler 2T, 3T, 4T, 5T             tag size:2t ...       (unambiguous already)
 #   baby    0-3M ... 24M               tag size:0-3m ...
 
@@ -87,8 +90,10 @@ PROFILES = {
     'onesie': dict(stem='tie-dye-onesie', noun='Tie-Dye Onesie', short='onesie', size_label='{w}',
                    desc='One-of-a-kind hand-dyed baby onesie, short sleeves, size {w}. ' + _EVERY.format(piece='piece'),
                    price=20, weight_oz=4, auto_rotate=False, trim=False, sizes=('baby',)),
-    'dress': dict(stem='tie-dye-rayon-dress', noun='Tie-Dye Rayon Dress', short='rayon dress', size_label='{W}',
-                  desc='One-of-a-kind hand-dyed rayon dress, size {w}. ' + _EVERY.format(piece='dress'),
+    # Drive folder RAYON DRESSES holds every dress (James, Dec 30: "put the rayon under dresses"). Not every
+    # blank is rayon, so the copy says dress. Sized like kids' tees: adult S-1X, girls' by age (YOUTH-4 ...).
+    'dress': dict(stem='tie-dye-dress', noun='Tie-Dye Dress', short='dress', size_label='{W}',
+                  desc='One-of-a-kind hand-dyed dress, size {W}. ' + _EVERY.format(piece='dress'),
                   price=None, weight_oz=None, auto_rotate=False, trim=False, sizes=('adult', 'youth')),
     'tapestry': dict(stem='tie-dye-tapestry', noun='Tie-Dye Tapestry', short='tapestry', size_label=None,
                      desc='One-of-a-kind hand-dyed tapestry. ' + _EVERY.format(piece='tapestry'),
@@ -105,7 +110,7 @@ PROFILES = {
 TYPE_FOLDERS = {
     'ADULT T-SHIRTS': 'tee', 'YOUTH T-SHIRTS': 'youth-tee', 'TODDLER T-SHIRTS': 'toddler-tee',
     'ADULT LONG SLEEVE': 'long-sleeve', 'LONG SLEEVE CROP TOP': 'long-sleeve-crop-top', 'ONESIES': 'onesie',
-    'RAYON DRESSES': 'dress', 'TAPESTRIES': 'tapestry',
+    'RAYON DRESSES': 'dress', 'DRESSES': 'dress', 'TAPESTRIES': 'tapestry',
     'HOODIES': 'hoodie', 'ADULT HOODIES': 'hoodie', 'YOUTH HOODIES': 'youth-hoodie',
 }
 
@@ -131,6 +136,11 @@ def parse_size(folder):
     m = re.search(r'(\d+(?:-\d+)?)\s*MONTHS?$', name)
     if m:
         return f'{m.group(1)}M', f'{m.group(1)} Months'
+    m = re.search(r"(?:^|\s)(?:AGE|YOUTH|GIRLS?|GIRL'S)(?:\s+AGE)?\s+(\d+)$", name)
+    if m:
+        if m.group(1) not in YOUTH_AGE_CODES:
+            sys.exit(f'age size {m.group(1)} in {folder!r} is not one the site knows ({", ".join(YOUTH_AGE_CODES)})')
+        return f'YOUTH-{m.group(1)}', f'Age {m.group(1)}'
     m = re.search(r'(?:^|\s)(\d+T)$', name)
     if m:
         if m.group(1) not in TODDLER_CODES:
@@ -162,13 +172,15 @@ def size_word(code):
     if m:
         return f'{m.group(1)} Months'
     if code.startswith('YOUTH-'):
-        return f'Youth {SIZE_WORDS.get(code[6:], code[6:])}'
+        return f'Age {code[6:]}' if code[6:].isdigit() else f'Youth {SIZE_WORDS.get(code[6:], code[6:])}'
     return SIZE_WORDS.get(code, code)
 
 
 def size_option(code):
-    """Shopify Size option value a shopper sees: 'S', '2T', '0-3M', 'Youth S'."""
-    return f'Youth {code[6:]}' if code.startswith('YOUTH-') else code
+    """Shopify Size option value a shopper sees: 'S', '1X', '2T', '0-3M', 'Youth S', 'Age 4'."""
+    if code.startswith('YOUTH-'):
+        return f'Age {code[6:]}' if code[6:].isdigit() else f'Youth {code[6:]}'
+    return code
 
 
 def resolve_size(folder, garment, size=None):

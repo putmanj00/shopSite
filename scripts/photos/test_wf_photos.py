@@ -168,10 +168,16 @@ class KidsAndNewGarmentsTest(TmpTree):
          'Tie-Dye Tee No. 01 · Toddler 4T', '4T', 'garment:tee|size:4t'),
         ('New/Tie-Dye/TODDLER T-SHIRTS/TODDLER 5T', None, 'tie-dye-tee-toddler-5t-01',
          'Tie-Dye Tee No. 01 · Toddler 5T', '5T', 'garment:tee|size:5t'),
-        ('New/Tie-Dye/RAYON DRESSES/MEDIUM', None, 'tie-dye-rayon-dress-medium-01',
-         'Tie-Dye Rayon Dress No. 01 · Medium', 'M', 'garment:dress|size:m'),
-        ('New/Tie-Dye/RAYON DRESSES/YOUTH LARGE', None, 'tie-dye-rayon-dress-youth-large-01',
-         'Tie-Dye Rayon Dress No. 01 · Youth Large', 'Youth L', 'garment:dress|size:youth-l'),
+        ('New/Tie-Dye/RAYON DRESSES/MEDIUM', None, 'tie-dye-dress-medium-01',
+         'Tie-Dye Dress No. 01 · Medium', 'M', 'garment:dress|size:m'),
+        ('New/Tie-Dye/RAYON DRESSES/1X', None, 'tie-dye-dress-1x-01',
+         'Tie-Dye Dress No. 01 · 1X', '1X', 'garment:dress|size:1x'),
+        ('New/Tie-Dye/RAYON DRESSES/AGE 4', None, 'tie-dye-dress-age-4-01',
+         'Tie-Dye Dress No. 01 · Age 4', 'Age 4', 'garment:dress|size:youth-4'),
+        ('New/Tie-Dye/RAYON DRESSES/GIRLS 12', None, 'tie-dye-dress-age-12-01',
+         'Tie-Dye Dress No. 01 · Age 12', 'Age 12', 'garment:dress|size:youth-12'),
+        ('New/Tie-Dye/RAYON DRESSES/YOUTH LARGE', None, 'tie-dye-dress-youth-large-01',
+         'Tie-Dye Dress No. 01 · Youth Large', 'Youth L', 'garment:dress|size:youth-l'),
         ('New/Tie-Dye/TAPESTRIES', None, 'tie-dye-tapestry-01', 'Tie-Dye Tapestry No. 01', '', 'garment:tapestry'),
         ('New/Tie-Dye/HOODIES/ADULT XL', None, 'tie-dye-hoodie-adult-x-large-01',
          'Tie-Dye Hoodie No. 01 · Adult X-Large', 'XL', 'garment:hoodie|size:xl'),
@@ -218,7 +224,7 @@ class KidsAndNewGarmentsTest(TmpTree):
 
     def test_unset_price_refused(self):
         for folder, garment in [('YOUTH T-SHIRTS/YOUTH SMALL', 'youth-tee'), ('TAPESTRIES', 'tapestry'),
-                                ('RAYON DRESSES/MEDIUM', 'dress'), ('HOODIES/ADULT LARGE', 'hoodie')]:
+                                ('RAYON DRESSES/MEDIUM', 'dress'), ('RAYON DRESSES/AGE 4', 'dress'), ('HOODIES/ADULT LARGE', 'hoodie')]:
             with self.subTest(garment):
                 self.edited(folder)
                 with self.assertRaises(SystemExit):
@@ -244,7 +250,7 @@ class KidsAndNewGarmentsTest(TmpTree):
     def test_type_folders_map_to_profiles(self):
         for folder, want in [('New/Tie-Dye/ADULT T-SHIRTS/ADULT LARGE', 'tee'),
                              ('New/Tie-Dye/YOUTH T-SHIRTS', 'youth-tee'), ('TODDLER T-SHIRTS/TODDLER 5T', 'toddler-tee'),
-                             ('RAYON DRESSES', 'dress'), ('New/Tie-Dye/TAPESTRIES', 'tapestry'),
+                             ('RAYON DRESSES', 'dress'), ('DRESSES/AGE 8', 'dress'), ('New/Tie-Dye/TAPESTRIES', 'tapestry'),
                              ('ADULT LONG SLEEVE /SMALL', 'long-sleeve'), ('LONG SLEEVE CROP TOP /MEDIUM ', 'long-sleeve-crop-top'),
                              ('ONESIES/12 MONTHS ', 'onesie'), ('HOODIES/ADULT XL', 'hoodie'), ('ADULT SMALL', 'tee')]:
             self.assertEqual(wf_photos.garment_for(folder), want, folder)
@@ -258,11 +264,13 @@ class ParseSizeTest(unittest.TestCase):
                            ('X/XL', ('XL', 'X-Large')), ('ADULT 2XL', ('2XL', '2X-Large')),
                            ('ONESIE 0-3 MONTHS', ('0-3M', '0-3 Months')), ('ONESIES/12 MONTHS', ('12M', '12 Months')),
                            ('YOUTH SMALL', ('YOUTH-S', 'Youth Small')), ('YOUTH T-SHIRTS/YOUTH XL', ('YOUTH-XL', 'Youth X-Large')),
+                           ('AGE 6', ('YOUTH-6', 'Age 6')), ("GIRL'S AGE 10", ('YOUTH-10', 'Age 10')),
+                           ('DRESSES/1X', ('1X', '1X')),
                            ('TODDLER 2T', ('2T', '2T')), ('TODDLER T-SHIRTS/TODDLER 5T', ('5T', '5T')), ('4T', ('4T', '4T'))]:
             self.assertEqual(wf_photos.parse_size(name), want, name)
 
     def test_unknown_exits(self):
-        for name in ('BRACELETS', 'YOUTH 2XL', 'TODDLER 6T', 'TAPESTRIES'):
+        for name in ('BRACELETS', 'YOUTH 2XL', 'TODDLER 6T', 'TAPESTRIES', 'AGE 5', 'AGE 14'):
             with self.subTest(name), self.assertRaises(SystemExit):
                 wf_photos.parse_size(name)
 
@@ -271,6 +279,9 @@ class ParseSizeTest(unittest.TestCase):
         self.assertEqual(wf_photos.size_word('6-9M'), '6-9 Months')
         self.assertEqual(wf_photos.size_word('YOUTH-M'), 'Youth Medium')
         self.assertEqual(wf_photos.size_word('3T'), '3T')
+        self.assertEqual(wf_photos.size_word('YOUTH-8'), 'Age 8')
+        self.assertEqual(wf_photos.size_option('YOUTH-8'), 'Age 8')
+        self.assertEqual(wf_photos.size_option('YOUTH-S'), 'Youth S')
 
 
 class AppendTest(TmpTree):

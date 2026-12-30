@@ -53,13 +53,13 @@ Catalog source of truth: `catalog/products.csv` (one row per product) and `catal
 | Onesie | Tie-Dye Onesie No. 13 · 12 Months | `tie-dye-onesie-12-months-13` | $20 | see profile |
 | Youth tee (new) | Tie-Dye Tee No. 01 · Youth Small | `tie-dye-tee-youth-small-01` | James sets | James sets |
 | Toddler tee (new) | Tie-Dye Tee No. 01 · Toddler 2T | `tie-dye-tee-toddler-2t-01` | James sets | James sets |
-| Rayon dress (new) | Tie-Dye Rayon Dress No. 01 · Medium | `tie-dye-rayon-dress-medium-01` | James sets | James sets |
+| Dress (new) | Tie-Dye Dress No. 01 · Medium / · Age 4 | `tie-dye-dress-medium-01`, `tie-dye-dress-age-4-01` | James sets | James sets |
 | Tapestry (new) | Tie-Dye Tapestry No. 01 | `tie-dye-tapestry-01` | James sets | James sets |
 | Hoodie (coming) | Tie-Dye Hoodie No. 01 · Adult Large | `tie-dye-hoodie-adult-large-01` | James sets | James sets |
 
 - Numbers count up per garment and size (No. 01, 02 ...). Sold numbers are never reused.
 - Description, tee: "One-of-a-kind hand-dyed tee, adult large. Every shirt is folded, tied and dyed by hand, so no two come out alike." Other garments use their profile wording in `PROFILES` in `wf_photos.py`.
-- Vendor Wildenflower. Product type Tie-Dye. Collection `tie-dye`. One Size option with one value (S, M, L, XL, 2XL, 3XL, Youth S ... Youth XL, 2T ... 5T, 0-3M ... 24M). Tapestries have no Size option. Inventory 1, tracked, deny overselling, location "138 Breckenridge Drive".
+- Vendor Wildenflower. Product type Tie-Dye. Collection `tie-dye`. One Size option with one value (S, M, L, XL, 1X, 2XL, 3XL, Youth S ... Youth XL, Age 4 ... Age 12, 2T ... 5T, 0-3M ... 24M). Tapestries have no Size option. Inventory 1, tracked, deny overselling, location "138 Breckenridge Drive".
 - Metafields: `custom.edition` = `one_of_one` (or `small_run`), `custom.technique` = Hand-dyed. The sync adds `wildenflower_sync.media` to track uploaded photos.
 - Tags: `garment:tee`, `size:l`, `design:<...>`, `color:<...>`. Lower case. Kids' sizes: see 3a.
 - Photos: 3 per product, 2000x2500 on the wood backdrop. Alt text: "Front of tie-dye tee No. 09, <design words>, laid flat on a wood table", "Back of tie-dye tee No. 09, laid flat on a wood table", "Close-up of <design words> on tee No. 09".
@@ -71,8 +71,9 @@ Tag scheme: `garment:` says what the piece is, `size:` says who it fits. Youth a
 
 | Who | Size tags (filter label) | Drive size folders |
 | --- | --- | --- |
-| Adult | `size:xs`, `size:s`, `size:m`, `size:l`, `size:xl`, `size:2xl`, `size:3xl` | `ADULT SMALL` ... `ADULT 3XL` (tees), `SMALL` ... `3XL` (long sleeves, crop tops) |
+| Adult | `size:xs`, `size:s`, `size:m`, `size:l`, `size:xl`, `size:1x`, `size:2xl`, `size:3xl` | `ADULT SMALL` ... `ADULT 3XL` (tees), `SMALL` ... `3XL` (long sleeves, crop tops), `SMALL` ... `XL`, `1X` (dresses) |
 | Youth | `size:youth-s`, `size:youth-m`, `size:youth-l`, `size:youth-xl` (Youth S ... Youth XL) | `YOUTH SMALL`, `YOUTH MEDIUM`, `YOUTH LARGE`, `YOUTH XL` |
+| Youth by age (girls' dresses) | `size:youth-4`, `size:youth-6`, `size:youth-8`, `size:youth-10`, `size:youth-12` (Age 4 ... Age 12) | `AGE 4` ... `AGE 12` (also `GIRLS 4`, `YOUTH 4`) |
 | Toddler | `size:2t`, `size:3t`, `size:4t`, `size:5t` (2T ... 5T) | `TODDLER 2T` ... `TODDLER 5T` |
 | Baby | `size:0-3m`, `size:3-6m`, `size:6-9m`, `size:12m`, `size:18m`, `size:24m` | `0-3 MONTHS` ... `24 MONTHS` |
 
@@ -86,13 +87,15 @@ Why: `size:youth-s` next to `size:s` means a shopper who picks adult Small never
 | `ADULT LONG SLEEVE` | `long-sleeve` | `long-sleeve` | adult |
 | `LONG SLEEVE CROP TOP` | `long-sleeve-crop-top` | `long-sleeve-crop-top` | adult |
 | `ONESIES` | `onesie` | `onesie` | baby |
-| `RAYON DRESSES` | `dress` | `dress` | adult or youth size folders |
+| `RAYON DRESSES` (or `DRESSES`) | `dress` | `dress` | adult `SMALL` ... `1X`, girls' `AGE 4` ... `AGE 12` (or youth letters) |
 | `TAPESTRIES` | `tapestry` | `tapestry` | none (photos straight in the folder; no size tag, no Size option) |
 | `HOODIES` (or `ADULT HOODIES`) / `YOUTH HOODIES` | `hoodie` / `youth-hoodie` | `hoodie` | adult / youth |
 
 On the site, the Tie-Dye size filter shows four grids: Adult, Youth, Toddler, Baby (only sizes some product has). The size order everywhere (filter, admin saved views) is the option order in `lib/category-filters.ts`: baby, toddler, youth, adult, smallest first. Kids' tees show no adult size chart on the product page.
 
-Not settled yet (ask James): prices and packed weights for youth tees, toddler tees, dresses, tapestries and hoodies; whether rayon dresses come in sizes or one size (the tool needs a size folder today; a "one size" dress needs a new size value and a site PR); tapestry dimensions (add to the description by hand); the hoodie Drive folder name (the tool accepts `HOODIES`, `ADULT HOODIES`, `YOUTH HOODIES`).
+Dresses (James, Dec 30: "Put the rayon under dresses, and we can treat it similar to children tees"): every dress, rayon or not, is `garment:dress` and is listed from the `RAYON DRESSES` folder with one size folder per size, like the kids' tees. Titles say "Tie-Dye Dress", not "Rayon", because not every dress blank is rayon. Sizes from the supplier sheet "Peaceful People Orders": adult Small to XL plus 1X (Willow's White Rayon Dress, Maya's Premium White Dress, White Sarong Tank Dress, White Convertible Dress/Skirt); Girl's White Tank Fairy Sarong Dress by age 4, 6, 8, 10, 12. Tapestries (Premium White Tapestries with Loops) come 60" x 34", 72" x 40" and 82" x 44"; the tool does not yet tag tapestry sizes, so add the size to the description by hand.
+
+Not settled yet (ask James): prices and packed weights for youth tees, toddler tees, dresses, tapestries and hoodies; whether tapestry sizes should be a filter; the hoodie Drive folder name (the tool accepts `HOODIES`, `ADULT HOODIES`, `YOUTH HOODIES`). The same supplier sheet has White Drawstring Pants (S-L), White Butterfly Poncho Top (S-XL) and a White Boho Shoulder Bag: pants have a filter option (`garment:pants`) but no photo profile; the poncho top and bag have neither.
 
 To add a size or garment later: add the option in `lib/category-filters.ts` (and its grid in `lib/filter-ui.ts` for a size), the profile and type folder in `scripts/photos/wf_photos.py` (`PROFILES`, `TYPE_FOLDERS`, `YOUTH_CODES`/`TODDLER_CODES`), then run `npm run test:category-filters`, `npm run test:filter-sidebar` and the photo tool tests; they fail if one side is missing a value or a size sorts wrong. Admin saved views appear on the next `npm run admin:saved-views -- --apply --confirm-store bgh9hd-rq.myshopify.com` once products carry the tags; no placeholder products.
 

@@ -18,11 +18,17 @@ const ADULT_SIZES: Record<string, string> = {
   m: 'M',
   l: 'L',
   xl: 'XL',
+  '1x': '1X',
   '2xl': '2XL',
   '3xl': '3XL',
 };
 
 const YOUTH_SIZES: Record<string, string> = {
+  'youth-4': 'Age 4',
+  'youth-6': 'Age 6',
+  'youth-8': 'Age 8',
+  'youth-10': 'Age 10',
+  'youth-12': 'Age 12',
   'youth-s': 'S',
   'youth-m': 'M',
   'youth-l': 'L',

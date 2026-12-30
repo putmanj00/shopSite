@@ -97,7 +97,8 @@ assert.deepEqual(
 // 6. Pre-added options for future batches exist with these exact tag values, and a
 // product tagged with one makes that option appear (so new batches need tags only, no PR).
 const preAdded: [string, string, string[]][] = [
-  ['tie-dye', 'size', ['2t', '3t', '4t', '5t', 'youth-s', 'youth-m', 'youth-l', 'youth-xl']],
+  ['tie-dye', 'size', ['2t', '3t', '4t', '5t', 'youth-4', 'youth-6', 'youth-8', 'youth-10', 'youth-12',
+    'youth-s', 'youth-m', 'youth-l', 'youth-xl', '1x']],
   ['tie-dye', 'garment', ['tee', 'onesie', 'long-sleeve', 'long-sleeve-crop-top', 'sweatshirt',
     'hoodie', 'dress', 'pants', 'handkerchief', 'tapestry']],
   ['jewelry', 'stone', ['clear-quartz', 'carnelian', 'aventurine', 'lapis-lazuli', 'sodalite',
@@ -119,9 +120,12 @@ for (const [collection, group, values] of preAdded) {
 assert.deepEqual([...APPAREL_SIZE_ORDER], [
   '0-3m', '3-6m', '6-9m', '12m', '18m', '24m',
   '2t', '3t', '4t', '5t',
+  'youth-4', 'youth-6', 'youth-8', 'youth-10', 'youth-12',
   'youth-s', 'youth-m', 'youth-l', 'youth-xl',
-  'xs', 's', 'm', 'l', 'xl', '2xl', '3xl',
-], 'size order: baby, toddler, youth, adult — each smallest first');
+  'xs', 's', 'm', 'l', 'xl', '1x', '2xl', '3xl',
+], 'size order: baby, toddler, youth (ages, then letters), adult — each smallest first');
+assert.deepEqual(productFacets(['garment:dress', 'size:youth-8'], 'Tie-Dye').map((f) => f.label), ['Age 8', 'Dress']);
+assert.equal(productMatchesFilters(['garment:tee', 'size:4t'], { size: ['youth-4'] }), false, 'toddler 4T is not age 4');
 assert.equal(productMatchesFilters(['garment:tee', 'size:youth-s'], { size: ['s'] }), false, 'adult S never shows a youth S tee');
 assert.equal(productMatchesFilters(['garment:tee', 'size:s'], { size: ['youth-s'] }), false, 'youth S never shows an adult S tee');
 assert.equal(productMatchesFilters(['garment:tee', 'size:4t'], { size: ['4t'], garment: ['tee'] }), true);
@@ -140,9 +144,9 @@ assert.deepEqual(productFacets(['garment:tapestry'], 'Tie-Dye').map((f) => f.lab
     assert.ok(TIE_DYE_GARMENTS.includes(garment), `photo profile ${k} writes garment:${garment}, which the site has no filter for`);
   }
   const codes = (name: string) => [...(py.match(new RegExp(`${name} = \\(([^)]*)\\)`))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
-  const youth = codes('YOUTH_CODES').map((c) => `youth-${c.toLowerCase()}`);
+  const youth = [...codes('YOUTH_AGE_CODES'), ...codes('YOUTH_CODES')].map((c) => `youth-${c.toLowerCase()}`);
   const toddler = codes('TODDLER_CODES').map((c) => c.toLowerCase());
-  assert.deepEqual(youth, ['youth-s', 'youth-m', 'youth-l', 'youth-xl']);
+  assert.deepEqual(youth, ['youth-4', 'youth-6', 'youth-8', 'youth-10', 'youth-12', 'youth-s', 'youth-m', 'youth-l', 'youth-xl']);
   assert.deepEqual(toddler, ['2t', '3t', '4t', '5t']);
   for (const v of [...youth, ...toddler]) assert.ok(APPAREL_SIZE_ORDER.includes(v), `photo tool size ${v} missing from the site`);
 }

@@ -16,7 +16,7 @@ assert.equal(teeSizeFromTags(['garment:tee', 'size:youth-s']), null, 'youth S is
 assert.equal(teeSizeFromTags(['garment:tee', 'size:3t']), null, 'toddler tees: adult chart must not show');
 assert.equal(TEE_MEASUREMENTS.m.chestWidth, 20, 'G640 M chest per ShirtSpace chart');
 // PDP size guide (adult chart) is hidden on every kids' size and kept on every adult one.
-const adult = new Set(['xs', 's', 'm', 'l', 'xl', '2xl', '3xl']);
+const adult = new Set(['xs', 's', 'm', 'l', 'xl', '1x', '2xl', '3xl']);
 for (const size of APPAREL_SIZE_ORDER) {
   assert.equal(hasKidsSize(['garment:tee', `size:${size}`]), !adult.has(size), `size:${size}`);
 }

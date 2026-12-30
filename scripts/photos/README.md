@@ -25,13 +25,13 @@ pass `--garment`:
 | `ADULT LONG SLEEVE` | `long-sleeve` | `SMALL` … `3XL` | `garment:long-sleeve`, `size:s` … | Tie-Dye Long Sleeve No. 05 · Adult Large |
 | `LONG SLEEVE CROP TOP` | `long-sleeve-crop-top` | `SMALL` … | `garment:long-sleeve-crop-top`, `size:s` … | Tie-Dye Long Sleeve Crop Top No. 01 · Large |
 | `ONESIES` | `onesie` | `0-3 MONTHS` … `24 MONTHS` | `garment:onesie`, `size:0-3m` … | Tie-Dye Onesie No. 13 · 12 Months |
-| `RAYON DRESSES` | `dress` | adult (`MEDIUM`) or youth (`YOUTH MEDIUM`) | `garment:dress`, `size:m` / `size:youth-m` | Tie-Dye Rayon Dress No. 01 · Medium, `tie-dye-rayon-dress-medium-01` |
+| `RAYON DRESSES` / `DRESSES` | `dress` | adult `SMALL` … `XL`, `1X`; girls' `AGE 4` … `AGE 12` | `garment:dress`, `size:m`, `size:1x` / `size:youth-4` … | Tie-Dye Dress No. 01 · Medium, `tie-dye-dress-medium-01`; Tie-Dye Dress No. 01 · Age 4, `tie-dye-dress-age-4-01` |
 | `TAPESTRIES` | `tapestry` | none (photos straight in the folder) | `garment:tapestry` (no size tag) | Tie-Dye Tapestry No. 01, `tie-dye-tapestry-01` |
 | `HOODIES` / `ADULT HOODIES` | `hoodie` | `ADULT SMALL` … | `garment:hoodie`, `size:s` … | Tie-Dye Hoodie No. 01 · Adult Large |
 | `YOUTH HOODIES` | `youth-hoodie` | `YOUTH SMALL` … | `garment:hoodie`, `size:youth-s` … | Tie-Dye Hoodie No. 01 · Youth Small |
 
 Youth and toddler tees stay `garment:tee`: the size tag says whose tee it is, and kids' size tags never equal an adult
-one (`size:youth-s` is not `size:s`). Only youth S/M/L/XL and toddler 2T–5T are accepted; another kids' size stops the
+one (`size:youth-s` is not `size:s`). Only youth S/M/L/XL, ages 4/6/8/10/12 and toddler 2T–5T are accepted; another kids' size stops the
 run, because the site has no filter for it (add it to `lib/category-filters.ts` and `lib/filter-ui.ts` first). A size
 folder that does not fit the garment (an adult folder under `youth-tee`, a youth one under `tee`) also stops the run.
 
