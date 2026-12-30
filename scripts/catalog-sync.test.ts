@@ -40,6 +40,7 @@ import {
   parseCsv,
   planProduct,
   readTable,
+  runCatalogSyncSavedViewsHook,
   toCatalogRow,
   validateCatalog,
   validateRow,
@@ -789,6 +790,158 @@ const OK = { userErrors: [] };
     await loadContext(fetch, 'X');
     assert.equal(calls[0].query, CONTEXT_QUERY);
     contract(FILE_UPDATE_MUTATION, { files: [{ id: 'gid://shopify/MediaImage/1', alt: 'a' }] });
+  });
+
+  await test('saved-views hook: runs after successful --apply, respects --no-saved-views and errors', async () => {
+    const dummyFetch: AdminFetch = async () => {
+      throw new Error('should not be called directly');
+    };
+
+    // 1. Dry run: does not run saved views.
+    let called = 0;
+    const dryRes = await runCatalogSyncSavedViewsHook({
+      apply: false,
+      noSavedViews: false,
+      catalogFailed: false,
+      store: 'test.myshopify.com',
+      confirmStore: 'test.myshopify.com',
+      fetch: dummyFetch,
+      out: () => {},
+      runSavedViews: async () => {
+        called++;
+        throw new Error('unexpected');
+      },
+    });
+    assert.deepEqual(dryRes, { ran: false, ok: true });
+    assert.equal(called, 0);
+
+    // 2. --no-saved-views opt-out skips saved views.
+    const optOutLines: string[] = [];
+    const optOutRes = await runCatalogSyncSavedViewsHook({
+      apply: true,
+      noSavedViews: true,
+      catalogFailed: false,
+      store: 'test.myshopify.com',
+      confirmStore: 'test.myshopify.com',
+      fetch: dummyFetch,
+      out: (s = '') => optOutLines.push(s),
+      runSavedViews: async () => {
+        called++;
+        throw new Error('unexpected');
+      },
+    });
+    assert.deepEqual(optOutRes, { ran: false, ok: true });
+    assert.equal(called, 0);
+    assert.match(optOutLines.join('\n'), /--no-saved-views/);
+
+    // 3. Catalog sync had failures: skips saved views so results stay clean.
+    const failedCatLines: string[] = [];
+    const failedCatRes = await runCatalogSyncSavedViewsHook({
+      apply: true,
+      noSavedViews: false,
+      catalogFailed: true,
+      store: 'test.myshopify.com',
+      confirmStore: 'test.myshopify.com',
+      fetch: dummyFetch,
+      out: (s = '') => failedCatLines.push(s),
+      runSavedViews: async () => {
+        called++;
+        throw new Error('unexpected');
+      },
+    });
+    assert.deepEqual(failedCatRes, { ran: false, ok: true });
+    assert.equal(called, 0);
+
+    // 4. Successful --apply runs saved views with same store/confirmStore guard.
+    const okLines: string[] = [];
+    const seenOpts: unknown[] = [];
+    const okRes = await runCatalogSyncSavedViewsHook({
+      apply: true,
+      noSavedViews: false,
+      catalogFailed: false,
+      store: 'test.myshopify.com',
+      confirmStore: 'test.myshopify.com',
+      fetch: dummyFetch,
+      out: (s = '') => okLines.push(s),
+      runSavedViews: async (_f, opts) => {
+        seenOpts.push(opts);
+        return {
+          store: 'test.myshopify.com',
+          apply: true,
+          plan: {
+            productCount: 1,
+            existingCount: 0,
+            desired: [{ garment: 'tee', name: 'Tie-dye Tee', query: "tag:'garment:tee'" }],
+            kept: [],
+            toCreate: [{ garment: 'tee', name: 'Tie-dye Tee', query: "tag:'garment:tee'" }],
+          },
+          created: [
+            {
+              desired: { garment: 'tee', name: 'Tie-dye Tee', query: "tag:'garment:tee'" },
+              savedSearch: {
+                id: 'gid://shopify/SavedSearch/1',
+                name: 'Tie-dye Tee',
+                query: "tag:'garment:tee'",
+              },
+            },
+          ],
+          failed: [],
+        };
+      },
+    });
+    assert.deepEqual(okRes, { ran: true, ok: true });
+    assert.deepEqual(seenOpts, [
+      { apply: true, storeDomain: 'test.myshopify.com', confirmStore: 'test.myshopify.com' },
+    ]);
+    assert.match(okLines.join('\n'), /✓ created Tie-dye Tee/);
+
+    // 5. Saved-views failure (thrown or partial userErrors) is reported without hiding catalog results and returns ok: false.
+    const errLines: string[] = [];
+    const errRes = await runCatalogSyncSavedViewsHook({
+      apply: true,
+      noSavedViews: false,
+      catalogFailed: false,
+      store: 'test.myshopify.com',
+      confirmStore: 'test.myshopify.com',
+      fetch: dummyFetch,
+      out: (s = '') => errLines.push(s),
+      runSavedViews: async () => {
+        throw new Error('Admin API timeout');
+      },
+    });
+    assert.deepEqual(errRes, { ran: true, ok: false });
+    assert.match(errLines.join('\n'), /Saved views failed: Admin API timeout/);
+
+    const partialLines: string[] = [];
+    const partialRes = await runCatalogSyncSavedViewsHook({
+      apply: true,
+      noSavedViews: false,
+      catalogFailed: false,
+      store: 'test.myshopify.com',
+      confirmStore: 'test.myshopify.com',
+      fetch: dummyFetch,
+      out: (s = '') => partialLines.push(s),
+      runSavedViews: async () => ({
+        store: 'test.myshopify.com',
+        apply: true,
+        plan: {
+          productCount: 1,
+          existingCount: 0,
+          desired: [{ garment: 'tee', name: 'Tie-dye Tee', query: "tag:'garment:tee'" }],
+          kept: [],
+          toCreate: [{ garment: 'tee', name: 'Tie-dye Tee', query: "tag:'garment:tee'" }],
+        },
+        created: [],
+        failed: [
+          {
+            desired: { garment: 'tee', name: 'Tie-dye Tee', query: "tag:'garment:tee'" },
+            error: 'savedSearchCreate "Tie-dye Tee": input.query: Invalid query',
+          },
+        ],
+      }),
+    });
+    assert.deepEqual(partialRes, { ran: true, ok: false });
+    assert.match(partialLines.join('\n'), /✖ failed\s+Tie-dye Tee:/);
   });
 
   console.log(`catalog-sync: ${passed} passed`);

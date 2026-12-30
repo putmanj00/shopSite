@@ -25,6 +25,7 @@ import {
   OPTIONAL_METAFIELDS,
   type Issue,
 } from './catalog-lint';
+import { formatSavedViewsReport, syncSavedViews } from './admin-saved-views';
 
 export type AdminFetch = <T>(args: {
   query: string;
@@ -859,4 +860,51 @@ export async function applyPlan(
     check(`publishablePublish ${plan.handle}`, p.publishablePublish);
   }
   return productId;
+}
+
+// ─── Post-sync saved views hook ─────────────────────────────────────────────
+
+export interface SavedViewsHookOptions {
+  apply: boolean;
+  noSavedViews: boolean;
+  catalogFailed: boolean;
+  store: string;
+  confirmStore?: string;
+  fetch: AdminFetch;
+  out: (line?: string) => void;
+  runSavedViews?: typeof syncSavedViews;
+}
+
+/**
+ * Run the admin saved-views sync at the end of a successful `catalog:sync --apply`.
+ * A saved-views failure is reported after catalog-sync output (never hiding it)
+ * and returns `ok: false` so the CLI exits non-zero.
+ */
+export async function runCatalogSyncSavedViewsHook(
+  opts: SavedViewsHookOptions
+): Promise<{ ran: boolean; ok: boolean }> {
+  if (!opts.apply) return { ran: false, ok: true };
+  if (opts.noSavedViews) {
+    opts.out('Saved views: skipped (--no-saved-views).');
+    return { ran: false, ok: true };
+  }
+  if (opts.catalogFailed) {
+    opts.out('Saved views: skipped because catalog sync had failures.');
+    return { ran: false, ok: true };
+  }
+
+  opts.out();
+  try {
+    const runner = opts.runSavedViews ?? syncSavedViews;
+    const res = await runner(opts.fetch, {
+      apply: true,
+      storeDomain: opts.store,
+      confirmStore: opts.confirmStore,
+    });
+    for (const line of formatSavedViewsReport(res)) opts.out(line);
+    return { ran: true, ok: res.failed.length === 0 };
+  } catch (e) {
+    opts.out(`✖ Saved views failed: ${e instanceof Error ? e.message : e}`);
+    return { ran: true, ok: false };
+  }
 }

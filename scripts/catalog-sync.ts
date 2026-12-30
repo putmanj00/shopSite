@@ -6,6 +6,7 @@
  *   npm run catalog:sync -- --only <handle>       # one product
  *   npm run catalog:sync -- --apply --confirm-store <store>.myshopify.com
  *   npm run catalog:sync -- --apply --activate --confirm-store …   # create/flip to ACTIVE
+ *   npm run catalog:sync -- --apply --no-saved-views --confirm-store … # skip admin saved views
  *   npm run catalog:sync -- --adopt <handle>[,<handle>]   # take over an old ARCHIVED product
  *
  * --apply writes; it needs --confirm-store equal to SHOPIFY_STORE_DOMAIN so a stale
@@ -25,6 +26,7 @@ import {
   localDirSource,
   planProduct,
   readTable,
+  runCatalogSyncSavedViewsHook,
   toCatalogRow,
   validateCatalog,
   validateRow,
@@ -58,6 +60,8 @@ async function main() {
   const only = arg('--only');
   const apply = flag('--apply');
   const activate = flag('--activate');
+  const noSavedViews = flag('--no-saved-views');
+  const confirmStore = arg('--confirm-store');
   const adopt = new Set((arg('--adopt') ?? '').split(',').filter(Boolean));
 
   if (flag('--prune')) {
@@ -67,7 +71,7 @@ async function main() {
     );
   }
   const store = (process.env.SHOPIFY_STORE_DOMAIN ?? '').replace(/^https?:\/\//, '');
-  if (apply && arg('--confirm-store') !== store) {
+  if (apply && confirmStore !== store) {
     throw new Error(
       `--apply needs --confirm-store ${store || '<SHOPIFY_STORE_DOMAIN>'} (the store this env points at)`
     );
@@ -147,6 +151,11 @@ async function main() {
   if (count('error')) process.exitCode = 1;
   if (!apply) {
     out('Dry run — nothing written. Re-run with --apply --confirm-store <store> to write.');
+    if (!noSavedViews) {
+      out(
+        'Saved views: skipped on dry run (runs after --apply; use `npm run admin:saved-views` to preview).'
+      );
+    }
     return;
   }
 
@@ -167,6 +176,17 @@ async function main() {
     out(`${failed} product(s) failed — fix and re-run (safe: already-applied parts are skipped).`);
     process.exitCode = 1;
   } else out('Done. Run `npm run catalog:lint` to see what is still missing.');
+
+  const viewsHook = await runCatalogSyncSavedViewsHook({
+    apply,
+    noSavedViews,
+    catalogFailed: failed > 0 || count('error') > 0,
+    store,
+    confirmStore,
+    fetch,
+    out,
+  });
+  if (!viewsHook.ok) process.exitCode = 1;
 }
 
 main().catch(e => {
