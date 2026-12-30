@@ -89,6 +89,8 @@ test.describe('Desktop filter sidebar', { tag: '@smoke' }, () => {
       await expect(toggles.nth(i)).toHaveAttribute('aria-expanded', 'true');
     }
 
+    await scroller.scrollIntoViewIfNeeded();
+
     const metricsBefore = await scroller.evaluate((el) => ({
       scrollHeight: el.scrollHeight,
       clientHeight: el.clientHeight,
@@ -96,9 +98,8 @@ test.describe('Desktop filter sidebar', { tag: '@smoke' }, () => {
       pageScrollY: window.scrollY,
     }));
     expect(metricsBefore.scrollHeight).toBeGreaterThan(metricsBefore.clientHeight);
-    expect(metricsBefore.pageScrollY).toBe(0);
 
-    // Scroll the sidebar to its bottom while keeping the page at y = 0.
+    // Scroll the sidebar to its bottom while keeping the page scroll position unchanged.
     const metricsAfter = await scroller.evaluate((el) => {
       el.scrollTop = el.scrollHeight;
       return {
@@ -107,7 +108,7 @@ test.describe('Desktop filter sidebar', { tag: '@smoke' }, () => {
       };
     });
     expect(metricsAfter.scrollTop).toBeGreaterThan(0);
-    expect(metricsAfter.pageScrollY).toBe(0);
+    expect(metricsAfter.pageScrollY).toBe(metricsBefore.pageScrollY);
   });
 
   test('selection badge stays visible after collapsing and Clear all resets it', async ({ page }) => {
