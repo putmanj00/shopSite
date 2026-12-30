@@ -109,14 +109,16 @@ export function getProductAccordionSections(product: {
         <div>
           <h4 class="font-medium text-neutral-900 mb-1">Shipping</h4>
           <ul class="list-disc list-inside space-y-1">
-            <li>Calculated at checkout by package weight and destination</li>
+            <li>Based on the total weight of your order, shown at checkout</li>
+            <li>Ships within 1 to 2 business days, with tracking</li>
             <li>US only</li>
           </ul>
         </div>
         <div>
           <h4 class="font-medium text-neutral-900 mb-1">Returns</h4>
           <ul class="list-disc list-inside space-y-1">
-            <li>All sales are final: no returns or refunds. <a href="/shipping-returns" class="underline">Details</a>.</li>
+            <li>All sales are final for a change of mind</li>
+            <li>Full refund, including shipping, if it arrives damaged, we send the wrong item or it's lost in the mail. <a href="/shipping-returns#refund-policy" class="underline">Details</a>.</li>
           </ul>
         </div>
       </div>

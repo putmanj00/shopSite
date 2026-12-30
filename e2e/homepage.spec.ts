@@ -56,11 +56,55 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
 });
 
 test.describe('Shipping & Returns policy', { tag: '@smoke' }, () => {
-  test('publishes all-sales-final and no lifetime-repair promise', async ({ page }) => {
+  // Wording mirrors Shopify admin > Settings > Policies (updated 2026-12-30).
+  test('matches the Shopify refund and shipping policies', async ({ page }) => {
     await page.goto('/shipping-returns');
-    await expect(page.getByText(/lifetime repair/i)).toHaveCount(0);
+    const main = page.locator('main');
+    await expect(main.getByText(/lifetime repair/i)).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Shipping Policy' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Refund Policy' })).toBeVisible();
     await expect(
-      page.getByRole('heading', { name: /All sales are final/i })
+      main.getByText(/We don.t take returns or exchanges for a change of mind, fit or color preference/)
     ).toBeVisible();
+    await expect(main.getByText(/refund your order in full, including shipping, if:/)).toBeVisible();
+    await expect(main.getByText('it arrived damaged,')).toBeVisible();
+    await expect(main.getByText('we sent the wrong item, or')).toBeVisible();
+    await expect(main.getByText(/Email us within 7 days of delivery/)).toBeVisible();
+    await expect(main.getByText(/we.ll email you a\s+prepaid label/)).toBeVisible();
+    await expect(main.getByText(/email us\s+within 14 days of the ship date/)).toBeVisible();
+    await expect(main.getByText(/orders ship within 1 to 2 business days/)).toBeVisible();
+    await expect(
+      main.getByText(/can.t ship within 5 business days, we.ll email you a new ship date, and you can cancel for a full refund/)
+    ).toBeVisible();
+    await expect(main.getByText(/Email us before your order ships and we.ll cancel it with a full refund/)).toBeVisible();
+  });
+
+  test('old no-refunds and carrier-rate wording is gone', async ({ page }) => {
+    for (const path of ['/shipping-returns', '/legal/refund-policy', '/faq', '/about']) {
+      await page.goto(path);
+      const main = page.locator('main');
+      await expect(main.getByText(/don.t (accept returns|offer refunds)/i), path).toHaveCount(0);
+      await expect(main.getByText(/no returns or refunds/i), path).toHaveCount(0);
+      await expect(main.getByText(/carrier.s rate/i), path).toHaveCount(0);
+    }
+  });
+});
+
+test.describe('Refund policy page', { tag: '@smoke' }, () => {
+  test('matches the Shopify refund policy', async ({ page }) => {
+    await page.goto('/legal/refund-policy');
+    await expect(page).toHaveTitle(/Refund Policy/);
+    const main = page.locator('main');
+    await expect(main.getByRole('heading', { name: 'Refund Policy', level: 1 })).toBeVisible();
+    await expect(
+      main.getByText(/We don't take returns or exchanges for a change of mind, fit or color preference/)
+    ).toBeVisible();
+    await expect(main.getByText('it arrived damaged,')).toBeVisible();
+    await expect(main.getByText('we sent the wrong item, or')).toBeVisible();
+    await expect(main.getByText(/it was lost in the mail/)).toBeVisible();
+    await expect(main.getByText(/Email us within 7 days of delivery/)).toBeVisible();
+    await expect(main.getByText(/we'll email you a prepaid label/)).toBeVisible();
+    await expect(main.getByText(/Once it has shipped, it can't be cancelled/)).toBeVisible();
+    await expect(main.getByText(/don't offer refunds/i)).toHaveCount(0);
   });
 });

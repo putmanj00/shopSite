@@ -12,8 +12,9 @@ const legalPages = {
         description: 'Terms governing use of the Wildenflower store.',
     },
     'refund-policy': {
-        title: 'Returns Policy',
-        description: 'Wildenflower returns policy: all sales are final.',
+        title: 'Refund Policy',
+        description:
+            'Wildenflower refund policy: all sales are final for change of mind; full refunds for damaged, wrong or lost items.',
     },
 } as const;
 
