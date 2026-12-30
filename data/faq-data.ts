@@ -24,7 +24,7 @@ export const faqItems: FaqItem[] = [
   {
     id: '3',
     question: 'How long does shipping take?',
-    answer: "Everything in the shop is made before it's listed, so it's ready to ship. You'll see each shipping option, its cost and its delivery time at checkout. For a custom order, contact us.",
+    answer: "Orders ship within 1 to 2 business days (Monday to Friday, not holidays). If something comes up and we can't ship within 5 business days, we'll email you a new ship date, and you can cancel for a full refund. You'll see the shipping options and their exact price at checkout before you pay. For a custom order, contact us.",
     category: 'Shipping',
   },
   {
@@ -42,13 +42,19 @@ export const faqItems: FaqItem[] = [
   {
     id: '6',
     question: 'What is your return policy?',
-    answer: "All sales are final. We don't accept returns or offer refunds. If there's a problem with your order, email us with your order number.",
+    answer: "All sales are final. We don't take returns or exchanges for a change of mind, fit or color preference. We'll refund your order in full, including shipping, if it arrived damaged, we sent the wrong item, or it was lost in the mail. Email us within 7 days of delivery (within 14 days of the ship date for a lost package) with your order number and a photo of the item and packaging. If we ask you to send it back, we'll email you a prepaid label.",
     category: 'Returns',
   },
   {
     id: '7',
     question: 'Do you do exchanges?',
-    answer: "No. All sales are final.",
+    answer: "No. We don't take returns or exchanges for a change of mind, fit or color preference. If we sent the wrong item, we'll refund your order in full, including shipping.",
+    category: 'Returns',
+  },
+  {
+    id: '8',
+    question: 'Can I cancel my order?',
+    answer: "Email us before your order ships and we'll cancel it with a full refund. Once it has shipped, it can't be cancelled.",
     category: 'Returns',
   },
 ];

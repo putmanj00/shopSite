@@ -66,7 +66,7 @@ const values: Value[] = [
         ),
         title: 'Returns',
         description:
-            "All sales are final. We don't accept returns or offer refunds.",
+            "All sales are final for a change of mind. If your order arrives damaged, we send the wrong item or it's lost in the mail, we'll refund it in full, including shipping.",
     },
 ];
 
