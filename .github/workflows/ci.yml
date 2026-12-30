@@ -55,6 +55,7 @@ jobs:
           npm run test:auth-errors
           npm run test:catalog-lint
           npm run test:catalog-sync
+          npm run test:saved-views
           npm run test:drive-sold-sync
           npm run test:category-filters
           npm run test:size-preference
