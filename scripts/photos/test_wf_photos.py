@@ -237,5 +237,49 @@ class SheetAndCliTest(TmpTree):
         b.assert_not_called()
 
 
+class UploadTest(unittest.TestCase):
+    """upload sends each cataloged handle to Listed/<Category>/<handle> (runbook section 1), copy only."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.edit = os.path.join(self.tmp, 'edited')
+        os.makedirs(self.edit)
+        self._p = [mock.patch.object(wf_photos, 'edit_dir', lambda f: self.edit),
+                   mock.patch.object(wf_photos, 'REPO', self.tmp)]
+        for x in self._p:
+            x.start()
+
+    def tearDown(self):
+        for x in self._p:
+            x.stop()
+        shutil.rmtree(self.tmp)
+
+    def test_copies_each_handle_to_listed_category(self):
+        with open(os.path.join(self.edit, 'cataloged.csv'), 'w', newline='') as fh:
+            fh.write('item,handle\n01,tie-dye-tee-adult-large-09\n02,tie-dye-tee-adult-large-10\n')
+        with mock.patch.object(wf_photos.subprocess, 'run') as run:
+            self.assertEqual(wf_photos.upload('ADULT LARGE'),
+                             ['tie-dye-tee-adult-large-09', 'tie-dye-tee-adult-large-10'])
+        cmds = [c.args[0] for c in run.call_args_list]
+        self.assertEqual([c[len(wf_photos.RCLONE)] for c in cmds], ['copy', 'check', 'copy', 'check'])
+        self.assertEqual(cmds[0][len(wf_photos.RCLONE) + 2], 'gdrive:Listed/Tie-Dye/tie-dye-tee-adult-large-09')
+        self.assertEqual(cmds[0][len(wf_photos.RCLONE) + 1],
+                         os.path.join(self.tmp, 'catalog', 'images', 'tie-dye-tee-adult-large-09'))
+        for c in cmds:  # never a destructive rclone verb
+            self.assertNotIn(c[len(wf_photos.RCLONE)], ('move', 'sync', 'delete', 'purge', 'moveto'))
+
+    def test_refuses_before_catalog(self):
+        with mock.patch.object(wf_photos.subprocess, 'run') as run, self.assertRaises(SystemExit):
+            wf_photos.upload('ADULT LARGE')
+        run.assert_not_called()
+
+    def test_unknown_collection_refused(self):
+        with open(os.path.join(self.edit, 'cataloged.csv'), 'w', newline='') as fh:
+            fh.write('item,handle\n01,x-01\n')
+        with mock.patch.object(wf_photos.subprocess, 'run') as run, self.assertRaises(SystemExit):
+            wf_photos.upload('ADULT LARGE', collections='ceramics')
+        run.assert_not_called()
+
+
 if __name__ == '__main__':
     unittest.main()
