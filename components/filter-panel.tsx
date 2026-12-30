@@ -32,11 +32,14 @@ export default function FilterPanel({
 }: FilterPanelProps) {
   const [priceMin, setPriceMin] = useState(minPrice || '');
   const [priceMax, setPriceMax] = useState(maxPrice || '');
+  // Start all sections collapsed so every filter heading stays visible above
+  // the fold; active selections remain visible via count badges.
   const [expandedSections, setExpandedSections] = useState({
-    price: true,
-    type: true,
-    tags: true,
+    price: false,
+    type: false,
+    tags: false,
   });
+  const hasPriceFilter = Boolean(minPrice || maxPrice);
 
   const toggleSection = (section: keyof typeof expandedSections) => {
     setExpandedSections((prev) => ({
@@ -65,12 +68,13 @@ export default function FilterPanel({
   };
 
   return (
-    <div className="bg-cream border border-gold/25 rounded-lg p-4 sticky top-4">
+    <div className="bg-cream border border-gold/25 rounded-lg p-4">
       {/* Header */}
       <div className="flex items-center justify-between mb-4 pb-4 border-b border-gold/20">
         <h2 className="text-lg font-semibold text-ink-brown">Filters</h2>
         {hasActiveFilters && (
           <button
+            type="button"
             onClick={onClearFilters}
             className="text-sm text-primary-700 hover:text-primary-800 font-medium"
           >
@@ -82,15 +86,26 @@ export default function FilterPanel({
       {/* Price Range Filter */}
       <div className="mb-6">
         <button
+          type="button"
           onClick={() => toggleSection('price')}
+          aria-expanded={expandedSections.price}
+          aria-controls="filter-panel-price"
           className="flex items-center justify-between w-full mb-3"
         >
-          <h3 className="text-sm font-semibold text-ink-brown">Price Range</h3>
+          <span className="flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-ink-brown">Price Range</h3>
+            {hasPriceFilter && (
+              <span className="bg-primary-100 text-primary-700 text-xs px-2 py-0.5 rounded-full">
+                1
+              </span>
+            )}
+          </span>
           <svg
             className={`w-5 h-5 text-neutral-600 transition-transform ${expandedSections.price ? 'rotate-180' : ''}`}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
+            aria-hidden="true"
           >
             <path
               strokeLinecap="round"
@@ -102,19 +117,21 @@ export default function FilterPanel({
         </button>
 
         {expandedSections.price && (
-          <div className="space-y-3">
+          <div id="filter-panel-price" className="space-y-3">
             <div className="flex items-center gap-2">
               <input
                 type="number"
                 placeholder="Min"
+                aria-label="Minimum price"
                 value={priceMin}
                 onChange={(e) => setPriceMin(e.target.value)}
                 className="w-full px-3 py-2 border border-gold/30 rounded-lg text-sm text-ink-brown focus:ring-2 focus:ring-terracotta focus:border-transparent"
               />
-              <span className="text-neutral-600">-</span>
+              <span className="text-neutral-600" aria-hidden="true">-</span>
               <input
                 type="number"
                 placeholder="Max"
+                aria-label="Maximum price"
                 value={priceMax}
                 onChange={(e) => setPriceMax(e.target.value)}
                 className="w-full px-3 py-2 border border-gold/30 rounded-lg text-sm text-ink-brown focus:ring-2 focus:ring-terracotta focus:border-transparent"
@@ -137,17 +154,28 @@ export default function FilterPanel({
       {productTypes.length > 0 && (
         <div className="mb-6">
           <button
+            type="button"
             onClick={() => toggleSection('type')}
+            aria-expanded={expandedSections.type}
+            aria-controls="filter-panel-type"
             className="flex items-center justify-between w-full mb-3"
           >
-            <h3 className="text-sm font-semibold text-ink-brown">
-              Product Type
-            </h3>
+            <span className="flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-ink-brown">
+                Product Type
+              </h3>
+              {selectedType && (
+                <span className="bg-primary-100 text-primary-700 text-xs px-2 py-0.5 rounded-full">
+                  1
+                </span>
+              )}
+            </span>
             <svg
               className={`w-5 h-5 text-neutral-600 transition-transform ${expandedSections.type ? 'rotate-180' : ''}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -159,7 +187,7 @@ export default function FilterPanel({
           </button>
 
           {expandedSections.type && (
-            <div className="space-y-2">
+            <div id="filter-panel-type" className="space-y-2">
               {productTypes.map((type) => (
                 <label
                   key={type}
@@ -183,15 +211,26 @@ export default function FilterPanel({
       {tags.length > 0 && (
         <div className="mb-6">
           <button
+            type="button"
             onClick={() => toggleSection('tags')}
+            aria-expanded={expandedSections.tags}
+            aria-controls="filter-panel-tags"
             className="flex items-center justify-between w-full mb-3"
           >
-            <h3 className="text-sm font-semibold text-ink-brown">Tags</h3>
+            <span className="flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-ink-brown">Tags</h3>
+              {selectedTags.length > 0 && (
+                <span className="bg-primary-100 text-primary-700 text-xs px-2 py-0.5 rounded-full">
+                  {selectedTags.length}
+                </span>
+              )}
+            </span>
             <svg
               className={`w-5 h-5 text-neutral-600 transition-transform ${expandedSections.tags ? 'rotate-180' : ''}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -203,7 +242,7 @@ export default function FilterPanel({
           </button>
 
           {expandedSections.tags && (
-            <div className="space-y-2 max-h-64 overflow-y-auto">
+            <div id="filter-panel-tags" className="space-y-2">
               {tags.map((tag) => (
                 <label
                   key={tag}

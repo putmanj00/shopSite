@@ -598,3 +598,52 @@ html {
     text-decoration-color: color-mix(in srgb, currentColor 55%, #C08A2C);
   }
 }
+
+/* ============================================
+   FILTER SIDEBAR — bounded independent scroll
+   Modern Web Guidance: scrollability-affordance-hints.
+   Keeps the desktop sticky filter column within the viewport so long filter
+   lists scroll independently of the product grid, with subtle warm edge
+   shadows that appear only while more options lie off-screen.
+   ============================================ */
+.filter-sidebar-scroll {
+  container-type: scroll-state;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-ink-brown) 32%, transparent) transparent;
+}
+
+.filter-sidebar-scroll::before,
+.filter-sidebar-scroll::after {
+  content: "";
+  display: block;
+  position: sticky;
+  block-size: 0.75rem;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.filter-sidebar-scroll::before {
+  inset-block-start: 0;
+  margin-block-end: -0.75rem;
+  background: radial-gradient(farthest-side at 50% 0, rgb(42 32 39 / 0.14), transparent);
+}
+
+.filter-sidebar-scroll::after {
+  inset-block-end: 0;
+  margin-block-start: -0.75rem;
+  background: radial-gradient(farthest-side at 50% 100%, rgb(42 32 39 / 0.14), transparent);
+}
+
+@container scroll-state(scrollable: top) {
+  .filter-sidebar-scroll::before {
+    opacity: 1;
+  }
+}
+
+@container scroll-state(scrollable: bottom) {
+  .filter-sidebar-scroll::after {
+    opacity: 1;
+  }
+}

@@ -266,7 +266,7 @@ export default function MobileFilterDrawer({
               </button>
 
               {expandedSections.tags && (
-                <div className="space-y-2 max-h-64 overflow-y-auto">
+                <div className="space-y-2">
                   {tags.map((tag) => (
                     <label
                       key={tag}

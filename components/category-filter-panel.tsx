@@ -30,14 +30,9 @@ export default function CategoryFilterPanel({
   maxPrice,
   onPriceChange,
 }: CategoryFilterPanelProps) {
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() => {
-    // Start with first two sections expanded
-    const initial: Record<string, boolean> = {};
-    config.filters.forEach((filter, index) => {
-      initial[filter.id] = index < 2;
-    });
-    return initial;
-  });
+  // Start all filter sections collapsed so every category heading stays visible
+  // above the fold; active selections remain visible via count badges.
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
 
   const toggleSection = useCallback((sectionId: string) => {
     setExpandedSections((prev) => ({
@@ -58,13 +53,14 @@ export default function CategoryFilterPanel({
   );
 
   const renderFilterSection = (filter: FilterSection) => {
-    const isExpanded = expandedSections[filter.id];
+    const isExpanded = Boolean(expandedSections[filter.id]);
     const selectedValues = selectedFilters[filter.id] || [];
     const hasSelected = selectedValues.length > 0;
 
     return (
       <div key={filter.id} className="border-b border-gold/20 last:border-b-0">
         <button
+          type="button"
           onClick={() => toggleSection(filter.id)}
           className="flex items-center justify-between w-full py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded"
           aria-expanded={isExpanded}
@@ -137,7 +133,7 @@ export default function CategoryFilterPanel({
   };
 
   return (
-    <div className="bg-cream border border-gold/25 rounded-lg p-5 sticky top-20">
+    <div className="bg-cream border border-gold/25 rounded-lg p-5">
       {/* Header */}
       <div className="flex items-center justify-between mb-4 pb-4 border-b border-gold/20">
         <h2 className="text-lg font-semibold text-earth">
@@ -145,6 +141,7 @@ export default function CategoryFilterPanel({
         </h2>
         {hasActiveFilters && (
           <button
+            type="button"
             onClick={onClearFilters}
             className="text-sm text-primary-600 hover:text-primary-700 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded"
           >
