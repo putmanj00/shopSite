@@ -15,7 +15,7 @@ Single folder steps still work:
     wf-photos pull    "ADULT SMALL"        # Drive folder -> ~/wildenflower-photos/raw/<folder>/
     wf-photos sheet   "ADULT SMALL" [--edited]   # numbered contact sheet -> ~/wildenflower-photos/review/
     wf-photos process "ADULT SMALL"        # -> ~/wildenflower-photos/edited/<folder>/
-    wf-photos upload  "ADULT SMALL"        # -> Drive "Edited - <folder>"
+    wf-photos upload  "ADULT SMALL"        # after catalog -> Drive Listed/Tie-Dye/<handle>/
     wf-photos catalog "ADULT SMALL"        # size from folder name; price/weight from the profile
 
 Sidecars (optional): raw/<folder>/overrides.csv (file,rotate,trim) and
@@ -133,11 +133,29 @@ def pull(folder):
     print(f'pulled {len(photos(folder))} photos -> {raw_dir(folder)}')
 
 
-def upload(folder):
-    dest = f'gdrive:Edited - {folder}'
-    subprocess.run(RCLONE + ['copy', edit_dir(folder), dest, '--transfers', '4'], check=True)
-    subprocess.run(RCLONE + ['check', edit_dir(folder), dest, '--one-way'], check=True)
-    print(f'uploaded -> Drive "Edited - {folder}"')
+# Drive folder per site collection (runbook: Listed/<Category>/<handle>/, Sold/<Category>/<handle>/).
+# Keep in step with CATEGORY_FOLDERS in lib/drive-sold-sync.ts.
+CATEGORY_FOLDERS = {'tie-dye': 'Tie-Dye', 'leather': 'Leather', 'jewelry': 'Jewelry',
+                    'crystals': 'Crystals', 'artwork': 'Artwork'}
+
+
+def upload(folder, collections='tie-dye'):
+    """Copy each cataloged item's photos (catalog/images/<handle>/) to Drive Listed/<Category>/<handle>/.
+    Needs edited/<folder>/cataloged.csv, so run catalog first. Copy only: nothing on Drive is removed."""
+    marker = os.path.join(edit_dir(folder), 'cataloged.csv')
+    if not os.path.exists(marker):
+        sys.exit(f'{marker} not found: run catalog first (upload sends the photos under their handles)')
+    category = CATEGORY_FOLDERS.get(collections.split('|')[0].strip())
+    if not category:
+        sys.exit(f'no Drive category for collection {collections!r}; known: {", ".join(CATEGORY_FOLDERS)}')
+    with open(marker, newline='') as fh:
+        handles = [r['handle'] for r in csv.DictReader(fh)]
+    for h in handles:
+        src, dest = os.path.join(REPO, 'catalog', 'images', h), f'gdrive:Listed/{category}/{h}'
+        subprocess.run(RCLONE + ['copy', src, dest, '--transfers', '4'], check=True)
+        subprocess.run(RCLONE + ['check', src, dest, '--one-way'], check=True)
+        print(f'uploaded {h} -> Drive "Listed/{category}/{h}"')
+    return handles
 
 
 # ---------- processing ----------
@@ -459,9 +477,12 @@ def batch(type_folder, garment, stage, collections='tie-dye', per_shirt=2):
             review_sheet(f, edited=True)
         elif stage == 'catalog':
             catalog(f, collections=collections, per_shirt=per_shirt, garment=garment)
+        elif stage == 'upload':
+            upload(f, collections)
     nxt = {'raw': 'look at the raw sheets, write raw/<size folder>/overrides.csv if needed, then --stage edit',
            'edit': 'look at the edited sheets, write edited/<size folder>/tags.csv, then --stage catalog',
-           'catalog': 'npm run catalog:sync (dry run)'}[stage]
+           'catalog': 'npm run catalog:sync (dry run), then --stage upload',
+           'upload': 'ask James to check the drafts'}[stage]
     print(f'{len(folders)} folder(s) done. Next: {nxt}')
 
 
@@ -470,7 +491,7 @@ def main():
     p.add_argument('step', choices=['pull', 'process', 'upload', 'catalog', 'all', 'sheet', 'batch'])
     p.add_argument('folder', help='Drive subfolder name, e.g. "ADULT SMALL" (batch: the type folder)')
     p.add_argument('--garment', choices=sorted(PROFILES), default='tee')
-    p.add_argument('--stage', choices=['raw', 'edit', 'catalog'], help='batch only')
+    p.add_argument('--stage', choices=['raw', 'edit', 'catalog', 'upload'], help='batch only')
     p.add_argument('--edited', action='store_true', help='sheet: edited/ instead of raw/')
     p.add_argument('--size', help='default: read from the folder name (SMALL -> S, 0-3 MONTHS -> 0-3M)')
     p.add_argument('--price', type=float, help='default: from the garment profile')
@@ -492,10 +513,10 @@ def main():
         pull(a.folder)
     if a.step in ('process', 'all'):
         process(a.folder, a.per_shirt, a.order, a.garment)
-    if a.step in ('upload', 'all'):
-        upload(a.folder)
     if a.step in ('catalog', 'all'):
         catalog(a.folder, a.size, price, a.weight_oz, a.collections, a.per_shirt, a.garment)
+    if a.step in ('upload', 'all'):
+        upload(a.folder, a.collections)
 
 
 if __name__ == '__main__':
