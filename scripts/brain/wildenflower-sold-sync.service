@@ -1,0 +1,14 @@
+# Drive Sold sync (docs/listing-runbook.md §6). Install: see the runbook, "Turning on the timer".
+# Runs from a checkout of main kept only for this job (~/shopSite-sold-sync), not ~/shopSite,
+# so a feature branch checked out there can never change what this job runs.
+[Unit]
+Description=Wildenflower: move sold one-of-a-kind photo folders Listed -> Sold on Drive
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/shopSite-sold-sync
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/bash -c 'set -a; . "$HOME/.config/wildenflower-admin.env"; set +a; exec npx tsx scripts/drive-sold-sync.ts --apply'
+TimeoutStartSec=10min
+Nice=10

@@ -23,7 +23,11 @@ wf-photos batch "$T" --garment long-sleeve --stage raw      # pull + numbered ra
 wf-photos batch "$T" --garment long-sleeve --stage edit     # process + edited sheets
 #   look at the edited sheets; write edited/<type>/<size>/tags.csv (below)
 wf-photos batch "$T" --garment long-sleeve --stage catalog  # catalog/images/<handle>/ + appended CSV rows
+#   catalog:sync (below), then:
+wf-photos batch "$T" --garment long-sleeve --stage upload   # copy to Drive Listed/Tie-Dye/<handle>/
 ```
+
+The whole listing flow, Drive folder layout and the Sold sync: `docs/listing-runbook.md`.
 
 A type folder with no subfolders (e.g. `ONESIE 0-3 MONTHS`) is treated as one size. Single-folder steps still work:
 `pull`, `sheet [--edited]`, `process`, `upload`, `catalog` (size from the folder name, or `--size`; price/weight from

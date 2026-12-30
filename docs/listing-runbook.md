@@ -1,0 +1,132 @@
+# Wildenflower listing runbook
+
+Written Dec 30, 2026 for any agent (Claude Code, Antigravity/Gemini, Codex) working on Wildenflower with no other context. Copied from the Google Doc "Wildenflower listing runbook" in Duet-Inbox; this file is the repo copy and now also documents the Sold sync as built (sections 2, 5 and 6 changed). Keep the two in step.
+
+Wildenflower is Ashley's handmade shop. The site wildenflower.com is the custom Next.js app in this repo (putmanj00/shopSite); Shopify is the backend. James runs the work. Brain is James's Linux server (`/home/james`), where the photo tools, the repo clone (`~/shopSite`) and the Shopify Admin credentials live.
+
+## 0. Rules that always apply
+
+- Every new product is created as a **DRAFT**. Publishing (status ACTIVE) waits for James's yes, every time.
+- Never delete products, photos or folders. Drive and Shopify changes are add or move only.
+- Anything that could break production (site code, webhooks) goes on a branch with tests and a Vercel preview, in a pull request. No merge without James's OK. Tests must catch broken images and links before production (`e2e/assets.spec.ts`).
+- Read `AGENTS.md` before touching the repo. Copy is plain and factual: no "boho", "festival", "trippy", no metaphysical claims for crystals, no invented facts.
+- Privacy: no bank details, no dollar totals in notes.
+
+## 1. Where things live
+
+Drive root: **WILDENFLOWER STOCK PICTURES** (folder id `1CbUNv8g8jILRNoGpZTx9CsxHhNZMdHAy`, owned by the shop's Google account, shared with James). It is also the rclone root on Brain (`DRIVE_FOLDER_ID` in `scripts/photos/wf_photos.py`).
+
+| Folder | What goes in it |
+| --- | --- |
+| `New/<Category>/` | Raw phone photos waiting to be listed. For shirts and onesies keep the type and size folders the photo tool expects: `New/Tie-Dye/ADULT T-SHIRTS/ADULT LARGE`, `New/Tie-Dye/ONESIES/0-3 MONTHS`, and so on. Two photos per shirt, front then back, in time order. For other categories use one subfolder per item. |
+| `Listed/<Category>/<handle>/` | The edited photos (`01.jpg` front, `02.jpg` back, `03.jpg` close-up) of an item that is on Shopify, in a folder named exactly the product handle, e.g. `Listed/Tie-Dye/tie-dye-tee-adult-large-09`. |
+| `Sold/<Category>/<handle>/` | The same folder, moved here when a one-of-a-kind item sells. |
+
+Categories (match the site's five collections): Tie-Dye (`tie-dye`), Leather (`leather`), Jewelry (`jewelry`), Crystals (`crystals`), Artwork (`artwork`). The handle in brackets is the Shopify collection handle. The map lives in `CATEGORY_FOLDERS` in both `lib/drive-sold-sync.ts` and `scripts/photos/wf_photos.py`; `npm run test:drive-sold-sync` fails if they drift apart or miss a site collection.
+
+Why handles, not titles: the handle never changes after launch, so a folder named by handle can always be matched to its product by a script. Titles can be edited.
+
+Older folders (ADULT T-SHIRTS, ADULT LONG SLEEVE, LONG SLEEVE CROP TOP, ONESIES, BRACELETS, Pendants and the "Edited - ..." folders) hold photos from before Dec 30, 2026. They stay as they are until James decides whether to sort them into Listed and Sold.
+
+Catalog source of truth: `catalog/products.csv` (one row per product) and `catalog/alt.csv` (alt text per photo). Photos for the sync sit in `catalog/images/<handle>/` on Brain (gitignored). Full column rules: `catalog/README.md`. Photo tool: `scripts/photos/README.md`.
+
+## 2. Listing new tie-dye pieces (the normal path, on Brain)
+
+1. James or Ashley uploads phone photos to `New/Tie-Dye/<TYPE>/<SIZE>` (front, then back, per shirt).
+2. Pull and make raw contact sheets: `wf-photos batch "New/Tie-Dye/ADULT T-SHIRTS" --garment tee --stage raw` (garment is `tee`, `long-sleeve`, `long-sleeve-crop-top` or `onesie`). Look at the sheets in `~/wildenflower-photos/review/`. Fix bad shots in `raw/<folder>/overrides.csv`.
+3. Edit: `--stage edit`. This cuts the shirt out, puts it on the wood backdrop at 2000x2500 and makes the close-up. Look at the edited sheets. Shirts shot sideways often come out sideways (the auto-rotate guess is wrong on some phone shots): set `rotate` per photo in `overrides.csv` and run the edit stage again (masks are cached, so it is quick).
+4. Tag: write `edited/<folder>/tags.csv` with `item,tags,design`, e.g. `01,design:spiral|color:blue|color:purple,a purple and blue spiral`. Tag values the site knows are in `lib/category-filters.ts`; use only those (a new design value is a site change and needs a PR).
+5. Catalog: `--stage catalog`. It numbers on from the highest handle for that garment and size and appends rows to `products.csv` and `alt.csv`.
+6. Sync to Shopify as drafts: `cd ~/shopSite; set -a; . ~/.config/wildenflower-admin.env; set +a; npm run catalog:sync` (dry run, read it), then `npm run catalog:sync -- --apply --confirm-store bgh9hd-rq.myshopify.com`. New products come in as DRAFT. Add `--only <handle>` per product when working outside `~/shopSite` (a worktree has only the new items' images). A draft that already exists keeps its DRAFT status: the sync sets status only on create or with `--activate`.
+7. Copy the edited photos to `Listed/Tie-Dye/<handle>/`: `--stage upload` (copies `catalog/images/<handle>/` for every handle in `edited/<folder>/cataloged.csv`; copy only).
+8. Commit the CSV rows on a branch and open a PR (Conventional Commit message, e.g. `feat(catalog): add tee no. 09-10 adult large`).
+9. Ask James to check each draft (photos, price, tags). Only on his yes: `npm run catalog:sync -- --apply --activate --confirm-store bgh9hd-rq.myshopify.com --only <handle>`.
+10. When the item is live, the raw photos in New can be removed by James. Agents do not delete them.
+
+## 3. Listing conventions (from the live store, Dec 30, 2026)
+
+| Item | Title | Handle | Price | Weight |
+| --- | --- | --- | --- | --- |
+| Adult tee | Tie-Dye Tee No. 09 · Adult Large | `tie-dye-tee-adult-large-09` | $35 | 8 oz |
+| Adult long sleeve | Tie-Dye Long Sleeve No. 05 · Adult Large | `tie-dye-long-sleeve-adult-large-05` | $45 | 10 oz |
+| Long sleeve crop top | Tie-Dye Long Sleeve Crop Top No. 01 · Large | `tie-dye-long-sleeve-crop-top-large-01` | $45 | see profile |
+| Onesie | Tie-Dye Onesie No. 13 · 12 Months | `tie-dye-onesie-12-months-13` | $20 | see profile |
+
+- Numbers count up per garment and size (No. 01, 02 ...). Sold numbers are never reused.
+- Description, tee: "One-of-a-kind hand-dyed tee, adult large. Every shirt is folded, tied and dyed by hand, so no two come out alike." Other garments use their profile wording in `PROFILES` in `wf_photos.py`.
+- Vendor Wildenflower. Product type Tie-Dye. Collection `tie-dye`. One Size option with one value (S, M, L, XL, 2XL, 3XL, 12M ...). Inventory 1, tracked, deny overselling, location "138 Breckenridge Drive".
+- Metafields: `custom.edition` = `one_of_one` (or `small_run`), `custom.technique` = Hand-dyed. The sync adds `wildenflower_sync.media` to track uploaded photos.
+- Tags: `garment:tee`, `size:l`, `design:<...>`, `color:<...>`. Lower case.
+- Photos: 3 per product, 2000x2500 on the wood backdrop. Alt text: "Front of tie-dye tee No. 09, <design words>, laid flat on a wood table", "Back of tie-dye tee No. 09, laid flat on a wood table", "Close-up of <design words> on tee No. 09".
+- Leather, jewelry, crystals and artwork have no photo profile yet. Add rows to `products.csv` by hand (see `catalog/README.md`) and put photos in `catalog/images/<handle>/`. Ask James for price, materials and maker; never guess them.
+
+## 4. Without Brain (cloud agent with only the Shopify and Drive connectors)
+
+- Create the draft with the Shopify Admin GraphQL mutation `productSet`, matching section 3 exactly, so a later `catalog:sync` matches it by handle and only adds photos and tags.
+- Phone photos are usually over 10 MB, which the Drive connector cannot download. Leave photos to the Brain path, or have James add them in Shopify admin.
+- The Drive connector can make folders and copy files but cannot move or rename files it did not create. Copy, and list the originals James may want to remove.
+- Add the matching rows to `catalog/products.csv` in a PR later so the repo stays the source of truth.
+
+## 5. When an item sells
+
+1. Shopify drops inventory to 0. The site already hears this (webhook `/api/webhooks/catalog-update`) and shows it as Sold right away. One-of-a-kind pieces move to the /sold page; small-run pieces show "Sold out" on their own page (PR #174).
+2. The Sold sync (section 6) moves `Listed/<Category>/<handle>` to `Sold/<Category>/<handle>` within 15 minutes, for `one_of_one` items only.
+3. By hand, if the timer is off: `npm run drive:sold-sync` (dry run), then `npm run drive:sold-sync -- --apply`. Or one folder: `rclone moveto "gdrive:Listed/Tie-Dye/<handle>" "gdrive:Sold/Tie-Dye/<handle>" --drive-root-folder-id 1CbUNv8g8jILRNoGpZTx9CsxHhNZMdHAy`.
+
+## 6. Automated Sold move (built Dec 30, 2026)
+
+**Where it runs:** Brain, as a systemd user timer every 15 minutes, not in the Vercel webhook. Brain already has the Shopify Admin credentials (`~/.config/wildenflower-admin.env`) and Drive write access (rclone remote `gdrive:`), so it needs no new secret in production; it does not touch the live site; and because it compares Shopify against Drive each run, a missed webhook cannot leave a folder in the wrong place. The cost is up to 15 minutes of delay, which only affects the Drive folders, not what customers see.
+
+**Code:**
+
+| File | What |
+| --- | --- |
+| `lib/drive-sold-sync.ts` | Planner (pure) plus `listFolders` / `applyMoves`, which take an injected rclone runner. |
+| `scripts/drive-sold-sync.ts` | CLI: reads Shopify (read-only query) and Drive (`rclone lsjson`), prints the plan, `--apply` moves. `npm run drive:sold-sync`. |
+| `scripts/drive-sold-sync.test.ts` | Tests against a fake in-memory Drive; runs in CI. `npm run test:drive-sold-sync`. |
+| `scripts/brain/wildenflower-sold-sync.{service,timer}` | systemd user units. |
+
+**What a run does:**
+
+1. Reads every product's handle, status, `tracksInventory`, `totalInventory`, `custom.edition` and collections from Shopify.
+2. Lists folders in `Listed/<Category>/` and `Sold/<Category>/` for each category. A missing category folder counts as empty; any other rclone error stops the run (a Drive outage never looks like "nothing listed").
+3. Plans. A product is sold when `custom.edition` is `one_of_one`, inventory is tracked and at or below 0, and it is not a DRAFT. A sold product whose folder is in Listed gets "move to Sold" in the same category. Never moved: `small_run` or no edition, drafts, untracked inventory. Reported, not moved: in stock but its folder is in Sold (not moved back); sold with no folder; a folder in both Listed and Sold; a folder in two Listed categories; folder names that are not handles or match no product.
+4. Refuses the whole run when Shopify returns no products, or when more than 5 moves are planned (`--max-moves N` raises it once, after a person has read the plan). This stops a bad read from emptying Listed.
+5. With `--apply`, for each move: checks the target does not exist yet, runs `rclone moveto` (a server-side folder move on Drive: same folder, same file ids), then checks the folder is in Sold and gone from Listed. Each result is one JSON line in `~/wildenflower-photos/sold-sync.log`. The timer's output is in `journalctl --user -u wildenflower-sold-sync`.
+
+Exit 0 means the run finished (reported issues need a person, not a retry). Exit 1 means it was refused or a move failed; the systemd unit shows as failed.
+
+Known noise: items sold before Dec 30, 2026 have no Listed or Sold folder, so they show as `sold-no-folder` on every run until James sorts the older folders.
+
+**Turning on the timer (James):**
+
+```sh
+# 1. A checkout of main kept only for this job (not ~/shopSite, whose branch changes).
+git -C ~/shopSite worktree add --detach ~/shopSite-sold-sync origin/main
+ln -s ~/shopSite/node_modules ~/shopSite-sold-sync/node_modules
+# 2. Check rclone can edit the shop folder, and read a dry run.
+rclone about gdrive: && rclone --drive-root-folder-id 1CbUNv8g8jILRNoGpZTx9CsxHhNZMdHAy lsf gdrive:Listed/Tie-Dye
+cd ~/shopSite-sold-sync && set -a && . ~/.config/wildenflower-admin.env && set +a && npm run drive:sold-sync
+# 3. Install and start the timer.
+cp ~/shopSite-sold-sync/scripts/brain/wildenflower-sold-sync.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now wildenflower-sold-sync.timer
+systemctl --user list-timers wildenflower-sold-sync.timer
+```
+
+After a later merge that changes the sync: `git -C ~/shopSite-sold-sync fetch origin && git -C ~/shopSite-sold-sync checkout --detach origin/main`. To pause: `systemctl --user disable --now wildenflower-sold-sync.timer`.
+
+## 7. Adding a new category (for example Ceramics)
+
+1. Shopify admin: create the collection with handle `ceramics` and add it to the main menu. (Needs James.)
+2. Drive: add Ceramics under New, Listed and Sold.
+3. Site code, in one PR with tests and a preview: `components/homepage/category-cards.tsx`, `components/footer.tsx`, `app/local/page.tsx`, `lib/shopify-helpers.ts` (`FALLBACK_NAV_ITEMS`, `VALID_HANDLES`, raise the `items.length < 5` threshold to 6), the Categories section of `AGENTS.md`, the category list in this runbook, and `CATEGORY_FOLDERS` in `lib/drive-sold-sync.ts` and `scripts/photos/wf_photos.py` (the sold-sync test fails until both have it).
+4. Run `npm run typecheck && npm run lint && npm run test:ui && npm run build` and the e2e asset check before asking James to review.
+
+## 8. What always needs James's yes
+
+- Publishing a product (DRAFT to ACTIVE), changing a live price, or archiving anything.
+- Merging any PR.
+- Deleting or trashing any photo, folder or product.
+- Prices, materials or maker names that are not already in the store.
+- Anything that spends money or messages a customer.
