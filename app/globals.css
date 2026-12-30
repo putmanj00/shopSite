@@ -647,26 +647,3 @@ html {
     opacity: 1;
   }
 }
-
-@supports not (container-type: scroll-state) {
-  .filter-sidebar-scroll::before,
-  .filter-sidebar-scroll::after {
-    animation: filter-scroll-shadow linear both;
-    animation-timeline: scroll();
-  }
-
-  .filter-sidebar-scroll::before {
-    animation-range: 0 2rem;
-  }
-
-  .filter-sidebar-scroll::after {
-    animation-direction: reverse;
-    animation-range: calc(100% - 2rem) 100%;
-  }
-}
-
-@keyframes filter-scroll-shadow {
-  to {
-    opacity: 1;
-  }
-}
