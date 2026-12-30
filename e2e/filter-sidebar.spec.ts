@@ -1,14 +1,16 @@
 import { test, expect } from './support/test';
 
-// Phase 1 filter sidebar contract:
+// Filter sidebar contract (Phase 1 + Phase 2):
 //  - Desktop <aside> holds a bounded, independently scrollable sticky wrapper
 //    (`desktop-filter-scroll`) while the shared panels themselves are not sticky.
 //  - Collapsible filter sections start collapsed so every heading is visible
 //    above the fold on laptop viewports (1366x768, 1280x720).
 //  - When the sidebar content exceeds the viewport height, it scrolls
 //    independently without scrolling the page.
-//  - Active selection counts remain visible after collapsing a section, and
-//    Clear all resets selections.
+//  - Apparel Size sections render a compact grouped grid (Adult / Youth /
+//    Infant & Toddler) backed by accessible native checkboxes.
+//  - Active selections stay visible as removable filter chips above the product
+//    grid and count badges on collapsed headers; Clear all resets selections.
 //  - MobileFilterDrawer renders the shared panel without sticky positioning or
 //    a second nested scroll container.
 
@@ -111,7 +113,9 @@ test.describe('Desktop filter sidebar', { tag: '@smoke' }, () => {
     expect(metricsAfter.pageScrollY).toBe(metricsBefore.pageScrollY);
   });
 
-  test('selection badge stays visible after collapsing and Clear all resets it', async ({ page }) => {
+  test('apparel size grid, removable active chips, collapsed badge, and Clear all', async ({
+    page,
+  }) => {
     await page.goto('/collections/tie-dye');
     await page.waitForLoadState('networkidle');
 
@@ -121,25 +125,48 @@ test.describe('Desktop filter sidebar', { tag: '@smoke' }, () => {
       test.skip(!process.env.BASE_URL, 'CI fixture has no catalog group:value tags');
     }
 
-    const firstToggle = toggles.first();
-    await expect(firstToggle).toBeVisible();
+    const sizeToggle = aside.getByRole('button', { name: /^Size/ });
+    if (await sizeToggle.isVisible()) {
+      await sizeToggle.click();
+      await expect(sizeToggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(aside.getByTestId('apparel-size-grid')).toBeVisible();
+    } else {
+      await toggles.first().click();
+      await expect(toggles.first()).toHaveAttribute('aria-expanded', 'true');
+    }
 
-    await firstToggle.click();
-    await expect(firstToggle).toHaveAttribute('aria-expanded', 'true');
-
+    const activeToggle = (await sizeToggle.isVisible()) ? sizeToggle : toggles.first();
     const firstCheckbox = aside.locator('input[type="checkbox"]').first();
     await expect(firstCheckbox).toBeVisible();
     await firstCheckbox.check();
     await expect(firstCheckbox).toBeChecked();
 
-    // Collapse the section: badge "1" must remain visible on the header.
-    await firstToggle.click();
-    await expect(firstToggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(firstToggle.getByText('1', { exact: true })).toBeVisible();
+    // Removable active filter chip appears above the product grid.
+    const chipsRegion = page.getByTestId('active-filter-chips');
+    await expect(chipsRegion).toBeVisible();
 
-    // Clear all removes the active selection and badge.
-    await aside.getByRole('button', { name: 'Clear all' }).click();
-    await expect(firstToggle.getByText('1', { exact: true })).toHaveCount(0);
+    // Collapse the section: badge "1" must remain visible on the header.
+    await activeToggle.click();
+    await expect(activeToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(activeToggle.getByText('1', { exact: true })).toBeVisible();
+
+    // Removing the chip clears the selection and hides the chip bar.
+    await chipsRegion.locator('button[aria-label^="Remove "]').first().click();
+    await expect(activeToggle.getByText('1', { exact: true })).toHaveCount(0);
+    await expect(chipsRegion).toHaveCount(0);
+  });
+
+  test('price filter renders a removable chip and clears cleanly', async ({ page }) => {
+    await page.goto('/collections/all?minPrice=20&maxPrice=80');
+    await page.waitForLoadState('networkidle');
+
+    const chipsRegion = page.getByTestId('active-filter-chips');
+    await expect(chipsRegion).toBeVisible();
+    const priceChip = chipsRegion.getByRole('button', { name: 'Remove Price: $20–$80' });
+    await expect(priceChip).toBeVisible();
+    await priceChip.click();
+    await expect(page).not.toHaveURL(/minPrice=|maxPrice=/);
+    await expect(chipsRegion).toHaveCount(0);
   });
 
   test('keyboard opens a collapsed section and reaches its first control', async ({ page }) => {

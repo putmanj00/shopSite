@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import FilterAccordionSection from '@/components/filter-accordion-section';
 
 interface FilterPanelProps {
   productTypes: string[];
@@ -68,73 +69,52 @@ export default function FilterPanel({
   };
 
   return (
-    <div className="bg-cream border border-gold/25 rounded-lg p-4">
+    <div className="bg-cream border border-gold/25 rounded-lg p-5">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4 pb-4 border-b border-gold/20">
-        <h2 className="text-lg font-semibold text-ink-brown">Filters</h2>
+      <div className="flex items-center justify-between mb-3 pb-3 border-b border-gold/20">
+        <h2 className="text-lg text-earth">Filters</h2>
         {hasActiveFilters && (
           <button
             type="button"
             onClick={onClearFilters}
-            className="text-sm text-primary-700 hover:text-primary-800 font-medium"
+            className="text-sm text-primary-700 hover:text-primary-800 font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 rounded"
           >
             Clear all
           </button>
         )}
       </div>
 
-      {/* Price Range Filter */}
-      <div className="mb-6">
-        <button
-          type="button"
-          onClick={() => toggleSection('price')}
-          aria-expanded={expandedSections.price}
-          aria-controls="filter-panel-price"
-          className="flex items-center justify-between w-full mb-3"
+      {/* Filter Sections */}
+      <div className="divide-y divide-gold/20">
+        <FilterAccordionSection
+          id="filter-panel-price"
+          label="Price Range"
+          isExpanded={expandedSections.price}
+          onToggle={() => toggleSection('price')}
+          selectedCount={hasPriceFilter ? 1 : 0}
         >
-          <span className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold text-ink-brown">Price Range</h3>
-            {hasPriceFilter && (
-              <span className="bg-primary-100 text-primary-700 text-xs px-2 py-0.5 rounded-full">
-                1
-              </span>
-            )}
-          </span>
-          <svg
-            className={`w-5 h-5 text-neutral-600 transition-transform ${expandedSections.price ? 'rotate-180' : ''}`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-        </button>
-
-        {expandedSections.price && (
-          <div id="filter-panel-price" className="space-y-3">
+          <div className="space-y-3">
             <div className="flex items-center gap-2">
               <input
                 type="number"
+                min="0"
                 placeholder="Min"
                 aria-label="Minimum price"
                 value={priceMin}
                 onChange={(e) => setPriceMin(e.target.value)}
-                className="w-full px-3 py-2 border border-gold/30 rounded-lg text-sm text-ink-brown focus:ring-2 focus:ring-terracotta focus:border-transparent"
+                className="w-full min-h-11 px-3 py-2 border border-gold/30 rounded-lg text-sm text-earth focus:ring-2 focus:ring-primary-600 focus:border-transparent"
               />
-              <span className="text-neutral-600" aria-hidden="true">-</span>
+              <span className="text-earth" aria-hidden="true">
+                -
+              </span>
               <input
                 type="number"
+                min="0"
                 placeholder="Max"
                 aria-label="Maximum price"
                 value={priceMax}
                 onChange={(e) => setPriceMax(e.target.value)}
-                className="w-full px-3 py-2 border border-gold/30 rounded-lg text-sm text-ink-brown focus:ring-2 focus:ring-terracotta focus:border-transparent"
+                className="w-full min-h-11 px-3 py-2 border border-gold/30 rounded-lg text-sm text-earth focus:ring-2 focus:ring-primary-600 focus:border-transparent"
               />
             </div>
             <Button
@@ -147,120 +127,66 @@ export default function FilterPanel({
               Apply
             </Button>
           </div>
-        )}
-      </div>
+        </FilterAccordionSection>
 
-      {/* Product Type Filter */}
-      {productTypes.length > 0 && (
-        <div className="mb-6">
-          <button
-            type="button"
-            onClick={() => toggleSection('type')}
-            aria-expanded={expandedSections.type}
-            aria-controls="filter-panel-type"
-            className="flex items-center justify-between w-full mb-3"
+        {productTypes.length > 0 && (
+          <FilterAccordionSection
+            id="filter-panel-type"
+            label="Product Type"
+            isExpanded={expandedSections.type}
+            onToggle={() => toggleSection('type')}
+            selectedCount={selectedType ? 1 : 0}
           >
-            <span className="flex items-center gap-2">
-              <h3 className="text-sm font-semibold text-ink-brown">
-                Product Type
-              </h3>
-              {selectedType && (
-                <span className="bg-primary-100 text-primary-700 text-xs px-2 py-0.5 rounded-full">
-                  1
-                </span>
-              )}
-            </span>
-            <svg
-              className={`w-5 h-5 text-neutral-600 transition-transform ${expandedSections.type ? 'rotate-180' : ''}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-          </button>
-
-          {expandedSections.type && (
-            <div id="filter-panel-type" className="space-y-2">
+            <div className="space-y-1.5">
               {productTypes.map((type) => (
                 <label
                   key={type}
-                  className="flex items-center gap-2 cursor-pointer hover:bg-parchment p-2 rounded-lg transition-colors"
+                  className={`flex items-center gap-3 cursor-pointer p-2 rounded-lg transition-colors ${
+                    selectedType === type ? 'bg-primary-50' : 'hover:bg-parchment'
+                  }`}
                 >
                   <input
                     type="checkbox"
                     checked={selectedType === type}
                     onChange={() => handleTypeSelect(type)}
-                    className="w-4 h-4 text-terracotta border-gold/30 rounded focus:ring-2 focus:ring-terracotta"
+                    className="w-4 h-4 accent-primary-600 border-gold/40 rounded focus:ring-2 focus:ring-primary-600 focus:ring-offset-0"
                   />
                   <span className="text-sm text-earth capitalize">{type}</span>
                 </label>
               ))}
             </div>
-          )}
-        </div>
-      )}
+          </FilterAccordionSection>
+        )}
 
-      {/* Tags Filter */}
-      {tags.length > 0 && (
-        <div className="mb-6">
-          <button
-            type="button"
-            onClick={() => toggleSection('tags')}
-            aria-expanded={expandedSections.tags}
-            aria-controls="filter-panel-tags"
-            className="flex items-center justify-between w-full mb-3"
+        {tags.length > 0 && (
+          <FilterAccordionSection
+            id="filter-panel-tags"
+            label="Tags"
+            isExpanded={expandedSections.tags}
+            onToggle={() => toggleSection('tags')}
+            selectedCount={selectedTags.length}
           >
-            <span className="flex items-center gap-2">
-              <h3 className="text-sm font-semibold text-ink-brown">Tags</h3>
-              {selectedTags.length > 0 && (
-                <span className="bg-primary-100 text-primary-700 text-xs px-2 py-0.5 rounded-full">
-                  {selectedTags.length}
-                </span>
-              )}
-            </span>
-            <svg
-              className={`w-5 h-5 text-neutral-600 transition-transform ${expandedSections.tags ? 'rotate-180' : ''}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-          </button>
-
-          {expandedSections.tags && (
-            <div id="filter-panel-tags" className="space-y-2">
+            <div className="space-y-1.5">
               {tags.map((tag) => (
                 <label
                   key={tag}
-                  className="flex items-center gap-2 cursor-pointer hover:bg-parchment p-2 rounded-lg transition-colors"
+                  className={`flex items-center gap-3 cursor-pointer p-2 rounded-lg transition-colors ${
+                    selectedTags.includes(tag) ? 'bg-primary-50' : 'hover:bg-parchment'
+                  }`}
                 >
                   <input
                     type="checkbox"
                     checked={selectedTags.includes(tag)}
                     onChange={() => handleTagToggle(tag)}
-                    className="w-4 h-4 text-terracotta border-gold/30 rounded focus:ring-2 focus:ring-terracotta"
+                    className="w-4 h-4 accent-primary-600 border-gold/40 rounded focus:ring-2 focus:ring-primary-600 focus:ring-offset-0"
                   />
                   <span className="text-sm text-earth capitalize">{tag}</span>
                 </label>
               ))}
             </div>
-          )}
-        </div>
-      )}
+          </FilterAccordionSection>
+        )}
+      </div>
     </div>
   );
 }

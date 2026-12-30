@@ -128,6 +128,20 @@ const leatherFilters: CategoryFilterConfig = {
   description: 'Premium handcrafted leather goods made with traditional techniques.',
   filters: [
     {
+      id: 'product-type',
+      label: 'Product Type',
+      type: 'checkbox',
+      options: [
+        { value: 'wallet', label: 'Wallet' },
+        { value: 'bag', label: 'Bag' },
+        { value: 'belt', label: 'Belt' },
+        { value: 'card-holder', label: 'Card Holder' },
+        { value: 'journal', label: 'Journal/Notebook' },
+        { value: 'keychain', label: 'Keychain' },
+        { value: 'watch-strap', label: 'Watch Strap' },
+      ],
+    },
+    {
       id: 'leather-type',
       label: 'Leather Type',
       type: 'checkbox',
@@ -156,20 +170,6 @@ const leatherFilters: CategoryFilterConfig = {
       ],
     },
     {
-      id: 'product-type',
-      label: 'Product Type',
-      type: 'checkbox',
-      options: [
-        { value: 'wallet', label: 'Wallet' },
-        { value: 'bag', label: 'Bag' },
-        { value: 'belt', label: 'Belt' },
-        { value: 'card-holder', label: 'Card Holder' },
-        { value: 'journal', label: 'Journal/Notebook' },
-        { value: 'keychain', label: 'Keychain' },
-        { value: 'watch-strap', label: 'Watch Strap' },
-      ],
-    },
-    {
       id: 'finish',
       label: 'Finish',
       type: 'checkbox',
@@ -190,6 +190,20 @@ const jewelryFilters: CategoryFilterConfig = {
   name: 'Jewelry',
   description: 'Handcrafted artisan jewelry featuring unique designs and quality materials.',
   filters: [
+    {
+      id: 'jewelry-type',
+      label: 'Type',
+      type: 'checkbox',
+      options: [
+        { value: 'necklace', label: 'Necklace' },
+        { value: 'earrings', label: 'Earrings' },
+        { value: 'ring', label: 'Ring' },
+        { value: 'bracelet', label: 'Bracelet' },
+        { value: 'anklet', label: 'Anklet' },
+        { value: 'pendant', label: 'Pendant' },
+        { value: 'set', label: 'Jewelry Set' },
+      ],
+    },
     {
       id: 'metal',
       label: 'Metal Type',
@@ -258,20 +272,6 @@ const jewelryFilters: CategoryFilterConfig = {
       ],
     },
     {
-      id: 'jewelry-type',
-      label: 'Type',
-      type: 'checkbox',
-      options: [
-        { value: 'necklace', label: 'Necklace' },
-        { value: 'earrings', label: 'Earrings' },
-        { value: 'ring', label: 'Ring' },
-        { value: 'bracelet', label: 'Bracelet' },
-        { value: 'anklet', label: 'Anklet' },
-        { value: 'pendant', label: 'Pendant' },
-        { value: 'set', label: 'Jewelry Set' },
-      ],
-    },
-    {
       id: 'style',
       label: 'Style',
       type: 'checkbox',
@@ -294,17 +294,6 @@ const artFilters: CategoryFilterConfig = {
   description: 'Handmade art.',
   filters: [
     {
-      id: 'size',
-      label: 'Size',
-      type: 'checkbox',
-      options: [
-        { value: 'small', label: 'Small (up to 12")' },
-        { value: 'medium', label: 'Medium (12"-24")' },
-        { value: 'large', label: 'Large (24"-36")' },
-        { value: 'extra-large', label: 'Extra Large (36"+)' },
-      ],
-    },
-    {
       id: 'medium',
       label: 'Medium',
       type: 'checkbox',
@@ -317,6 +306,17 @@ const artFilters: CategoryFilterConfig = {
         { value: 'mixed-media', label: 'Mixed Media' },
         { value: 'digital', label: 'Digital Art' },
         { value: 'photography', label: 'Photography' },
+      ],
+    },
+    {
+      id: 'size',
+      label: 'Size',
+      type: 'checkbox',
+      options: [
+        { value: 'small', label: 'Small (up to 12")' },
+        { value: 'medium', label: 'Medium (12"-24")' },
+        { value: 'large', label: 'Large (24"-36")' },
+        { value: 'extra-large', label: 'Extra Large (36"+)' },
       ],
     },
     {

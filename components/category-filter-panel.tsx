@@ -2,7 +2,9 @@
 
 import { useState, useCallback } from 'react';
 import Link from 'next/link';
+import FilterAccordionSection from '@/components/filter-accordion-section';
 import PriceFilter from '@/components/price-filter';
+import { groupApparelSizes } from '@/lib/filter-ui';
 import type { CategoryFilterConfig, FilterSection } from '@/lib/category-filters';
 
 interface CategoryFilterPanelProps {
@@ -17,8 +19,9 @@ interface CategoryFilterPanelProps {
 }
 
 /**
- * Category-specific filter panel with collapsible sections
- * Renders filters based on the category configuration
+ * Category-specific filter panel with collapsible sections.
+ * Apparel size sections render as compact grouped grids (Adult / Youth / Infant & Toddler);
+ * all other sections render as clean vertical checkbox lists.
  */
 export default function CategoryFilterPanel({
   config,
@@ -55,95 +58,114 @@ export default function CategoryFilterPanel({
   const renderFilterSection = (filter: FilterSection) => {
     const isExpanded = Boolean(expandedSections[filter.id]);
     const selectedValues = selectedFilters[filter.id] || [];
-    const hasSelected = selectedValues.length > 0;
+    const sizeGroups =
+      filter.id === 'size' && filter.options ? groupApparelSizes(filter.options) : null;
 
     return (
-      <div key={filter.id} className="border-b border-gold/20 last:border-b-0">
-        <button
-          type="button"
-          onClick={() => toggleSection(filter.id)}
-          className="flex items-center justify-between w-full py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded"
-          aria-expanded={isExpanded}
-          aria-controls={`filter-section-${filter.id}`}
-        >
-          <span className="text-sm font-semibold text-earth flex items-center gap-2">
-            {filter.label}
-            {hasSelected && (
-              <span className="bg-primary-100 text-primary-700 text-xs px-2 py-0.5 rounded-full">
-                {selectedValues.length}
-              </span>
-            )}
-          </span>
-          <svg
-            className={`w-5 h-5 text-neutral-600 transition-transform duration-200 ${
-              isExpanded ? 'rotate-180' : ''
-            }`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-        </button>
-
-        {isExpanded && filter.options && (
-          <div
-            id={`filter-section-${filter.id}`}
-            className="pb-4 space-y-2"
-            role="group"
-            aria-label={`${filter.label} options`}
-          >
-            {filter.options.map((option) => {
-              const isChecked = selectedValues.includes(option.value);
-              const inputId = `filter-${filter.id}-${option.value}`;
-
-              return (
-                <label
-                  key={option.value}
-                  htmlFor={inputId}
-                  className={`flex items-center gap-3 cursor-pointer p-2 rounded-lg transition-colors ${
-                    isChecked
-                      ? 'bg-primary-50'
-                      : 'hover:bg-neutral-200'
-                  }`}
+      <FilterAccordionSection
+        key={filter.id}
+        id={`filter-section-${filter.id}`}
+        label={filter.label}
+        isExpanded={isExpanded}
+        onToggle={() => toggleSection(filter.id)}
+        selectedCount={selectedValues.length}
+      >
+        {sizeGroups ? (
+          <div className="space-y-3" data-testid="apparel-size-grid">
+            {sizeGroups.map((group) => (
+              <div key={group.id}>
+                <p className="text-[11px] uppercase tracking-[0.14em] font-medium text-ink-brown mb-1.5">
+                  {group.label}
+                </p>
+                <div
+                  className={
+                    group.columns === 3
+                      ? 'grid grid-cols-3 gap-1.5'
+                      : 'grid grid-cols-4 gap-1.5'
+                  }
                 >
-                  <input
-                    type="checkbox"
-                    id={inputId}
-                    checked={isChecked}
-                    onChange={(e) =>
-                      handleCheckboxChange(filter.id, option.value, e.target.checked)
-                    }
-                    className="w-4 h-4 text-primary-600 border-neutral-300 rounded focus:ring-2 focus:ring-primary-500 focus:ring-offset-0"
-                  />
-                  <span className="text-sm text-earth">{option.label}</span>
-                </label>
-              );
-            })}
+                  {group.options.map((option) => {
+                    const isChecked = selectedValues.includes(option.value);
+                    const inputId = `filter-${filter.id}-${option.value}`;
+
+                    return (
+                      <label
+                        key={option.value}
+                        htmlFor={inputId}
+                        title={option.label}
+                        className={`relative flex items-center justify-center min-h-9 px-1.5 py-1.5 rounded-lg border text-xs font-medium text-center cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-600 has-[:focus-visible]:ring-offset-2 ${
+                          isChecked
+                            ? 'bg-primary-600 border-primary-600 text-cream'
+                            : 'bg-parchment/60 border-gold/30 text-earth hover:bg-parchment hover:border-ink-brown/40'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          id={inputId}
+                          checked={isChecked}
+                          aria-label={option.label}
+                          onChange={(e) =>
+                            handleCheckboxChange(filter.id, option.value, e.target.checked)
+                          }
+                          className="absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0"
+                        />
+                        <span aria-hidden="true" className="pointer-events-none">
+                          {option.shortLabel}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
+        ) : (
+          filter.options && (
+            <div className="space-y-1.5">
+              {filter.options.map((option) => {
+                const isChecked = selectedValues.includes(option.value);
+                const inputId = `filter-${filter.id}-${option.value}`;
+
+                return (
+                  <label
+                    key={option.value}
+                    htmlFor={inputId}
+                    className={`flex items-center gap-3 cursor-pointer p-2 rounded-lg transition-colors ${
+                      isChecked ? 'bg-primary-50' : 'hover:bg-parchment'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      id={inputId}
+                      checked={isChecked}
+                      onChange={(e) =>
+                        handleCheckboxChange(filter.id, option.value, e.target.checked)
+                      }
+                      className="w-4 h-4 accent-primary-600 border-gold/40 rounded focus:ring-2 focus:ring-primary-600 focus:ring-offset-0"
+                    />
+                    <span className="text-sm text-earth">{option.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )
         )}
-      </div>
+      </FilterAccordionSection>
     );
   };
 
   return (
     <div className="bg-cream border border-gold/25 rounded-lg p-5">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4 pb-4 border-b border-gold/20">
-        <h2 className="text-lg font-semibold text-earth">
+      <div className="flex items-center justify-between mb-3 pb-3 border-b border-gold/20">
+        <h2 className="text-lg text-earth">
           Filter {config.name}
         </h2>
         {hasActiveFilters && (
           <button
             type="button"
             onClick={onClearFilters}
-            className="text-sm text-primary-600 hover:text-primary-700 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded"
+            className="text-sm text-primary-700 hover:text-primary-800 font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 rounded"
           >
             Clear all
           </button>
@@ -166,11 +188,11 @@ export default function CategoryFilterPanel({
 
       {/* Info Links */}
       {(config.sizeGuideUrl || config.careInfoUrl) && (
-        <div className="mt-6 pt-4 border-t border-gold/20 space-y-2">
+        <div className="mt-5 pt-4 border-t border-gold/20 space-y-2">
           {config.sizeGuideUrl && (
             <Link
               href={config.sizeGuideUrl}
-              className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded"
+              className="flex items-center gap-2 text-sm text-primary-700 hover:text-primary-800 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 rounded"
             >
               <svg
                 className="w-4 h-4"
@@ -192,7 +214,7 @@ export default function CategoryFilterPanel({
           {config.careInfoUrl && (
             <Link
               href={config.careInfoUrl}
-              className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 rounded"
+              className="flex items-center gap-2 text-sm text-primary-700 hover:text-primary-800 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 rounded"
             >
               <svg
                 className="w-4 h-4"
