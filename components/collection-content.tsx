@@ -18,6 +18,7 @@ import {
   nextCollectionQuery,
   productMatchesFilters,
 } from '@/lib/category-filters';
+import { buildActiveFilterChips, type ActiveFilterChip } from '@/lib/filter-ui';
 import { isShowableProduct } from '@/lib/product-filters';
 import {
   isApparelCollection,
@@ -286,18 +287,54 @@ export default function CollectionContent({
   }, [router, pathname, announceChange, isApparel]);
 
   // Check for active filters
-  const hasActiveFilters = useMemo(() => {
-    if (searchQuery) return true;
-    if (searchParams.minPrice || searchParams.maxPrice) return true;
-    if (searchParams.type || searchParams.tags) return true;
-    // Check category-specific filters
-    if (hasSpecificFilters && categoryConfig) {
-      for (const filter of categoryConfig.filters) {
-        if (searchParams[filter.id]) return true;
+  const activeFilterChips = useMemo(
+    () =>
+      buildActiveFilterChips({
+        categoryConfig: hasSpecificFilters ? categoryConfig : undefined,
+        categoryFilters,
+        selectedType: searchParams.type,
+        selectedTags: searchParams.tags?.split(',').filter(Boolean) || [],
+        minPrice: searchParams.minPrice,
+        maxPrice: searchParams.maxPrice,
+        searchQuery,
+      }),
+    [hasSpecificFilters, categoryConfig, categoryFilters, searchParams, searchQuery]
+  );
+
+  const handleRemoveChip = useCallback(
+    (chip: ActiveFilterChip) => {
+      switch (chip.kind) {
+        case 'category': {
+          const current = categoryFilters[chip.filterId] || [];
+          const next = current.filter((v) => v !== chip.value);
+          handleCategoryFilterChange(chip.filterId, next);
+          break;
+        }
+        case 'type':
+          updateSearchParams({ type: '' });
+          announceChange('Product type filter cleared.');
+          break;
+        case 'tag': {
+          const current = searchParams.tags?.split(',').filter(Boolean) || [];
+          const next = current.filter((t) => t !== chip.value);
+          updateSearchParams({ tags: next.join(',') });
+          announceChange(`${chip.label} filter removed.`);
+          break;
+        }
+        case 'price':
+          handlePriceChange('', '');
+          break;
+        case 'search':
+          setSearchQuery('');
+          updateSearchParams({ search: '' });
+          announceChange('Search cleared.');
+          break;
       }
-    }
-    return false;
-  }, [searchQuery, searchParams, hasSpecificFilters, categoryConfig]);
+    },
+    [categoryFilters, handleCategoryFilterChange, updateSearchParams, announceChange, searchParams.tags, handlePriceChange]
+  );
+
+  const hasActiveFilters = activeFilterChips.length > 0;
 
   // Announce results count when filters change (using ref to avoid setState in effect)
   const prevFilteredCountRef = useRef(filteredProducts.length);
@@ -488,18 +525,52 @@ export default function CollectionContent({
           )}
 
           {/* Results Count */}
-          <div className="mb-4 text-sm text-earth" aria-live="polite">
+          <div className="mb-3 text-sm text-earth" aria-live="polite">
             Showing {paginatedProducts.length} of {filteredProducts.length}{' '}
             products
-            {hasActiveFilters && (
-              <button
-                onClick={clearFilters}
-                className="ml-2 text-terracotta hover:text-terracotta/80 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 rounded"
-              >
-                Clear filters
-              </button>
-            )}
           </div>
+
+          {/* Active filter chips — keep selections clear even when sidebar groups are collapsed */}
+          {activeFilterChips.length > 0 && (
+            <div
+              data-testid="active-filter-chips"
+              className="mb-5 flex flex-wrap items-center gap-2"
+              role="region"
+              aria-label="Active filters"
+            >
+              {activeFilterChips.map((chip) => {
+                const chipKey =
+                  chip.kind === 'category'
+                    ? `${chip.filterId}:${chip.value}`
+                    : chip.kind === 'price'
+                      ? 'price'
+                      : `${chip.kind}:${chip.value}`;
+
+                return (
+                  <button
+                    key={chipKey}
+                    type="button"
+                    onClick={() => handleRemoveChip(chip)}
+                    aria-label={`Remove ${chip.groupLabel}: ${chip.label}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-cream border border-gold/35 text-xs font-medium text-earth hover:border-primary-600 hover:bg-parchment-deep/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2"
+                  >
+                    <span className="text-ink-brown">{chip.groupLabel}:</span>
+                    <span>{chip.label}</span>
+                    <span aria-hidden="true" className="text-ink-brown ml-0.5">
+                      ×
+                    </span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-xs font-medium text-primary-700 hover:text-primary-800 underline underline-offset-4 px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 rounded"
+              >
+                Clear all
+              </button>
+            </div>
+          )}
 
           {/* Products */}
           {paginatedProducts.length > 0 ? (
