@@ -2,7 +2,16 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { onlineStoreSchema, organizationSchema } from '@/lib/structured-data';
 import { ORDERS_OPEN } from '@/lib/orders-open';
+import { getProducts } from '@/lib/shopify-helpers';
+import { isListedInShop, isShowableProduct } from '@/lib/product-filters';
+import {
+  isHeroPreviewEnabled,
+  loadHomeHero,
+  mergeHeroProductPools,
+} from '@/lib/hero-variant';
+import type { ShopifyProduct } from '@/types/shopify';
 import EnhancedHero from '@/components/homepage/enhanced-hero';
+import HeroPhotoVariant, { type HeroCTA } from '@/components/homepage/hero-photo-variants';
 import { BotanicalDivider } from '@/components/ui/botanical-divider';
 import CategoryCards from '@/components/homepage/category-cards';
 import FeaturedProducts from '@/components/featured-products';
@@ -38,7 +47,67 @@ function FeaturedProductsSkeleton() {
 }
 
 
-export default function Home() {
+// Targeted parallel Storefront pools so the home hero reliably sees
+// in-stock adult tees, kids/long-sleeve pieces, and jewelry even when the
+// store has 150+ products and best-selling order skews toward one type.
+const HERO_POOL_QUERIES: ReadonlyArray<{ query: string; first: number }> = [
+  { query: 'tag:"garment:tee" AND available_for_sale:true', first: 40 },
+  {
+    query:
+      '(tag:"garment:onesie" OR tag:"garment:long-sleeve" OR tag:"garment:long-sleeve-crop-top") AND available_for_sale:true',
+    first: 20,
+  },
+  { query: 'product_type:Jewelry AND available_for_sale:true', first: 20 },
+  { query: 'available_for_sale:true', first: 25 },
+];
+
+async function getHeroProductPool(): Promise<ShopifyProduct[]> {
+  const settled = await Promise.allSettled(
+    HERO_POOL_QUERIES.map(({ query, first }) =>
+      getProducts({ query, first, sortKey: 'BEST_SELLING' })
+    )
+  );
+  const pools: ShopifyProduct[][] = [];
+  for (const result of settled) {
+    if (result.status === 'fulfilled') {
+      pools.push(result.value.products.edges.map((edge) => edge.node));
+    } else {
+      console.error('Error loading hero pool slice:', result.reason);
+    }
+  }
+  return mergeHeroProductPools(pools).filter(
+    (product) => isListedInShop(product) && isShowableProduct(product)
+  );
+}
+
+interface HomePageProps {
+  searchParams?: Promise<{ hero?: string | string[] }>;
+}
+
+export default async function Home({ searchParams }: HomePageProps) {
+  const heroCtas: HeroCTA[] = ORDERS_OPEN
+    ? [
+        { label: 'Shop now', href: '/collections/all', variant: 'primary' },
+        { label: 'Our Story', href: '/about', variant: 'secondary' },
+      ]
+    : [
+        { label: 'Browse the collection', href: '/collections/all', variant: 'primary' },
+        { label: 'Tell me when orders open', href: '#launch-notify', variant: 'secondary' },
+      ];
+
+  // Never read searchParams in production so prod always renders Option B
+  // and keeps static/ISR behavior unchanged.
+  const rawHeroParam =
+    isHeroPreviewEnabled(process.env.VERCEL_ENV) && searchParams
+      ? (await searchParams).hero
+      : undefined;
+  const hero = await loadHomeHero({
+    param: rawHeroParam,
+    vercelEnv: process.env.VERCEL_ENV,
+    loadPool: getHeroProductPool,
+    onError: (error) => console.error('Error loading hero products:', error),
+  });
+
   return (
     <div className="min-h-screen bg-parchment">
       <script
@@ -51,20 +120,18 @@ export default function Home() {
       />
 
       {/* Hero: picture first, text never over the art */}
-      <EnhancedHero
-        heading="Handmade tie-dye, leather, jewelry and more from Northern Kentucky."
-        ctas={
-          ORDERS_OPEN
-            ? [
-                { label: 'Shop now', href: '/collections/all', variant: 'primary' },
-                { label: 'Our Story', href: '/about', variant: 'secondary' },
-              ]
-            : [
-                { label: 'Browse the collection', href: '/collections/all', variant: 'primary' },
-                { label: 'Tell me when orders open', href: '#launch-notify', variant: 'secondary' },
-              ]
-        }
-      />
+      {hero.kind === 'photo' ? (
+        <HeroPhotoVariant
+          variant={hero.variant}
+          products={hero.products}
+          ctas={heroCtas}
+        />
+      ) : (
+        <EnhancedHero
+          heading="Handmade tie-dye, leather, jewelry and more from Northern Kentucky."
+          ctas={heroCtas}
+        />
+      )}
 
       {/* Category Cards */}
       <CategoryCards />
