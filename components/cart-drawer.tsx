@@ -113,7 +113,7 @@ export default function CartDrawer() {
         inert={!isOpen}
         className={`
           fixed top-0 right-0 h-full w-full max-w-md bg-parchment z-50
-          transform transition-[transform,visibility] duration-300 ease-in-out
+          transform transition-transform duration-300 ease-in-out
           ${isOpen ? 'translate-x-0 visible shadow-2xl' : 'translate-x-full invisible pointer-events-none'}
         `}
       >
@@ -139,14 +139,16 @@ export default function CartDrawer() {
               <p className="text-gold font-medium text-xs uppercase tracking-widest mb-0.5">
                 Wildenflower
               </p>
-              <h2 className="text-xl font-bold text-white font-heading leading-tight">
-                Your cart
+              <div className="flex items-baseline gap-2">
+                <h2 className="text-xl font-bold text-white font-heading leading-tight">
+                  Your cart
+                </h2>
                 {!isEmpty && (
-                  <span className="ml-2 text-base font-normal text-parchment/70">
+                  <span className="text-base font-normal text-parchment/70">
                     ({cart?.totalQuantity} {cart?.totalQuantity === 1 ? 'item' : 'items'})
                   </span>
                 )}
-              </h2>
+              </div>
             </div>
             <button
               ref={closeButtonRef}

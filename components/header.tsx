@@ -118,12 +118,11 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             </Link>
           </div>
 
+          {/* Desktop Primary Links — sibling landmark, never nested in another <nav> */}
           <nav
-            className="flex flex-1 items-center justify-end lg:justify-between"
-            aria-label="Main navigation"
+            className="hidden lg:flex items-center gap-8"
+            aria-label="Primary navigation"
           >
-            {/* Desktop Primary Links */}
-            <div className="hidden lg:flex items-center gap-8 mx-auto">
             {/* Home */}
             <Link
               href="/"
@@ -203,9 +202,10 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             >
               About
             </Link>
-            </div>
+          </nav>
 
-            <div className="flex items-center gap-1 sm:gap-4 shrink-0">
+          {/* Utility navigation — visible at all widths, sibling to Primary navigation */}
+          <nav className="flex items-center gap-1 sm:gap-4 shrink-0" aria-label="Main navigation">
             {/* Shop all — visible in the header on every page, at every width (fix 8) */}
             <Link
               href="/collections/all"
@@ -322,7 +322,6 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
                 </span>
               )}
             </button>
-            </div>
           </nav>
         </div>
       </div>
