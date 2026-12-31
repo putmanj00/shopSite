@@ -108,6 +108,11 @@ throttled mobile; trace before/after any hero, image or animation change.
   scan), and `npm audit`. commit-msg enforces Conventional Commits
   (`feat|fix|docs|style|refactor|test|chore|build|ci|perf|revert`, scope optional).
 - CI: `.github/workflows/ci.yml`.
+- Worktrees on Brain (disk is 128 GB): get `node_modules` with `~/bin/shopsite-toolbox link <worktree>`,
+  not a fresh `npm ci` (~720 MB each). It hard-links one shared install per `package-lock.json`;
+  a symlinked `node_modules` outside the worktree breaks Turbopack builds. `shopsite-toolbox check`
+  lists every worktree. Changing dependencies: `npm install` in the worktree is fine (it replaces
+  files, the shared toolbox stays intact), then `shopsite-toolbox link` again after the lockfile merges.
 - Claude Code runs `scripts/claude-check-edit.sh` after each TypeScript edit (types + lint). Other
   agents: run `npm run typecheck && npm run lint` after editing. Everyone: run `npm run build`
   once before calling a task done.

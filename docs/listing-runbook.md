@@ -41,7 +41,7 @@ Catalog source of truth: `catalog/products.csv` (one row per product) and `catal
 7. Copy the edited photos to `Listed/Tie-Dye/<handle>/`: `--stage upload` (copies `catalog/images/<handle>/` for every handle in `edited/<folder>/cataloged.csv`; copy only).
 8. Commit the CSV rows on a branch and open a PR (Conventional Commit message, e.g. `feat(catalog): add tee no. 09-10 adult large`).
 9. Ask James to check each draft (photos, price, tags). Only on his yes: `npm run catalog:sync -- --apply --activate --confirm-store bgh9hd-rq.myshopify.com --only <handle>`.
-10. When the item is live, the raw photos in New can be removed by James. Agents do not delete them.
+10. When the item is live, the raw photos in New can be removed by James. Agents do not delete them. On Brain, the local copies in `~/wildenflower-photos/raw/` are only a working copy of Drive: `~/bin/wf-photos-prune-raw` (dry run) lists the ones whose bytes are already in Drive, and James runs it with `--apply` to free the space. It never touches local-only photos, CSV sidecars or `edited/`.
 
 ## 3. Listing conventions (from the live store, Dec 30, 2026)
 
