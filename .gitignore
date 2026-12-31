@@ -63,3 +63,6 @@ tfplan
 
 # Catalog photos stay local (launch plan 6b); CSVs are committed
 /catalog/images/
+
+# Local barcode label batches
+/tmp/barcode-labels/
