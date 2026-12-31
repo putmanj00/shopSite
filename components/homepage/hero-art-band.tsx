@@ -15,7 +15,7 @@ export const CURRENT_HERO_ART = '/assets/images/headers/botanical-hero2-cutout.w
 export function HeroArtStoryBanner({
   eyebrow = 'About Wildenflower',
   heading = 'What we make',
-  description = 'We dye every shirt, cut and tool every leather piece, draw every print, and make most of the jewelry ourselves.',
+  description = 'We hand-dye every shirt in Northern Kentucky and pick each stone piece ourselves.',
 }: {
   eyebrow?: string;
   heading?: string;
