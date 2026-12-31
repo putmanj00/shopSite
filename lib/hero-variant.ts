@@ -1,9 +1,6 @@
 import { isTestProduct } from './product-filters';
 import { mixProductsForVariety, productVarietyBucket } from './product-mix';
 
-export type HeroVariant = 'current' | 'a' | 'b' | 'c' | 'd';
-export type ProductHeroVariant = Exclude<HeroVariant, 'current'>;
-
 export interface HeroProductCandidate {
   id: string;
   handle: string;
@@ -27,53 +24,6 @@ export interface HeroProductCandidate {
   };
 }
 
-export interface HeroVariantOptionMeta {
-  id: HeroVariant;
-  label: string;
-  href: string;
-  summary: string;
-}
-
-export const HERO_VARIANT_OPTIONS: readonly HeroVariantOptionMeta[] = [
-  {
-    id: 'current',
-    label: 'Current hero (now on About)',
-    href: '/?hero=current',
-    summary:
-      'Previous illustrated home hero (botanical mushroom and fern art beside the headline and buttons). Now lives on the About page; also the home fallback if the photo pool is empty.',
-  },
-  {
-    id: 'a',
-    label: 'Option A — Single spotlight piece',
-    href: '/?hero=a',
-    summary:
-      'One large photo of an in-stock shirt inside a fern border frame with the Northern Kentucky headline.',
-  },
-  {
-    id: 'b',
-    label: 'Option B — Three-photo row (Home default)',
-    href: '/',
-    summary:
-      'Three-photo row (tee, kids piece or long sleeve, jewelry) under a short headline, framed top and bottom by ferns. Home default in all environments.',
-  },
-  {
-    id: 'c',
-    label: 'Option C — Split panel',
-    href: '/?hero=c',
-    summary:
-      'Botanical hero illustration shrunk to one side as a framed panel, paired with a real product photo on the other.',
-  },
-  {
-    id: 'd',
-    label: 'Option D — Mobile-first swipe strip',
-    href: '/?hero=d',
-    summary:
-      'Compact headline above a horizontal swipe strip of 4 to 6 in-stock pieces with names and prices over a thin fern band.',
-  },
-] as const;
-
-const VALID_HERO_VARIANTS = new Set<HeroVariant>(['current', 'a', 'b', 'c', 'd']);
-
 const BRIGHT_COLOR_TAGS = new Set([
   'color:rainbow',
   'color:orange',
@@ -85,46 +35,6 @@ const BRIGHT_COLOR_TAGS = new Set([
 ]);
 
 const KIDS_SIZE_PATTERN = /^size:(?:0-3m|3-6m|6-9m|12m|18m|24m|[2-5]t|youth-.+)$/;
-
-export type HeroOptionsAccess = 'render' | 'notFound';
-
-/**
- * Preview hero options (`?hero=a|c|d|current`) and `/hero-options` are disabled
- * in Vercel production so the live home page always shows Option B.
- */
-export function isHeroPreviewEnabled(vercelEnv: string | undefined): boolean {
-  return vercelEnv !== 'production';
-}
-
-/**
- * Route access decision for `/hero-options`. Returns `'notFound'` in Vercel
- * production (`VERCEL_ENV === 'production'`) and `'render'` everywhere else.
- */
-export function heroOptionsAccess(vercelEnv: string | undefined): HeroOptionsAccess {
-  return isHeroPreviewEnabled(vercelEnv) ? 'render' : 'notFound';
-}
-
-/**
- * Parse the `?hero=` query parameter. Always returns `'b'` in production
- * (`VERCEL_ENV === 'production'`) or for missing/unknown values. On preview/dev,
- * accepts `'a' | 'b' | 'c' | 'd' | 'current'`.
- */
-export function parseHeroVariant(
-  param: string | string[] | null | undefined,
-  vercelEnv: string | undefined
-): HeroVariant {
-  if (!isHeroPreviewEnabled(vercelEnv)) {
-    return 'b';
-  }
-
-  const raw = Array.isArray(param) ? param[0] : param;
-  if (typeof raw !== 'string') {
-    return 'b';
-  }
-
-  const normalized = raw.trim().toLowerCase() as HeroVariant;
-  return VALID_HERO_VARIANTS.has(normalized) ? normalized : 'b';
-}
 
 function normalizedTags(product: Pick<HeroProductCandidate, 'tags'>): string[] {
   return (product.tags ?? []).map((t) => t.toLowerCase().trim());
@@ -206,18 +116,6 @@ function pickFirstUnused<T extends HeroProductCandidate>(
   predicate: (product: T) => boolean
 ): T | undefined {
   return pool.find((p) => !usedIds.has(p.id) && predicate(p));
-}
-
-function pickSpotlightSingle<T extends HeroProductCandidate>(
-  mixed: readonly T[]
-): T | undefined {
-  return (
-    mixed.find((p) => isAdultTee(p) && hasBrightColor(normalizedTags(p))) ??
-    mixed.find((p) => isAdultTee(p)) ??
-    mixed.find((p) => isTee(p) && hasBrightColor(normalizedTags(p))) ??
-    mixed.find((p) => isTee(p)) ??
-    mixed[0]
-  );
 }
 
 function pickCoreTrio<T extends HeroProductCandidate>(mixed: readonly T[]): T[] {
@@ -304,80 +202,57 @@ export function mergeHeroProductPools<T extends { id: string }>(
 }
 
 /**
- * Pick real in-stock products for the requested hero photo variant.
+ * Pick up to 3 real in-stock products for the three-photo home hero row
+ * (preferring distinct types: tee, onesie/long sleeve, bracelet/pendant).
  *
- * - Excludes sold items (`availableForSale !== true`), test products, and items without images.
- * - `a` and `c`: 1 spotlight product (prefers a bright adult tee).
- * - `b`: up to 3 products preferring distinct types: tee, onesie/long sleeve, bracelet/pendant.
- * - `d`: up to 6 products starting with the same 3 distinct types, then varied remaining stock.
- *
- * Returns `[]` when no usable products exist so callers can fall back to the current hero.
+ * Excludes sold items (`availableForSale !== true`), test products, and items
+ * without images. Returns `[]` when no usable products exist so callers can
+ * fall back to the illustrated EnhancedHero.
  */
 export function pickHeroProducts<T extends HeroProductCandidate>(
-  products: readonly T[],
-  variant: ProductHeroVariant
+  products: readonly T[]
 ): T[] {
   const usable = products.filter(isUsableHeroProduct);
   if (usable.length === 0) return [];
 
   const mixed = mixProductsForVariety(usable);
-
-  if (variant === 'a' || variant === 'c') {
-    const single = pickSpotlightSingle(mixed);
-    return single ? [single] : [];
-  }
-
   const trio = pickCoreTrio(mixed);
-  const targetCount = variant === 'b' ? 3 : 6;
-  return backfillDistinct(trio, mixed, targetCount);
+  return backfillDistinct(trio, mixed, 3);
 }
 
 export type HomeHeroDecision<T extends HeroProductCandidate> =
-  | { kind: 'photo'; variant: ProductHeroVariant; products: T[] }
+  | { kind: 'photo'; products: T[] }
   | { kind: 'illustrated' };
 
 /**
- * Choose between a product-photo hero variant and the illustrated
- * `EnhancedHero` fallback. Returns `{ kind: 'illustrated' }` when
- * `variant === 'current'` or when no usable in-stock products exist.
+ * Choose between the three-photo home hero and the illustrated `EnhancedHero`
+ * fallback. Returns `{ kind: 'illustrated' }` when no usable in-stock products
+ * exist.
  */
 export function resolveHomeHero<T extends HeroProductCandidate>(
-  variant: HeroVariant,
   pool: readonly T[]
 ): HomeHeroDecision<T> {
-  if (variant === 'current') {
-    return { kind: 'illustrated' };
-  }
-  const products = pickHeroProducts(pool, variant);
+  const products = pickHeroProducts(pool);
   if (products.length === 0) {
     return { kind: 'illustrated' };
   }
-  return { kind: 'photo', variant, products };
+  return { kind: 'photo', products };
 }
 
 /**
- * Resolve the home hero from `?hero=`, `VERCEL_ENV`, and a product-pool loader.
- * Never calls `loadPool` when `variant === 'current'`, and falls back to
+ * Resolve the home hero from a product-pool loader, falling back to
  * `{ kind: 'illustrated' }` when the pool is empty, unusable, or rejects.
  */
 export async function loadHomeHero<T extends HeroProductCandidate>({
-  param,
-  vercelEnv,
   loadPool,
   onError,
 }: {
-  param: string | string[] | null | undefined;
-  vercelEnv: string | undefined;
   loadPool: () => Promise<readonly T[]>;
   onError?: (error: unknown) => void;
 }): Promise<HomeHeroDecision<T>> {
-  const variant = parseHeroVariant(param, vercelEnv);
-  if (variant === 'current') {
-    return { kind: 'illustrated' };
-  }
   try {
     const pool = await loadPool();
-    return resolveHomeHero(variant, pool);
+    return resolveHomeHero(pool);
   } catch (error) {
     onError?.(error);
     return { kind: 'illustrated' };

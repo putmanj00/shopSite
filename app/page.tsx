@@ -4,11 +4,7 @@ import { onlineStoreSchema, organizationSchema } from '@/lib/structured-data';
 import { ORDERS_OPEN } from '@/lib/orders-open';
 import { getProducts } from '@/lib/shopify-helpers';
 import { isListedInShop, isShowableProduct } from '@/lib/product-filters';
-import {
-  isHeroPreviewEnabled,
-  loadHomeHero,
-  mergeHeroProductPools,
-} from '@/lib/hero-variant';
+import { loadHomeHero, mergeHeroProductPools } from '@/lib/hero-variant';
 import type { ShopifyProduct } from '@/types/shopify';
 import EnhancedHero from '@/components/homepage/enhanced-hero';
 import HeroPhotoVariant, { type HeroCTA } from '@/components/homepage/hero-photo-variants';
@@ -80,11 +76,7 @@ async function getHeroProductPool(): Promise<ShopifyProduct[]> {
   );
 }
 
-interface HomePageProps {
-  searchParams?: Promise<{ hero?: string | string[] }>;
-}
-
-export default async function Home({ searchParams }: HomePageProps) {
+export default async function Home() {
   const heroCtas: HeroCTA[] = ORDERS_OPEN
     ? [
         { label: 'Shop now', href: '/collections/all', variant: 'primary' },
@@ -95,15 +87,7 @@ export default async function Home({ searchParams }: HomePageProps) {
         { label: 'Tell me when orders open', href: '#launch-notify', variant: 'secondary' },
       ];
 
-  // Never read searchParams in production so prod always renders Option B
-  // and keeps static/ISR behavior unchanged.
-  const rawHeroParam =
-    isHeroPreviewEnabled(process.env.VERCEL_ENV) && searchParams
-      ? (await searchParams).hero
-      : undefined;
   const hero = await loadHomeHero({
-    param: rawHeroParam,
-    vercelEnv: process.env.VERCEL_ENV,
     loadPool: getHeroProductPool,
     onError: (error) => console.error('Error loading hero products:', error),
   });
@@ -121,11 +105,7 @@ export default async function Home({ searchParams }: HomePageProps) {
 
       {/* Hero: picture first, text never over the art */}
       {hero.kind === 'photo' ? (
-        <HeroPhotoVariant
-          variant={hero.variant}
-          products={hero.products}
-          ctas={heroCtas}
-        />
+        <HeroPhotoVariant products={hero.products} ctas={heroCtas} />
       ) : (
         <EnhancedHero
           heading="Handmade tie-dye, leather, jewelry and more from Northern Kentucky."

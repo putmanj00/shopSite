@@ -6,12 +6,31 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
   });
 
   test('hero heading and photo row are visible', async ({ page }) => {
-    const heroHeading = page.getByRole('heading', {
-      name: /Hand-dyed tie-dye and stone jewelry from Northern Kentucky\./i,
-      level: 1,
-    });
-    await expect(heroHeading).toBeVisible();
-    const heroSection = page.locator('section', { has: heroHeading });
+    const heroSection = page.getByTestId('hero-variant-b');
+    await expect(heroSection).toBeVisible();
+    await expect(
+      heroSection.getByRole('heading', {
+        name: /Hand-dyed tie-dye and stone jewelry from Northern Kentucky\./i,
+        level: 1,
+      })
+    ).toBeVisible();
+    const heroProducts = heroSection.locator('ul li a[href^="/products/"]');
+    await expect(heroProducts.first()).toBeVisible();
+    const count = await heroProducts.count();
+    expect(count).toBeGreaterThanOrEqual(1);
+    expect(count).toBeLessThanOrEqual(3);
+  });
+
+  test('/?hero=a ignores query param and still renders variant B', async ({ page }) => {
+    await page.goto('/?hero=a');
+    const heroSection = page.getByTestId('hero-variant-b');
+    await expect(heroSection).toBeVisible();
+    await expect(
+      heroSection.getByRole('heading', {
+        name: /Hand-dyed tie-dye and stone jewelry from Northern Kentucky\./i,
+        level: 1,
+      })
+    ).toBeVisible();
     const heroProducts = heroSection.locator('ul li a[href^="/products/"]');
     await expect(heroProducts.first()).toBeVisible();
     const count = await heroProducts.count();
@@ -137,5 +156,15 @@ test.describe('Terms of Service page', { tag: '@smoke' }, () => {
       )
     ).toBeVisible();
     await expect(main.getByText(/Last updated: December 31, 2026/)).toBeVisible();
+  });
+});
+
+test.describe('Removed hero preview route', { tag: '@smoke' }, () => {
+  // The 404 document itself is logged by the browser as a failed resource.
+  test.use({ allowedConsoleErrors: [/status of 404/] });
+
+  test('/hero-options returns 404', async ({ page }) => {
+    const res = await page.goto('/hero-options');
+    expect(res?.status()).toBe(404);
   });
 });
