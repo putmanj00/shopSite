@@ -12,6 +12,7 @@ import {
   type CollectionStockEntry,
 } from '../lib/collection-visibility';
 import { getStockedCategoryConfigs } from '../lib/category-filters';
+import { GET_COLLECTIONS_WITH_STOCK_QUERY } from '../lib/shopify-queries';
 
 const img = { edges: [{ node: { url: 'https://cdn.shopify.com/p.jpg', altText: null } }] };
 const noImg = { edges: [] };
@@ -89,6 +90,14 @@ assert.deepEqual(
     { handle: 'all', products: [{ title: 'Any', availableForSale: true, images: img }] },
   ]),
   ['tie-dye', 'jewelry', 'crystals']
+);
+
+// 6. Storefront stock query filters server-side to available products so sold
+//    one-of-a-kind pieces cannot crowd out available stock.
+assert.match(
+  GET_COLLECTIONS_WITH_STOCK_QUERY,
+  /products\([^)]*filters:\s*\[\s*\{\s*available:\s*true\s*\}\s*\][^)]*\)/,
+  'GET_COLLECTIONS_WITH_STOCK_QUERY must filter collection products by available: true'
 );
 
 console.log('collection-visibility: all assertions passed');

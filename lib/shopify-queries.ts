@@ -686,14 +686,14 @@ export const GET_ALL_COLLECTIONS_HANDLES = `
 
 // Minimal stock check per collection so empty collections can be hidden from
 // navigation, category cards, and sitemap while keeping their URLs alive.
-// simple: checks only the first 20 products per collection, so a collection whose first 20 are all sold reads as empty; upgrade to a per-collection availableForSale filter or a larger page if that happens.
+// Filters server-side to available products so sold one-of-a-kind items never crowd out live stock.
 export const GET_COLLECTIONS_WITH_STOCK_QUERY = `
   query getCollectionsWithStock($first: Int = 50) {
     collections(first: $first) {
       edges {
         node {
           handle
-          products(first: 20) {
+          products(first: 10, filters: [{ available: true }]) {
             edges {
               node {
                 title
