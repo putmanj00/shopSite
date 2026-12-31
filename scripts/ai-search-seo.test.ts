@@ -108,4 +108,9 @@ assert.equal(indexNowEnabled({ INDEXNOW_KEY: 'abc12345abc', VERCEL_ENV: 'preview
 assert.equal(indexNowEnabled({ VERCEL_ENV: 'production' }), false);
 assert.equal(indexNowEnabled({ INDEXNOW_KEY: 'abc12345abc', VERCEL_ENV: 'production' }), true);
 
+// 8. No opening hours anywhere public (online shop + markets; James 2026-12-31).
+for (const file of ['app/contact/page.tsx', 'app/local/page.tsx']) {
+  assert.ok(!/business hours|\d\s?(am|pm)\b/i.test(readFileSync(file, 'utf8')), `${file} must not list hours`);
+}
+
 console.log('ai-search-seo: all checks passed');

@@ -42,16 +42,6 @@ export default function ContactPage() {
                                 </div>
                                 <div className="flex gap-4">
                                     <span className="flex-shrink-0 w-10 h-10 bg-sage/20 text-terracotta rounded-lg flex items-center justify-center">
-                                        🕐
-                                    </span>
-                                    <div>
-                                        <p className="font-semibold text-ink-brown">Business Hours</p>
-                                        <p className="text-earth text-sm">Mon–Fri: 9am–6pm EST</p>
-                                        <p className="text-earth text-sm">Sat–Sun: 10am–4pm EST</p>
-                                    </div>
-                                </div>
-                                <div className="flex gap-4">
-                                    <span className="flex-shrink-0 w-10 h-10 bg-sage/20 text-terracotta rounded-lg flex items-center justify-center">
                                         📍
                                     </span>
                                     <div>
