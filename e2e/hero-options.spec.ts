@@ -35,10 +35,10 @@ test.describe('Hero options preview', () => {
     ).toBeVisible();
 
     const productImages = hero.locator('a[href^="/products/"] img');
+    await expect(productImages.first()).toBeVisible();
     const count = await productImages.count();
     expect(count).toBeGreaterThanOrEqual(1);
     expect(count).toBeLessThanOrEqual(3);
-    await expect(productImages.first()).toBeVisible();
   });
 
   test('/?hero=a renders Option A spotlight hero with a product image link', async ({ page }) => {
@@ -80,8 +80,8 @@ test.describe('Hero options preview', () => {
     await expect(hero.getByRole('list', { name: 'In-stock pieces' })).toBeVisible();
 
     const productImages = hero.locator('a[href^="/products/"] img');
-    expect(await productImages.count()).toBeGreaterThanOrEqual(1);
     await expect(productImages.first()).toBeVisible();
+    expect(await productImages.count()).toBeGreaterThanOrEqual(1);
   });
 
   test('/?hero=current renders the illustrated EnhancedHero', async ({ page }) => {

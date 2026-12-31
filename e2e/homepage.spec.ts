@@ -13,6 +13,7 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
     await expect(heroHeading).toBeVisible();
     const heroSection = page.locator('section', { has: heroHeading });
     const heroProducts = heroSection.locator('ul li a[href^="/products/"]');
+    await expect(heroProducts.first()).toBeVisible();
     const count = await heroProducts.count();
     expect(count).toBeGreaterThanOrEqual(1);
     expect(count).toBeLessThanOrEqual(3);
@@ -31,10 +32,11 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
   });
 
   test('category plates link to stocked collections with visible captions', async ({ page }) => {
-    const section = page.locator('section', {
-      has: page.getByRole('heading', { name: 'Shop by category' }),
-    });
+    const heading = page.getByRole('heading', { name: 'Shop by category' });
+    await expect(heading).toBeVisible();
+    const section = page.locator('section', { has: heading });
     const plates = section.getByRole('listitem');
+    await expect(plates.first()).toBeVisible();
     const count = await plates.count();
     expect(count).toBeGreaterThanOrEqual(1);
     expect(count).toBeLessThanOrEqual(5);
