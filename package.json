@@ -48,6 +48,7 @@
     "test:customer-address": "npx tsx scripts/customer-address.test.ts",
     "test:sage-text": "npx tsx scripts/sage-text.test.ts",
     "test:orders-open": "npx tsx scripts/orders-open.test.ts",
+    "test:hero-variant": "npx tsx scripts/hero-variant.test.ts",
     "test:csp-report": "npx tsx scripts/csp-report.test.ts",
     "test:image-loader": "npx tsx scripts/image-loader.test.ts",
     "a11y:all": "npm run contrast:check && npm run a11y:test",

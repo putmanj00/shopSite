@@ -2,7 +2,14 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { onlineStoreSchema, organizationSchema } from '@/lib/structured-data';
 import { ORDERS_OPEN } from '@/lib/orders-open';
+import { getShopProducts } from '@/lib/shopify-helpers';
+import {
+  isHeroPreviewEnabled,
+  parseHeroVariant,
+  pickHeroProducts,
+} from '@/lib/hero-variant';
 import EnhancedHero from '@/components/homepage/enhanced-hero';
+import HeroPhotoVariant, { type HeroCTA } from '@/components/homepage/hero-photo-variants';
 import { BotanicalDivider } from '@/components/ui/botanical-divider';
 import CategoryCards from '@/components/homepage/category-cards';
 import FeaturedProducts from '@/components/featured-products';
@@ -38,7 +45,39 @@ function FeaturedProductsSkeleton() {
 }
 
 
-export default function Home() {
+interface HomePageProps {
+  searchParams?: Promise<{ hero?: string | string[] }>;
+}
+
+export default async function Home({ searchParams }: HomePageProps) {
+  const heroCtas: HeroCTA[] = ORDERS_OPEN
+    ? [
+        { label: 'Shop now', href: '/collections/all', variant: 'primary' },
+        { label: 'Our Story', href: '/about', variant: 'secondary' },
+      ]
+    : [
+        { label: 'Browse the collection', href: '/collections/all', variant: 'primary' },
+        { label: 'Tell me when orders open', href: '#launch-notify', variant: 'secondary' },
+      ];
+
+  // Never read searchParams in production so prod always renders the current
+  // hero and keeps static/ISR behavior unchanged.
+  const rawHeroParam =
+    isHeroPreviewEnabled(process.env.VERCEL_ENV) && searchParams
+      ? (await searchParams).hero
+      : undefined;
+  const heroVariant = parseHeroVariant(rawHeroParam, process.env.VERCEL_ENV);
+
+  let heroProducts: Awaited<ReturnType<typeof getShopProducts>> = [];
+  if (heroVariant !== 'current') {
+    try {
+      const pool = await getShopProducts({ sortKey: 'BEST_SELLING' }, 60);
+      heroProducts = pickHeroProducts(pool, heroVariant);
+    } catch (error) {
+      console.error('Error loading hero preview products:', error);
+    }
+  }
+
   return (
     <div className="min-h-screen bg-parchment">
       <script
@@ -51,20 +90,18 @@ export default function Home() {
       />
 
       {/* Hero: picture first, text never over the art */}
-      <EnhancedHero
-        heading="Handmade tie-dye, leather, jewelry and more from Northern Kentucky."
-        ctas={
-          ORDERS_OPEN
-            ? [
-                { label: 'Shop now', href: '/collections/all', variant: 'primary' },
-                { label: 'Our Story', href: '/about', variant: 'secondary' },
-              ]
-            : [
-                { label: 'Browse the collection', href: '/collections/all', variant: 'primary' },
-                { label: 'Tell me when orders open', href: '#launch-notify', variant: 'secondary' },
-              ]
-        }
-      />
+      {heroVariant !== 'current' && heroProducts.length > 0 ? (
+        <HeroPhotoVariant
+          variant={heroVariant}
+          products={heroProducts}
+          ctas={heroCtas}
+        />
+      ) : (
+        <EnhancedHero
+          heading="Handmade tie-dye, leather, jewelry and more from Northern Kentucky."
+          ctas={heroCtas}
+        />
+      )}
 
       {/* Category Cards */}
       <CategoryCards />
