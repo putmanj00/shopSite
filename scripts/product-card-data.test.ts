@@ -67,8 +67,9 @@ assert.deepEqual(
   [
     { key: 'technique', value: 'Hand-dyed' },
     { key: 'edition', value: 'one_of_one' },
+    { key: 'maker', value: 'Karen' },
   ],
-  'keeps only technique and edition metafields without nulls'
+  'keeps only technique, edition and maker metafields without nulls'
 );
 
 // Multi-variant product preserves selectedOptions for Quick View VariantSelector.

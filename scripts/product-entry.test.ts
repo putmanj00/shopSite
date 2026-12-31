@@ -10,10 +10,14 @@
  * ("№ 219", "One of One") must parse to the canonical shape.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { ShopifyProduct, ShopifyMetafield } from '../types/shopify';
+import { readTable } from '../lib/catalog-sync';
 import {
   parseEntry,
   formatEntryNo,
+  formatMakerAttribution,
   entryNoFromMetafields,
   isOneOfOne,
   soldStateLabel,
@@ -120,6 +124,62 @@ check('entryNoFromMetafields reads cart-line light product (S6 cart plate)', () 
   assert.equal(entryNoFromMetafields([mf('technique', 'ice-dye')]), null); // no entry_no key
   // Same string the drawer renders through formatEntryNo.
   assert.equal(formatEntryNo(entryNoFromMetafields([mf('entry_no', '219')])), '№ 219');
+});
+
+check('formatMakerAttribution returns Selected by Wildenflower unchanged (never prefixed with by)', () => {
+  const selected = parseEntry(product([mf('maker', 'Selected by Wildenflower')]));
+  assert.equal(
+    formatMakerAttribution(selected, 'Wildenflower', { prefixFallbackWithBy: true }),
+    'Selected by Wildenflower'
+  );
+  assert.equal(formatMakerAttribution(selected, 'Wildenflower'), 'Selected by Wildenflower');
+  assert.equal(
+    formatMakerAttribution(selected, null, { prefixFallbackWithBy: true }),
+    'Selected by Wildenflower'
+  );
+  assert.equal(
+    formatMakerAttribution({ maker: '  Selected by Wildenflower  ' }, 'Wildenflower', {
+      prefixFallbackWithBy: true,
+    }),
+    'Selected by Wildenflower'
+  );
+});
+
+check('formatMakerAttribution keeps default vendor fallback when maker is unset', () => {
+  const empty = parseEntry(product(undefined));
+  assert.equal(
+    formatMakerAttribution(empty, 'Wildenflower', { prefixFallbackWithBy: true }),
+    'by Wildenflower'
+  );
+  assert.equal(formatMakerAttribution(empty, 'Wildenflower'), 'Wildenflower');
+  assert.equal(
+    formatMakerAttribution({ maker: '   ' }, 'Wildenflower', { prefixFallbackWithBy: true }),
+    'by Wildenflower'
+  );
+  assert.equal(formatMakerAttribution(empty, null, { prefixFallbackWithBy: true }), null);
+  assert.equal(formatMakerAttribution(empty, '', { prefixFallbackWithBy: true }), null);
+});
+
+check('catalog rows with maker "Selected by Wildenflower" never say hand-strung', () => {
+  const csv = readFileSync(join(__dirname, '../catalog/products.csv'), 'utf8');
+  const rows = readTable(csv);
+  const selected = rows.filter((r) => r.maker === 'Selected by Wildenflower');
+  assert.equal(selected.length, 20, `expected 20 Selected by Wildenflower rows, got ${selected.length}`);
+  for (const row of selected) {
+    assert.doesNotMatch(
+      row.technique,
+      /hand-strung/i,
+      `${row.handle}: technique still mentions hand-strung`
+    );
+    assert.doesNotMatch(
+      row.description,
+      /hand-strung/i,
+      `${row.handle}: description still mentions hand-strung`
+    );
+  }
+  const gobi = rows.find((r) => r.handle === 'crystal-bracelet-gobi-desert-agate-fluorite');
+  assert.ok(gobi, 'expected gobi desert agate fluorite bracelet row');
+  assert.equal(gobi.maker, '');
 });
 
 console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing check(s)`);

@@ -160,6 +160,7 @@ const PRODUCT_CARD_FRAGMENT = `
     metafields(identifiers: [
       { namespace: "custom", key: "technique" }
       { namespace: "custom", key: "edition" }
+      { namespace: "custom", key: "maker" }
     ]) {
       key
       value

@@ -1,6 +1,6 @@
 import type { ShopifyCollection, ShopifyProduct } from '@/types/shopify';
 
-const CARD_METAFIELD_KEYS = new Set(['technique', 'edition']);
+const CARD_METAFIELD_KEYS = new Set(['technique', 'edition', 'maker']);
 
 /**
  * Trim a product down to only the fields rendered by ProductCard,

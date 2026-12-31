@@ -6,7 +6,7 @@ import type { ShopifyProduct, ShopifyProductVariant } from '@/types/shopify';
 import { normalizeVendor } from '@/lib/product-filters';
 import { productFacets } from '@/lib/category-filters';
 
-import { parseEntry, isOneOfOne, soldStateLabel } from '@/lib/product-entry';
+import { parseEntry, isOneOfOne, soldStateLabel, formatMakerAttribution } from '@/lib/product-entry';
 import { applyLiveAvailability } from '@/lib/live-availability';
 import { useLiveAvailability } from '@/lib/hooks/use-live-availability';
 import TeeMeasurements from '@/components/tee-measurements';
@@ -42,6 +42,11 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   // Entry model — nullable; a one-of-one states its facts (no pickers), a
   // small-run keeps variant chips. Empty entry → renders as before (fallback).
   const entry = parseEntry(product);
+  const makerLine = formatMakerAttribution(
+    entry,
+    product.vendor ? normalizeVendor(product.vendor) : null,
+    { prefixFallbackWithBy: true }
+  );
   const oneOfOne = isOneOfOne(entry);
   // A sold one-of-a-kind piece (every variant): no price, and point at what
   // is for sale. A sold-out small run keeps its price (it can come back).
@@ -66,8 +71,8 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       {/* Product Title */}
       <div>
         <h1 className="text-3xl sm:text-4xl font-bold text-ink-brown mb-2">{product.title}</h1>
-        {product.vendor && (
-          <p className="catalog-label text-ink-brown">by {normalizeVendor(product.vendor)}</p>
+        {makerLine && (
+          <p className="catalog-label text-ink-brown">{makerLine}</p>
         )}
       </div>
 

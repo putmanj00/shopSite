@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { ShopifyProduct } from '@/types/shopify';
 import { isProductOnSale } from '@/lib/shopify-helpers';
 import { normalizeVendor } from '@/lib/product-filters';
-import { parseEntry, soldStateLabel, isOneOfOne } from '@/lib/product-entry';
+import { parseEntry, soldStateLabel, isOneOfOne, formatMakerAttribution } from '@/lib/product-entry';
 import Price from '@/components/price';
 import { useQuickViewStore } from '@/lib/quick-view-store';
 import WishlistButton from './wishlist-button';
@@ -47,6 +47,10 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
   const entry = parseEntry(product);
   const soldOut = !product.availableForSale;
   const oneOfOne = isOneOfOne(entry);
+  const cardMaker = formatMakerAttribution(
+    entry,
+    !entry.technique && product.vendor ? normalizeVendor(product.vendor) : null
+  );
 
   // Stretched-link card (Modern Web Guidance: card): the title is the only
   // link and its ::after covers the card, so wishlist and quick view are
@@ -133,10 +137,11 @@ export default function ProductCard({ product, loadHint, phoneColumns = 1 }: Pro
           )}
         </div>
 
-        {/* Maker line — only when no technique already carries the craft story. */}
-        {!entry.technique && product.vendor && (
+        {/* Maker line — always shown when custom.maker is set; otherwise only when
+            no technique already carries the craft story. */}
+        {cardMaker && (
           <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-neutral-600">
-            {normalizeVendor(product.vendor)}
+            {cardMaker}
           </p>
         )}
       </div>
