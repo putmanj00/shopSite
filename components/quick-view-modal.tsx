@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useQuickViewStore } from '@/lib/quick-view-store';
 import { isProductOnSale } from '@/lib/shopify-helpers';
 import { normalizeVendor } from '@/lib/product-filters';
-import { parseEntry, isOneOfOne, soldStateLabel } from '@/lib/product-entry';
+import { parseEntry, isOneOfOne, soldStateLabel, formatMakerAttribution } from '@/lib/product-entry';
 import Price from '@/components/price';
 import type { ShopifyProduct, ShopifyProductVariant } from '@/types/shopify';
 import VariantSelector from './variant-selector';
@@ -24,6 +24,10 @@ export function QuickViewContent({ product, onClose }: { product: ShopifyProduct
   const [selectedVariant, setSelectedVariant] = useState<ShopifyProductVariant>(variants[0]);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const entry = parseEntry(product);
+  const makerLine = formatMakerAttribution(
+    entry,
+    product.vendor ? normalizeVendor(product.vendor) : null
+  );
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -168,10 +172,10 @@ export function QuickViewContent({ product, onClose }: { product: ShopifyProduct
 
           {/* Product Info Section — parchment */}
           <div className="p-6 flex flex-col bg-parchment">
-            {/* Vendor */}
-            {product.vendor && (
+            {/* Maker / Vendor */}
+            {makerLine && (
               <p className="text-gold-ink font-medium text-xs uppercase tracking-widest mb-2">
-                {normalizeVendor(product.vendor)}
+                {makerLine}
               </p>
             )}
 

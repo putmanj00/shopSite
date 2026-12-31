@@ -25,7 +25,9 @@ export default function WishlistButton({ product, className = '' }: WishlistButt
     }, []);
 
     const inWishlist = isMounted && isInWishlist(product.id);
-    const label = inWishlist ? 'Remove from wishlist' : 'Add to wishlist';
+    const label = inWishlist
+        ? `Remove ${product.title} from wishlist`
+        : `Save ${product.title}`;
 
     const toggleWishlist = (e: React.MouseEvent) => {
         e.preventDefault(); // Prevent linking if inside a Link component

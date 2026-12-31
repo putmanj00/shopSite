@@ -15,9 +15,10 @@ test.describe('Favorite button', { tag: '@smoke' }, () => {
   test('tapping fills the heart with no box around it', async ({ page }) => {
     await page.goto('/collections/all');
     const card = page.getByRole('list', { name: 'Products' }).getByRole('listitem').first();
-    await card.getByRole('button', { name: 'Add to wishlist' }).click();
+    const title = (await card.getByRole('heading', { level: 3 }).innerText()).trim();
+    await card.getByRole('button', { name: `Save ${title}` }).click();
 
-    const saved = card.getByRole('button', { name: 'Remove from wishlist' });
+    const saved = card.getByRole('button', { name: `Remove ${title} from wishlist` });
     await expect(saved).toBeVisible();
 
     // The pointer is still over the button, so this covers hover and focus too.
@@ -35,10 +36,11 @@ test.describe('Favorite button', { tag: '@smoke' }, () => {
   test('keyboard focus still shows a round focus ring', async ({ page }) => {
     await page.goto('/collections/all');
     const card = page.getByRole('list', { name: 'Products' }).getByRole('listitem').first();
-    const heart = card.getByRole('button', { name: 'Add to wishlist' });
+    const title = (await card.getByRole('heading', { level: 3 }).innerText()).trim();
+    const heart = card.getByRole('button', { name: `Save ${title}` });
     await heart.focus();
     await page.keyboard.press('Enter');
-    const saved = card.getByRole('button', { name: 'Remove from wishlist' });
+    const saved = card.getByRole('button', { name: `Remove ${title} from wishlist` });
     await expect(saved).toBeFocused();
     await expect(saved).toHaveCSS('outline-style', 'solid');
     const radius = await saved.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
@@ -49,15 +51,15 @@ test.describe('Favorite button', { tag: '@smoke' }, () => {
     await page.goto('/collections/all');
     const card = page.getByRole('list', { name: 'Products' }).getByRole('listitem').first();
     const title = (await card.getByRole('heading', { level: 3 }).innerText()).trim();
-    await card.getByRole('button', { name: 'Add to wishlist' }).click();
+    await card.getByRole('button', { name: `Save ${title}` }).click();
     await settle(page);
     await page.reload();
-    await expect(card.getByRole('button', { name: 'Remove from wishlist' })).toBeVisible();
+    await expect(card.getByRole('button', { name: `Remove ${title} from wishlist` })).toBeVisible();
 
     await settle(page);
     await page.goto('/wishlist');
     await expect(page.getByRole('heading', { level: 3, name: title })).toBeVisible();
-    await page.getByRole('button', { name: 'Remove from wishlist' }).click();
+    await page.getByRole('button', { name: `Remove ${title} from wishlist` }).click();
     await expect(page.getByRole('heading', { name: 'Your wishlist is empty' })).toBeVisible();
   });
 });

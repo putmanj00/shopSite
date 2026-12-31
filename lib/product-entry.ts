@@ -128,3 +128,22 @@ export function isOneOfOne(entry: ProductEntry): boolean {
 export function soldStateLabel(entry: ProductEntry): string {
   return isOneOfOne(entry) ? 'Sold' : 'Sold out';
 }
+
+/**
+ * Display text for the PDP / card / quick-view maker attribution line.
+ *
+ * When `entry.maker` is set (e.g. "Selected by Wildenflower" for bought-in
+ * pieces), returns it unchanged so it is never prefixed with "by ". Otherwise
+ * falls back to the caller's vendor string, optionally prefixed with "by ".
+ */
+export function formatMakerAttribution(
+  entry: Pick<ProductEntry, 'maker'>,
+  fallbackVendor?: string | null,
+  options?: { prefixFallbackWithBy?: boolean }
+): string | null {
+  const maker = clean(entry.maker);
+  if (maker) return maker;
+  const vendor = clean(fallbackVendor);
+  if (!vendor) return null;
+  return options?.prefixFallbackWithBy ? `by ${vendor}` : vendor;
+}

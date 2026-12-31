@@ -58,7 +58,7 @@ test.describe('Forms', { tag: '@full' }, () => {
       await expect(page.getByRole('button', { name: 'Subscribed!' })).toBeDisabled();
       await expect(email(page)).toHaveValue('');
       await expect(email(page)).toBeDisabled();
-      expect(bodies).toEqual([{ email: 'fern@example.com' }]);
+      expect(bodies).toEqual([{ email: 'fern@example.com', kind: 'newsletter' }]);
     });
 
     test('API failure: server message shown, can retry', async ({ page }) => {

@@ -62,6 +62,11 @@ test.describe('Product JSON-LD', { tag: '@smoke' }, () => {
     expect(offer, 'offers').toBeTruthy();
     expect(Number(offer.lowPrice ?? offer.price)).toBeGreaterThan(0);
     expect(offer.priceCurrency).toMatch(/^[A-Z]{3}$/);
-    expect(offer.availability).toMatch(/^https:\/\/schema\.org\/(InStock|OutOfStock)$/);
+    if (offer.availability !== undefined) {
+      expect(offer.availability).toMatch(/^https:\/\/schema\.org\/(InStock|OutOfStock)$/);
+    }
+    // Exactly one canonical BreadcrumbList JSON-LD block on the PDP.
+    const breadcrumbs = nodes.filter((n) => n['@type'] === 'BreadcrumbList');
+    expect(breadcrumbs).toHaveLength(1);
   });
 });

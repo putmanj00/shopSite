@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { BotanicalHeader } from '@/components/ui/botanical-header';
 import { onlineStoreSchema } from '@/lib/structured-data';
+import { getStockedCollectionHandles } from '@/lib/shopify-helpers';
+import { filterStockedByHandle } from '@/lib/collection-visibility';
 
 export const metadata: Metadata = {
   title: 'Visit Wildenflower | Northern Kentucky Handmade Shop',
@@ -16,14 +18,16 @@ export const metadata: Metadata = {
 };
 
 const categories = [
-  { name: 'Tie-Dye', href: '/collections/tie-dye', description: 'Hand-dyed in small batches. No two alike.' },
-  { name: 'Leather', href: '/collections/leather', description: 'Tooled by hand.' },
-  { name: 'Jewelry', href: '/collections/jewelry', description: 'Rings, pendants and bracelets.' },
-  { name: 'Crystals', href: '/collections/crystals', description: 'Crystals and stone carvings.' },
-  { name: 'Artwork', href: '/collections/artwork', description: 'Handmade art.' },
+  { handle: 'tie-dye', name: 'Tie-Dye', href: '/collections/tie-dye', description: 'Hand-dyed in small batches. No two alike.' },
+  { handle: 'leather', name: 'Leather', href: '/collections/leather', description: 'Tooled by hand.' },
+  { handle: 'jewelry', name: 'Jewelry', href: '/collections/jewelry', description: 'Pendants and stone bead bracelets.' },
+  { handle: 'crystals', name: 'Crystals', href: '/collections/crystals', description: 'Natural stone pieces.' },
+  { handle: 'artwork', name: 'Artwork', href: '/collections/artwork', description: 'Handmade art.' },
 ];
 
-export default function LocalPage() {
+export default async function LocalPage() {
+  const stockedHandles = await getStockedCollectionHandles();
+  const visibleCategories = filterStockedByHandle(categories, stockedHandles);
   return (
     <>
       <script
@@ -56,7 +60,7 @@ export default function LocalPage() {
               What You&apos;ll Find
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {categories.map((cat) => (
+              {visibleCategories.map((cat) => (
                 <Link
                   key={cat.name}
                   href={cat.href}

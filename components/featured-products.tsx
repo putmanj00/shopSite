@@ -1,4 +1,6 @@
 import { getShopProducts } from '@/lib/shopify-helpers';
+import { mixProductsForVariety } from '@/lib/product-mix';
+import { trimProductForCard } from '@/lib/product-card-data';
 import ProductCard from './product-card';
 import Link from 'next/link';
 
@@ -30,8 +32,10 @@ export default async function FeaturedProducts() {
   let products;
 
   try {
-    // Best sellers are mostly sold one-of-ones: page past them until 8 for sale.
-    products = await getShopProducts({ sortKey: 'BEST_SELLING' }, 8);
+    // Pull a wider pool of in-shop pieces so we can interleave garments, sizes
+    // and jewelry across the first row instead of repeating one type/size.
+    const pool = await getShopProducts({ sortKey: 'BEST_SELLING' }, 60);
+    products = mixProductsForVariety(pool, { limit: 8 }).map(trimProductForCard);
   } catch (error) {
     console.error('Error loading featured products:', error);
     return <ErrorProducts />;

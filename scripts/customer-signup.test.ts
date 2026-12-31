@@ -11,10 +11,14 @@ import {
   CONSENT_UPDATE,
   CUSTOMER_CREATE,
   CUSTOMER_LOOKUP,
+  LAUNCH_NOTIFY_TAG,
+  NEWSLETTER_TAG,
   TAGS_ADD,
   backInStockTag,
   normalizeEmail,
   numericShopifyId,
+  parseSignupKind,
+  signupConfigForKind,
   upsertSignupCustomer,
 } from '../lib/customer-signup';
 
@@ -124,6 +128,36 @@ async function test(name: string, fn: () => Promise<void> | void) {
       upsertSignupCustomer(fakeAdmin([FOUND, OK_TAGS, badConsent]).fetch, { email: 'a@b.co', tags: ['t'], subscribe: true }),
       /customerEmailMarketingConsentUpdate failed/
     );
+  });
+
+  await test('signup kind validation rejects arbitrary values and separates launch from newsletter', async () => {
+    assert.equal(parseSignupKind(undefined), 'newsletter');
+    assert.equal(parseSignupKind(null), 'newsletter');
+    assert.equal(parseSignupKind(''), 'newsletter');
+    assert.equal(parseSignupKind('newsletter'), 'newsletter');
+    assert.equal(parseSignupKind('launch'), 'launch');
+
+    for (const bad of ['launch-notify', 'admin', 'vip', 'NEWSLETTER', 123, ['launch'], {}]) {
+      assert.equal(parseSignupKind(bad), null, `must reject invalid kind: ${String(bad)}`);
+    }
+
+    const nl = signupConfigForKind('newsletter');
+    assert.equal(nl.tag, NEWSLETTER_TAG);
+    assert.equal(nl.subscribe, true);
+
+    const launch = signupConfigForKind('launch');
+    assert.equal(launch.tag, LAUNCH_NOTIFY_TAG);
+    assert.equal(launch.subscribe, false, 'launch signup must NOT opt customer into ongoing newsletter');
+
+    // Verify launch signup tags launch-notify without touching email marketing consent.
+    const { fetch, calls } = fakeAdmin([FOUND, OK_TAGS]);
+    await upsertSignupCustomer(fetch, {
+      email: 'a@b.co',
+      tags: [launch.tag],
+      subscribe: launch.subscribe,
+    });
+    assert.deepEqual(calls.map((c) => c.query), [CUSTOMER_LOOKUP, TAGS_ADD]);
+    assert.deepEqual(calls[1].variables, { id: 'gid://shopify/Customer/7', tags: ['launch-notify'] });
   });
 
   await test('Admin transport error propagates (route turns it into 502)', async () => {

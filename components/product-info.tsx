@@ -6,7 +6,7 @@ import type { ShopifyProduct, ShopifyProductVariant } from '@/types/shopify';
 import { normalizeVendor } from '@/lib/product-filters';
 import { productFacets } from '@/lib/category-filters';
 
-import { parseEntry, isOneOfOne, soldStateLabel } from '@/lib/product-entry';
+import { parseEntry, isOneOfOne, soldStateLabel, formatMakerAttribution } from '@/lib/product-entry';
 import { applyLiveAvailability } from '@/lib/live-availability';
 import { useLiveAvailability } from '@/lib/hooks/use-live-availability';
 import TeeMeasurements from '@/components/tee-measurements';
@@ -16,7 +16,7 @@ import ProductProvenance from '@/components/product-provenance';
 import AddToCartButton from '@/components/add-to-cart-button';
 import WishlistButton from '@/components/wishlist-button';
 import SizeGuideModal from '@/components/size-guide-modal';
-import { hasKidsSize } from '@/lib/shirt-measurements';
+import { selectSizeGuide } from '@/lib/size-guides';
 import SocialShareButtons from '@/components/social-share-buttons';
 import StickyAddToCart from '@/components/sticky-add-to-cart';
 
@@ -42,25 +42,24 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   // Entry model — nullable; a one-of-one states its facts (no pickers), a
   // small-run keeps variant chips. Empty entry → renders as before (fallback).
   const entry = parseEntry(product);
+  const makerLine = formatMakerAttribution(
+    entry,
+    product.vendor ? normalizeVendor(product.vendor) : null,
+    { prefixFallbackWithBy: true }
+  );
   const oneOfOne = isOneOfOne(entry);
   // A sold one-of-a-kind piece (every variant): no price, and point at what
   // is for sale. A sold-out small run keeps its price (it can come back).
   const productSold = oneOfOne && variants.every(v => !v.availableForSale);
   const facets = productFacets(product.tags, product.productType);
 
-  // Determine if this product type should show size guide
-  const productType = product.productType?.toLowerCase() || '';
-  // The size guide is an adult chart: never on youth, toddler or baby sizes.
-  const showSizeGuideButton =
-    !hasKidsSize(product.tags) && (
-    productType.includes('apparel') ||
-    productType.includes('clothing') ||
-    productType.includes('tie-dye') ||
-    productType.includes('shirt') ||
-    productType.includes('hoodie') ||
-    productType.includes('jewelry') ||
-    productType.includes('ring') ||
-    productType.includes('bracelet'));
+  // Choose the garment- and age-specific size guide (null for tapestries / unsized items).
+  const sizeGuide = selectSizeGuide({
+    tags: product.tags,
+    productType: product.productType,
+    title: product.title,
+  });
+  const showSizeGuideButton = sizeGuide !== null;
 
   const price = selectedVariant.price;
   const compareAtPrice = selectedVariant.compareAtPrice;
@@ -72,8 +71,8 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       {/* Product Title */}
       <div>
         <h1 className="text-3xl sm:text-4xl font-bold text-ink-brown mb-2">{product.title}</h1>
-        {product.vendor && (
-          <p className="catalog-label text-ink-brown">by {normalizeVendor(product.vendor)}</p>
+        {makerLine && (
+          <p className="catalog-label text-ink-brown">{makerLine}</p>
         )}
       </div>
 
@@ -210,11 +209,13 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       </div>
 
       {/* Size Guide Modal */}
-      <SizeGuideModal
-        isOpen={showSizeGuide}
-        onClose={() => setShowSizeGuide(false)}
-        productType={product.productType}
-      />
+      {sizeGuide && (
+        <SizeGuideModal
+          isOpen={showSizeGuide}
+          onClose={() => setShowSizeGuide(false)}
+          guide={sizeGuide}
+        />
+      )}
 
       {/* Sticky Add to Cart (Mobile) */}
       <StickyAddToCart

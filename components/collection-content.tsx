@@ -20,6 +20,7 @@ import {
 } from '@/lib/category-filters';
 import { buildActiveFilterChips, type ActiveFilterChip } from '@/lib/filter-ui';
 import { isShowableProduct } from '@/lib/product-filters';
+import { mixProductsForVariety } from '@/lib/product-mix';
 import {
   isApparelCollection,
   readSizePreference,
@@ -162,6 +163,14 @@ export default function CollectionContent({
       products = products.filter((product) => productMatchesFilters(product.tags, categoryFilters));
     }
 
+    const hasFilterCriteria =
+      Boolean(searchQuery.trim()) ||
+      minPrice !== null ||
+      maxPrice !== null ||
+      Boolean(searchParams.type) ||
+      Boolean(searchParams.tags) ||
+      Object.values(categoryFilters).some((values) => values.length > 0);
+
     // Apply sorting
     const sortKey = searchParams.sort || 'default';
     switch (sortKey) {
@@ -191,7 +200,14 @@ export default function CollectionContent({
       case 'title-desc':
         products.sort((a, b) => b.title.localeCompare(a.title));
         break;
-      // default: keep original order (best-selling/manual)
+      default:
+        // Shop all default view (no explicit sort or filter): interleave
+        // available products across garment type / size / jewelry so page 1
+        // shows variety without breaking pagination, filters or explicit sorts.
+        if (collection.id === 'all-products' && !hasFilterCriteria) {
+          products = mixProductsForVariety(products, { includeUnavailableTail: true });
+        }
+        break;
     }
 
     return products;

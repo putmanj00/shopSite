@@ -4,12 +4,29 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCartStore } from '@/lib/cart-store';
 import { useAuthStore } from '@/lib/auth-store';
-import { useState, useEffect } from 'react';
+import { useWishlistStore } from '@/lib/wishlist-store';
+import { getMobileBottomNavThirdSlot, type BottomNavThirdSlot } from '@/lib/events';
+import { useState, useEffect, type ReactNode } from 'react';
 
-export default function MobileBottomNav() {
+interface MobileBottomNavProps {
+  /** Computed server-side in layout.tsx from data/events.json to avoid timezone mismatch. */
+  thirdSlot?: BottomNavThirdSlot;
+}
+
+interface MobileNavItem {
+  href: string;
+  label: string;
+  icon: ReactNode;
+  isActive?: boolean;
+  isCart?: boolean;
+  badge?: string | number | null;
+}
+
+export default function MobileBottomNav({ thirdSlot }: MobileBottomNavProps) {
   const pathname = usePathname();
   const { cart, openCart } = useCartStore();
   const { isAuthenticated } = useAuthStore();
+  const { items: wishlistItems } = useWishlistStore();
   const [isMounted, setIsMounted] = useState(false);
 
   // Handle client-side hydration for Zustand stores
@@ -19,8 +36,10 @@ export default function MobileBottomNav() {
   }, []);
 
   const itemCount = cart?.totalQuantity || 0;
+  const savedCount = wishlistItems.length;
+  const slot = thirdSlot ?? getMobileBottomNavThirdSlot();
 
-  const navItems = [
+  const navItems: MobileNavItem[] = [
     {
       href: '/',
       label: 'Home',
@@ -63,33 +82,56 @@ export default function MobileBottomNav() {
       ),
       isActive: pathname.startsWith('/collections'),
     },
-    {
-      href: '/booth',
-      label: 'Booth',
-      icon: (
-        <svg
-          className="w-6 h-6"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-          />
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-          />
-        </svg>
-      ),
-      isActive: pathname === '/booth',
-    },
+    slot.kind === 'booth'
+      ? {
+          href: '/booth',
+          label: 'Booth',
+          icon: (
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+              />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+            </svg>
+          ),
+          isActive: pathname === '/booth',
+        }
+      : {
+          href: '/wishlist',
+          label: 'Saved',
+          icon: (
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+              />
+            </svg>
+          ),
+          isActive: pathname === '/wishlist',
+          badge: isMounted && savedCount > 0 ? (savedCount > 9 ? '9+' : savedCount) : null,
+        },
     {
       href: '#cart',
       label: 'Cart',
@@ -146,6 +188,7 @@ export default function MobileBottomNav() {
           item.isCart ? (
             <button
               key={item.label}
+              type="button"
               onClick={openCart}
               className="relative flex flex-col items-center justify-center min-w-16 min-h-[52px] px-2 py-1 text-neutral-600 hover:text-primary-600 transition-colors"
               aria-label={`Open cart${item.badge ? `, ${item.badge} items` : ''}`}
@@ -170,7 +213,14 @@ export default function MobileBottomNav() {
                 }`}
               aria-current={item.isActive ? 'page' : undefined}
             >
-              {item.icon}
+              <span className="relative">
+                {item.icon}
+                {item.badge && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-primary-600 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                    {item.badge}
+                  </span>
+                )}
+              </span>
               <span className="text-xs mt-1">{item.label}</span>
             </Link>
           )

@@ -11,7 +11,13 @@ import JudgemeReviews from '@/components/reviews/judgeme-reviews';
 import ProductAccordion from '@/components/product-accordion';
 import { getProductAccordionSections } from '@/lib/product-utils';
 import RecentlyViewedTracker from '@/components/recently-viewed-tracker';
-import { buildBreadcrumbList, SITE_URL } from '@/lib/structured-data';
+import {
+  buildBreadcrumbList,
+  productBreadcrumbItems,
+  productOfferAvailability,
+  SITE_URL,
+} from '@/lib/structured-data';
+import { ORDERS_OPEN } from '@/lib/orders-open';
 
 interface ProductPageProps {
   params: Promise<{
@@ -92,14 +98,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  // Generate structured data for SEO
+  // Generate structured data for SEO (one canonical breadcrumb trail shared with <Breadcrumbs>)
   const price = product.priceRange.minVariantPrice;
+  const availability = productOfferAvailability(product.availableForSale, ORDERS_OPEN);
 
-  const breadcrumbData = buildBreadcrumbList([
-    { name: 'Home', url: SITE_URL },
-    { name: 'Shop', url: `${SITE_URL}/collections` },
-    { name: product.title, url: `${SITE_URL}/products/${handle}` },
-  ]);
+  const breadcrumbData = buildBreadcrumbList(
+    productBreadcrumbItems(product, SITE_URL).map(({ name, url }) => ({ name, url }))
+  );
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -117,9 +122,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       priceCurrency: price.currencyCode,
       highPrice: product.priceRange?.maxVariantPrice?.amount || price.amount,
       lowPrice: price.amount,
-      availability: product.availableForSale
-        ? 'https://schema.org/InStock'
-        : 'https://schema.org/OutOfStock',
+      ...(availability ? { availability } : {}),
     },
     ...(product.tags.length > 0 && {
       keywords: product.tags.join(', '),
@@ -160,7 +163,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </div>
 
           {/* Product Details Accordion */}
-          <div className="mt-12 bg-cream rounded-lg border border-gold/25 p-6 lg:p-8">
+          <section
+            aria-labelledby="product-details-heading"
+            className="mt-12 bg-cream rounded-lg border border-gold/25 p-6 lg:p-8"
+          >
+            <h2 id="product-details-heading" className="sr-only">
+              Product details
+            </h2>
             <ProductAccordion
               sections={getProductAccordionSections({
                 descriptionHtml: product.descriptionHtml,
@@ -168,7 +177,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 tags: product.tags,
               })}
             />
-          </div>
+          </section>
 
           {/* Product Reviews */}
           <div className="bg-cream rounded-lg border border-gold/25 p-6 lg:p-8 mt-12">

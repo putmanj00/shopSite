@@ -3,8 +3,8 @@
 export interface ShopifyImage {
   url: string;
   altText: string | null;
-  width: number;
-  height: number;
+  width?: number;
+  height?: number;
 }
 
 export interface ShopifyMoney {
@@ -24,14 +24,14 @@ export interface ShopifyProductVariant {
     name: string;
     value: string;
   }[];
-  image: ShopifyImage | null;
+  image?: ShopifyImage | null;
 }
 
 export interface ShopifyMetafield {
   key: string;
-  namespace: string;
+  namespace?: string;
   value: string;
-  type: string;
+  type?: string;
 }
 
 export interface ShopifyProduct {
@@ -39,15 +39,15 @@ export interface ShopifyProduct {
   handle: string;
   title: string;
   description: string;
-  descriptionHtml: string;
+  descriptionHtml?: string;
   availableForSale: boolean;
   priceRange: {
     minVariantPrice: ShopifyMoney;
-    maxVariantPrice: ShopifyMoney;
+    maxVariantPrice?: ShopifyMoney;
   };
   compareAtPriceRange: {
     minVariantPrice: ShopifyMoney;
-    maxVariantPrice: ShopifyMoney;
+    maxVariantPrice?: ShopifyMoney;
   };
   images: {
     edges: {
@@ -63,7 +63,7 @@ export interface ShopifyProduct {
   productType: string;
   vendor: string;
   createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
   // Entry metafields (namespace "custom"). The Storefront `metafields(identifiers:)`
   // read returns null array slots for keys a product hasn't set, so this is optional
   // and each element may be null. Normalize via lib/product-entry.ts, never read raw.
@@ -75,8 +75,8 @@ export interface ShopifyCollection {
   handle: string;
   title: string;
   description: string;
-  descriptionHtml: string;
-  image: ShopifyImage | null;
+  descriptionHtml?: string;
+  image?: ShopifyImage | null;
   products: {
     edges: {
       node: ShopifyProduct;

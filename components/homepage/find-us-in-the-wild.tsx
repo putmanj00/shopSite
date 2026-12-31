@@ -1,22 +1,5 @@
 import Link from 'next/link';
-import eventsData from '@/data/events.json';
-
-interface WildenflowerEvent {
-  id: string;
-  name: string;
-  date: string; // ISO "YYYY-MM-DD"
-  venue: string;
-  url: string | null;
-}
-
-// Hide past events; renders server-side, so the list refreshes whenever the page revalidates
-function upcomingEvents(): WildenflowerEvent[] {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return (eventsData as WildenflowerEvent[]).filter(
-    (event) => new Date(event.date + 'T00:00:00') >= today
-  );
-}
+import { getUpcomingEvents } from '@/lib/events';
 
 function formatEventDate(isoDate: string): string {
   return new Intl.DateTimeFormat('en-US', {
@@ -29,7 +12,7 @@ function formatEventDate(isoDate: string): string {
 // headingLevel lets the section stand alone as a page (h1 on /booth) while staying an
 // h2 when stacked under the homepage's h1.
 export default function FindUsInTheWild({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
-  const events = upcomingEvents();
+  const events = getUpcomingEvents();
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
   return (
     <section className="bg-parchment py-16 lg:py-24">

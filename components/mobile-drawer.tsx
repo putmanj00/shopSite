@@ -117,7 +117,7 @@ export default function MobileDrawer({ navItems }: { navItems: NavItem[] }) {
                             </div>
 
                             <div className="flex flex-col flex-1 px-6 py-2">
-                                <nav aria-label="Primary mobile navigation" className="flex flex-col gap-6">
+                                <nav aria-label="Mobile menu navigation" className="flex flex-col">
                                     <div className="flex flex-col gap-1">
                                         {/* Search — first in the drawer (concept 01 mobile nav) */}
                                         <Link
@@ -218,21 +218,21 @@ export default function MobileDrawer({ navItems }: { navItems: NavItem[] }) {
                                             Visit the Booth
                                         </Link>
                                     </div>
-                                </nav>
 
-                                <div className="mt-8 mb-8 border-t border-gold opacity-50"></div>
+                                    <div className="mt-8 mb-8 border-t border-gold opacity-50" aria-hidden="true"></div>
 
-                                <nav aria-label="Secondary mobile navigation" className="flex flex-col gap-4">
-                                    {supportLinks.map((link) => (
-                                        <Link
-                                            key={link.name}
-                                            href={link.href}
-                                            className="text-base text-parchment/80 hover:text-gold transition-colors block"
-                                            onClick={closeDrawer}
-                                        >
-                                            {link.name}
-                                        </Link>
-                                    ))}
+                                    <div className="flex flex-col gap-4">
+                                        {supportLinks.map((link) => (
+                                            <Link
+                                                key={link.name}
+                                                href={link.href}
+                                                className="text-base text-parchment/80 hover:text-gold transition-colors block"
+                                                onClick={closeDrawer}
+                                            >
+                                                {link.name}
+                                            </Link>
+                                        ))}
+                                    </div>
                                 </nav>
                             </div>
                         </motion.div>

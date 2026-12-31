@@ -1,5 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { getStockedCollectionHandles } from '@/lib/shopify-helpers';
+import { filterStockedByHandle } from '@/lib/collection-visibility';
 
 interface Category {
   handle: string;
@@ -10,10 +12,9 @@ interface Category {
 }
 
 // The 5 launch categories (see AGENTS.md) — handles must match Shopify collections.
-// Ceramics deferred (C2 2026-06-14): not a launch line yet; re-add when the
-// 'ceramics' collection exists in Shopify.
-// Illustrated botanical plates picked by James (Dec 16). These replace the product
-// photos and the "No AI art on the cards" decision from the Dec 14 brief.
+// Empty collections (zero available products) are hidden automatically at render time
+// while their collection URLs stay live with a helpful empty-state message.
+// Illustrated botanical plates picked by James (Dec 16).
 // Every plate is 768x1376; the card uses the same ratio so the twig border is never cropped.
 const categories: Category[] = [
   {
@@ -33,14 +34,14 @@ const categories: Category[] = [
   {
     handle: 'jewelry',
     title: 'Jewelry',
-    description: 'Rings, pendants and bracelets.',
+    description: 'Pendants and stone bead bracelets.',
     image: '/assets/images/categories/plate-jewelry.webp',
     alt: 'Illustration of a wire-wrapped pendant, a leaf pendant and rings among ferns and mushrooms',
   },
   {
     handle: 'crystals',
     title: 'Crystals',
-    description: 'Crystals and stone carvings.',
+    description: 'Natural stone pieces.',
     image: '/assets/images/categories/plate-crystals.webp',
     alt: 'Illustration of amethyst and clear crystal clusters on moss with polished stones',
   },
@@ -52,7 +53,6 @@ const categories: Category[] = [
     alt: 'Illustration of an open sketchbook with a brush and watercolor paints on moss',
   },
 ];
-
 
 // Each category card: the whole plate, then a plain title and one plain line below it. No dark scrim over the art,
 // and the description is always visible (it used to appear on hover only, so touch
@@ -79,7 +79,19 @@ function CategoryPlate({ category }: { category: Category }) {
   );
 }
 
-export default function CategoryCards() {
+interface CategoryCardsProps {
+  stockedHandles?: ReadonlySet<string> | null;
+}
+
+export default async function CategoryCards({ stockedHandles }: CategoryCardsProps) {
+  const resolvedStock =
+    stockedHandles !== undefined ? stockedHandles : await getStockedCollectionHandles();
+  const visibleCategories = filterStockedByHandle(categories, resolvedStock);
+
+  if (visibleCategories.length === 0) {
+    return null;
+  }
+
   return (
     <section className="bg-parchment pt-16 pb-8 lg:pt-24 lg:pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -94,7 +106,7 @@ export default function CategoryCards() {
         {/* Flex-wrap so an odd plate centers instead of leaving an orphan gap.
             Widths subtract the gaps: gap-x-4 = 1rem, sm:gap-x-6 = 1.5rem. */}
         <ul className="flex flex-wrap justify-center gap-x-4 gap-y-10 sm:gap-x-6">
-          {categories.map((category) => (
+          {visibleCategories.map((category) => (
             <li
               key={category.handle}
               className="w-[calc((100%-1rem)/2)] sm:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-6rem)/5)]"

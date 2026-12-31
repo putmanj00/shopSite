@@ -415,7 +415,7 @@ const mixedFilterConfigs: Record<string, CategoryFilterConfig> = {
   crystals: {
     handle: 'crystals',
     name: 'Crystals',
-    description: 'Crystals and stone carvings.',
+    description: 'Natural stone pieces.',
     priceRange: true,
     filters: [section(jewelryFilters, 'stone', 'Stone'), section(jewelryFilters, 'jewelry-type')],
   },
@@ -435,6 +435,19 @@ export function getCategoryFilters(handle: string): CategoryFilterConfig | undef
  */
 export function hasCategoryFilters(handle: string): boolean {
   return getCategoryFilters(handle) !== undefined;
+}
+
+/**
+ * Filter category filter configs to only collections that currently have stock.
+ * When `stockedHandles` is null (API fallback), returns all configs.
+ */
+export function getStockedCategoryConfigs(
+  stockedHandles: ReadonlySet<string> | null
+): Record<string, CategoryFilterConfig> {
+  if (stockedHandles === null) return { ...categoryFilterConfigs };
+  return Object.fromEntries(
+    Object.entries(categoryFilterConfigs).filter(([handle]) => stockedHandles.has(handle))
+  );
 }
 
 /**

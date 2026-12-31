@@ -2,10 +2,27 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { ORDERS_OPEN } from '@/lib/orders-open';
+import type { SignupKind } from '@/lib/customer-signup';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 
-export default function NewsletterSignup() {
+interface NewsletterSignupProps {
+  /** 'launch' while orders are closed; 'newsletter' once orders open. */
+  kind?: SignupKind;
+  /** Section anchor id (defaults to 'launch-notify' for launch, 'newsletter' otherwise). */
+  id?: string;
+}
+
+export default function NewsletterSignup({
+  kind = ORDERS_OPEN ? 'newsletter' : 'launch',
+  id,
+}: NewsletterSignupProps) {
+  const isLaunch = kind === 'launch';
+  const sectionId = id ?? (isLaunch ? 'launch-notify' : 'newsletter');
+  const inputId = `${sectionId}-email`;
+  const messageId = `${sectionId}-message`;
+
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState('');
@@ -28,7 +45,7 @@ export default function NewsletterSignup() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, kind }),
       });
 
       const data = await response.json();
@@ -48,7 +65,7 @@ export default function NewsletterSignup() {
   };
 
   return (
-    <section className="bg-forest py-16 lg:py-24">
+    <section id={sectionId} className="bg-forest py-16 lg:py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           {/* Icon */}
@@ -58,6 +75,7 @@ export default function NewsletterSignup() {
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -69,28 +87,29 @@ export default function NewsletterSignup() {
           </div>
 
           <h2 className="text-3xl font-bold text-cream sm:text-4xl font-heading">
-            Get our newsletter
+            {isLaunch ? 'Tell me when orders open' : 'Get our newsletter'}
           </h2>
           <p className="mt-4 text-lg text-parchment/80">
-            Early word on new drops, notes from the workbench, and where to find us at market —
-            straight to your inbox.
+            {isLaunch
+              ? 'Leave your email and we’ll send one email when online orders open. No ongoing newsletter.'
+              : 'Early word on new drops, notes from the workbench, and where to find us at market — straight to your inbox.'}
           </p>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="mt-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:gap-0">
-              <label htmlFor="newsletter-email" className="sr-only">
+              <label htmlFor={inputId} className="sr-only">
                 Email address
               </label>
               <input
-                id="newsletter-email"
+                id={inputId}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
                 disabled={status === 'loading' || status === 'success'}
                 className="flex-1 px-5 py-4 text-ink-brown bg-parchment rounded-lg sm:rounded-r-none focus:outline-none focus:ring-2 focus:ring-gold disabled:opacity-50"
-                aria-describedby={message ? 'newsletter-message' : undefined}
+                aria-describedby={message ? messageId : undefined}
               />
               <Button
                 type="submit"
@@ -105,6 +124,7 @@ export default function NewsletterSignup() {
                       xmlns="http://www.w3.org/2000/svg"
                       fill="none"
                       viewBox="0 0 24 24"
+                      aria-hidden="true"
                     >
                       <circle
                         className="opacity-25"
@@ -120,19 +140,21 @@ export default function NewsletterSignup() {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                       />
                     </svg>
-                    Subscribing...
+                    {isLaunch ? 'Saving...' : 'Subscribing...'}
                   </>
                 ) : status === 'success' ? (
                   <>
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                       <path
                         fillRule="evenodd"
                         d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
                         clipRule="evenodd"
                       />
                     </svg>
-                    Subscribed!
+                    {isLaunch ? 'Saved!' : 'Subscribed!'}
                   </>
+                ) : isLaunch ? (
+                  'Notify me'
                 ) : (
                   'Subscribe'
                 )}
@@ -142,7 +164,7 @@ export default function NewsletterSignup() {
             {/* Status Message */}
             {message && (
               <p
-                id="newsletter-message"
+                id={messageId}
                 className={`mt-4 text-sm ${
                   status === 'success' ? 'text-gold' : 'text-dusty-rose'
                 }`}
@@ -154,7 +176,9 @@ export default function NewsletterSignup() {
           </form>
 
           <p className="mt-4 text-sm text-parchment/70">
-            We respect your privacy. Unsubscribe at any time.
+            {isLaunch
+              ? "One email when orders open. We won't add you to a mailing list."
+              : 'We respect your privacy. Unsubscribe at any time.'}
           </p>
         </div>
       </div>
