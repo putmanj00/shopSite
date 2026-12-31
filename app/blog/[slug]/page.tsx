@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { jsonLd } from '@/lib/structured-data';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Metadata } from 'next';
@@ -79,7 +80,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <div className="bg-parchment min-h-screen pb-16">
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLd(articleSchema) }}
             />
 
             <div className="relative h-[60vh] min-h-[400px] w-full bg-woods-bg">

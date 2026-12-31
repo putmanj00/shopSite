@@ -115,6 +115,18 @@ export function entryNoFromMetafields(
  * are treated as small-run — the conservative default (keeps pickers + the
  * "returns to the field" language rather than wrongly locking a piece as unique).
  */
+/**
+ * A sold one-of-a-kind piece: every variant gone. Its price is hidden on the
+ * page (and so must be absent from metadata and JSON-LD); a sold-out small run
+ * keeps its price because it can come back.
+ */
+export function isSoldOneOfOne(product: ShopifyProduct): boolean {
+  return (
+    isOneOfOne(parseEntry(product)) &&
+    product.variants.edges.every(({ node }) => !node.availableForSale)
+  );
+}
+
 export function isOneOfOne(entry: ProductEntry): boolean {
   return entry.edition === 'one_of_one';
 }

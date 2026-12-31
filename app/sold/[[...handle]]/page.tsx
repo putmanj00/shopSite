@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { listingSeo } from '@/lib/collection-seo';
 import type { Metadata } from 'next';
 import {
   getCollectionByHandle,
@@ -12,7 +13,7 @@ import { trimCollectionForGrid } from '@/lib/product-card-data';
 import CollectionContent from '@/components/collection-content';
 import ProductCardSkeleton from '@/components/product-card-skeleton';
 import type { ShopifyCollection } from '@/types/shopify';
-import { buildBreadcrumbList, SITE_URL } from '@/lib/structured-data';
+import { buildBreadcrumbList, jsonLd, SITE_URL } from '@/lib/structured-data';
 
 /**
  * Sold pieces: everything that has sold, kept out of the shop grids so those
@@ -58,8 +59,9 @@ async function loadSource(handle: string | null): Promise<ShopifyCollection | nu
   return getCollectionByHandle(handle, { first: 250 });
 }
 
-export async function generateMetadata({ params }: SoldPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: SoldPageProps): Promise<Metadata> {
   const handle = parseHandle((await params).handle);
+  const query = await searchParams;
   if (handle === undefined) return { title: 'Not found' };
   let title = 'Sold pieces';
   if (handle) {
@@ -71,10 +73,12 @@ export async function generateMetadata({ params }: SoldPageProps): Promise<Metad
     }
   }
   const path = handle ? `/sold/${handle}` : '/sold';
+  const seo = listingSeo(path, query);
   return {
-    title,
+    title: seo.page > 1 ? `${title} – Page ${seo.page}` : title,
     description: 'Pieces that have sold. Each one was made once.',
-    alternates: { canonical: path },
+    alternates: { canonical: seo.canonical },
+    ...(seo.noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -112,7 +116,7 @@ export default async function SoldPage({ params, searchParams }: SoldPageProps) 
     <div className="min-h-screen bg-parchment">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbData) }}
       />
       <section className="bg-parchment pt-6 pb-4 sm:pt-12 sm:pb-8 text-center">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

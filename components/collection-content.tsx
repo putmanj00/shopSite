@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import ProductCard from '@/components/product-card';
@@ -15,6 +16,7 @@ import {
   availableFilterConfig,
   getCategoryFilters,
   hasCategoryFilters,
+  collectionPageHref,
   nextCollectionQuery,
   productMatchesFilters,
 } from '@/lib/category-filters';
@@ -366,15 +368,18 @@ export default function CollectionContent({
     }
   }, [filteredProducts.length, hasActiveFilters]);
 
-  // Handle page change with keyboard support
-  const handlePageChange = useCallback(
+  // Pagination renders real links (crawlable); a click still announces the
+  // page and scrolls to the grid like before.
+  const pageHref = useCallback(
+    (page: number) => collectionPageHref(pathname, urlSearchParams.toString(), page),
+    [pathname, urlSearchParams]
+  );
+  const handlePageClick = useCallback(
     (page: number) => {
-      updateSearchParams({ page: String(page) });
       announceChange(`Page ${page} of ${totalPages}`);
-      // Scroll to top of product grid
       document.getElementById('product-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
-    [updateSearchParams, totalPages, announceChange]
+    [totalPages, announceChange]
   );
 
   // Nothing listed yet: skip search, filters and sort, and point at what is in the shop.
@@ -615,14 +620,23 @@ export default function CollectionContent({
                   className="mt-8 flex items-center justify-center gap-2"
                   aria-label="Pagination"
                 >
-                  <button
-                    onClick={() => handlePageChange(currentPage - 1)}
-                    disabled={currentPage === 1}
-                    className="px-4 min-h-11 border border-gold/30 rounded-lg hover:bg-cream disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 text-ink-brown"
-                    aria-label="Go to previous page"
-                  >
-                    Previous
-                  </button>
+                  {/* Real links (not buttons) so crawlers can follow every page. */}
+                  {currentPage > 1 ? (
+                    <Link
+                      href={pageHref(currentPage - 1)}
+                      onClick={() => handlePageClick(currentPage - 1)}
+                      scroll={false}
+                      rel="prev"
+                      className="px-4 min-h-11 inline-flex items-center border border-gold/30 rounded-lg hover:bg-cream transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 text-ink-brown"
+                      aria-label="Go to previous page"
+                    >
+                      Previous
+                    </Link>
+                  ) : (
+                    <span className="px-4 min-h-11 inline-flex items-center border border-gold/30 rounded-lg hover:bg-cream transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 text-ink-brown opacity-50 cursor-not-allowed" aria-disabled="true">
+                      Previous
+                    </span>
+                  )}
 
                   <div className="flex items-center gap-1" role="group" aria-label="Page numbers">
                     {Array.from({ length: totalPages }, (_, i) => i + 1)
@@ -646,9 +660,11 @@ export default function CollectionContent({
                                 ...
                               </span>
                             )}
-                            <button
-                              onClick={() => handlePageChange(page)}
-                              className={`min-w-11 min-h-11 px-3 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 ${page === currentPage
+                            <Link
+                              href={pageHref(page)}
+                              onClick={() => handlePageClick(page)}
+                              scroll={false}
+                              className={`min-w-11 min-h-11 px-3 inline-flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 ${page === currentPage
                                   ? 'bg-primary-600 text-white'
                                   : 'border border-gold/30 hover:bg-cream text-ink-brown'
                                 }`}
@@ -656,20 +672,28 @@ export default function CollectionContent({
                               aria-current={page === currentPage ? 'page' : undefined}
                             >
                               {page}
-                            </button>
+                            </Link>
                           </div>
                         );
                       })}
                   </div>
 
-                  <button
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage === totalPages}
-                    className="px-4 min-h-11 border border-gold/30 rounded-lg hover:bg-cream disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 text-ink-brown"
-                    aria-label="Go to next page"
-                  >
-                    Next
-                  </button>
+                  {currentPage < totalPages ? (
+                    <Link
+                      href={pageHref(currentPage + 1)}
+                      onClick={() => handlePageClick(currentPage + 1)}
+                      scroll={false}
+                      rel="next"
+                      className="px-4 min-h-11 inline-flex items-center border border-gold/30 rounded-lg hover:bg-cream transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 text-ink-brown"
+                      aria-label="Go to next page"
+                    >
+                      Next
+                    </Link>
+                  ) : (
+                    <span className="px-4 min-h-11 inline-flex items-center border border-gold/30 rounded-lg hover:bg-cream transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 text-ink-brown opacity-50 cursor-not-allowed" aria-disabled="true">
+                      Next
+                    </span>
+                  )}
                 </nav>
               )}
             </>

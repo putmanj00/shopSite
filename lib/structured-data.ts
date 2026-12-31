@@ -1,5 +1,13 @@
 export const SITE_URL = 'https://www.wildenflower.com';
 
+/**
+ * Serialize JSON-LD for a <script> tag. Escapes `<` so text from Shopify
+ * (titles, descriptions) can never close the script element early.
+ */
+export function jsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
 export const DEFAULT_OG_IMAGE = {
   url: '/assets/images/logo/logo-OG.png',
   width: 1200,
@@ -122,7 +130,6 @@ export const onlineStoreSchema = {
     height: DEFAULT_OG_IMAGE.height,
   },
   areaServed: 'Northern Kentucky',
-  priceRange: '$$',
   sameAs: ['https://instagram.com/wildenflower/'],
   // Matches /shipping-returns: all sales final for change of mind (damaged,
   // wrong or lost items are refunded, which is not a "return").
@@ -160,7 +167,8 @@ interface ProductSchemaInput {
 export function buildProductSchema(
   product: ProductSchemaInput,
   availability: string | undefined,
-  baseUrl: string = SITE_URL
+  baseUrl: string = SITE_URL,
+  options: { sold?: boolean } = {}
 ) {
   const origin = baseUrl.replace(/\/$/, '');
   const low = product.priceRange.minVariantPrice;
@@ -195,7 +203,8 @@ export function buildProductSchema(
     image: product.images.edges.map((edge) => edge.node.url),
     ...(sku ? { sku } : {}),
     brand: { '@type': 'Brand', name: product.vendor || 'Wildenflower' },
-    offers,
+    // A sold one-of-a-kind shows no price on the page, so it gets no offer.
+    ...(options.sold ? {} : { offers }),
     ...(product.tags.length > 0 && { keywords: product.tags.join(', ') }),
   };
 }

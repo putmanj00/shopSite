@@ -75,8 +75,9 @@ async function* gridPages(page: Page, path: string) {
     const grid = page.getByRole('list', { name: 'Products' });
     await expect(grid.getByRole('listitem').first()).toBeVisible();
     yield grid;
-    const next = page.getByRole('button', { name: 'Go to next page' });
-    if (!(await next.isVisible()) || (await next.isDisabled())) return;
+    // Pager is real links; on the last page "Next" is a plain disabled span.
+    const next = page.getByRole('link', { name: 'Go to next page' });
+    if (!(await next.isVisible())) return;
   }
 }
 

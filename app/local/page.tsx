@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { BotanicalHeader } from '@/components/ui/botanical-header';
-import { DEFAULT_OG_IMAGE, onlineStoreSchema } from '@/lib/structured-data';
+import { DEFAULT_OG_IMAGE, jsonLd, onlineStoreSchema } from '@/lib/structured-data';
 import { getStockedCollectionHandles } from '@/lib/shopify-helpers';
 import { filterStockedByHandle } from '@/lib/collection-visibility';
 
@@ -34,7 +34,7 @@ export default async function LocalPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(onlineStoreSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(onlineStoreSchema) }}
       />
 
       <BotanicalHeader variant="small" />

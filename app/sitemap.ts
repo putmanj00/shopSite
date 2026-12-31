@@ -5,6 +5,7 @@ import { getCollectionsWithStock } from '@/lib/shopify-helpers';
 import { filterSitemapCollectionHandles } from '@/lib/collection-visibility';
 import { hasPublishedBlogPosts } from '@/lib/blog';
 import { blogPosts } from '@/data/blog-posts';
+import { LEGAL_LAST_UPDATED } from '@/lib/legal-dates';
 
 export const revalidate = 3600; // Cache sitemap for 1 hour — avoids Shopify API rate limit pressure
 
@@ -16,6 +17,7 @@ interface ProductsForSitemapResponse {
         updatedAt: string;
       };
     }>;
+    pageInfo?: { hasNextPage: boolean; endCursor: string | null };
   };
 }
 
@@ -31,23 +33,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const showBlog = hasPublishedBlogPosts();
 
   // Products — use real Shopify updatedAt
-  let productRoutes: MetadataRoute.Sitemap = [];
-  let latestProductUpdate: Date | undefined;
-  try {
-    const data = await shopifyFetch<ProductsForSitemapResponse>({
+  // Page through the whole catalog (Storefront caps a page at 250). A failed
+  // fetch throws so revalidation keeps the last good sitemap instead of
+  // publishing one with no products.
+  const nodes: ProductsForSitemapResponse['products']['edges'][number]['node'][] = [];
+  let after: string | null = null;
+  for (let pageNo = 0; pageNo < 40; pageNo++) {
+    const data: ProductsForSitemapResponse = await shopifyFetch<ProductsForSitemapResponse>({
       query: GET_PRODUCTS_FOR_SITEMAP,
-      variables: { first: 250 },
+      variables: { first: 250, after },
     });
-    productRoutes = data.products.edges.map(({ node }) => ({
-      url: `${baseUrl}/products/${node.handle}`,
-      lastModified: new Date(node.updatedAt),
-      changeFrequency: 'daily' as const,
-      priority: 0.8,
-    }));
-    latestProductUpdate = latestDate(productRoutes.map((r) => r.lastModified));
-  } catch (error) {
-    console.error('Sitemap: failed to fetch products', error);
+    nodes.push(...data.products.edges.map(({ node }) => node));
+    if (!data.products.pageInfo?.hasNextPage) break;
+    after = data.products.pageInfo.endCursor;
   }
+  const productRoutes: MetadataRoute.Sitemap = [...new Map(nodes.map((n) => [n.handle, n])).values()].map((node) => ({
+    url: `${baseUrl}/products/${node.handle}`,
+    lastModified: new Date(node.updatedAt),
+    changeFrequency: 'daily' as const,
+    priority: 0.8,
+  }));
+  const latestProductUpdate = latestDate(productRoutes.map((r) => r.lastModified));
 
   // lastmod must be honest: crawlers stop trusting it sitewide when it moves
   // without a real change. Catalog pages change when a product changes, so they
@@ -72,14 +78,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/shipping-returns`, changeFrequency: 'monthly', priority: 0.3 },
   ];
 
-  // Legal pages — rarely change
-  const legalRoutes: MetadataRoute.Sitemap = [
-    'privacy-policy',
-    'terms-of-service',
-    'refund-policy',
-  ].map((slug) => ({
+  // Legal pages: the real "Last updated" date in each content/legal/*.mdx
+  // (scripts/ai-search-seo.test.ts keeps these in step).
+  const legalRoutes: MetadataRoute.Sitemap = Object.entries(LEGAL_LAST_UPDATED).map(([slug, date]) => ({
     url: `${baseUrl}/legal/${slug}`,
-    lastModified: new Date('2026-02-27'),
+    lastModified: new Date(date),
     changeFrequency: 'yearly' as const,
     priority: 0.3,
   }));
