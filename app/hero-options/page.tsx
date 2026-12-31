@@ -36,10 +36,11 @@ export default function HeroOptionsPage() {
           Home hero options and illustration reuse
         </h1>
         <p className="mt-3 max-w-2xl text-base sm:text-lg text-ink-brown">
-          Compare four product-photo hero layouts on the home page, plus four places the
-          current mushroom-and-fern hero illustration can move if a photo takes its spot.
-          This page and the <code className="text-sm text-forest">?hero=</code> links are
-          disabled in production.
+          Option B (three-photo row) is now the default home hero in all environments, and
+          the previous illustrated &ldquo;Current hero&rdquo; now lives on the About page.
+          Use the links below to preview alternate layouts on preview builds. This page and
+          the <code className="text-sm text-forest">?hero=</code> links are disabled in
+          production.
         </p>
       </section>
 
@@ -77,10 +78,11 @@ export default function HeroOptionsPage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
           <h2 className="text-3xl sm:text-4xl text-forest font-heading">
-            Reuse spots for the current hero illustration
+            Reuse spots for the botanical hero illustration
           </h2>
           <p className="mt-2 max-w-2xl text-base text-ink-brown">
-            Live mockups only — none of these are wired into the real pages yet.
+            Spot 1 is now live on the About page. Spots 2–4 remain preview mockups only and
+            are not wired into live pages.
           </p>
         </div>
 
@@ -89,10 +91,10 @@ export default function HeroOptionsPage() {
           <div>
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="font-heading text-2xl text-forest">
-                1. Our Story page header banner
+                1. About page header banner (live on /about)
               </h3>
               <span className="text-sm text-neutral-600">
-                Component: HeroArtStoryBanner (not wired into /about yet)
+                Component: HeroArtStoryBanner (wired into /about via AboutHero)
               </span>
             </div>
             <div className="overflow-hidden rounded-sm border border-gold/50">

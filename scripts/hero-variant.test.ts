@@ -1,7 +1,9 @@
 /**
- * Guard for home hero product-photo preview options (lib/hero-variant.ts).
- * Verifies production safety (VERCEL_ENV === 'production' always returns 'current'
- * and blocks /hero-options) plus deterministic product photo selection by type.
+ * Guard for home hero product-photo default and preview options (lib/hero-variant.ts).
+ * Verifies production safety (VERCEL_ENV === 'production' always returns 'b'
+ * and blocks /hero-options), preview overrides (?hero=a|c|d|current),
+ * deterministic product photo selection by type, About hero wiring, and
+ * Terms of Service copy.
  * Run: npm run test:hero-variant
  */
 import assert from 'node:assert/strict';
@@ -49,41 +51,49 @@ function makeProduct(
   };
 }
 
-// 1. Production always ignores the ?hero param and disables preview.
+// 1. Production always ignores the ?hero param, returns 'b', and disables preview.
 assert.equal(isHeroPreviewEnabled('production'), false);
 assert.equal(isHeroPreviewEnabled('preview'), true);
 assert.equal(isHeroPreviewEnabled('development'), true);
 assert.equal(isHeroPreviewEnabled(undefined), true);
 
-for (const raw of ['a', 'b', 'c', 'd', 'A', ['b'], undefined, '']) {
+for (const raw of ['a', 'b', 'c', 'd', 'current', 'A', ['c'], undefined, '', 'z']) {
   assert.equal(
     parseHeroVariant(raw, 'production'),
-    'current',
-    `production must ignore param ${JSON.stringify(raw)}`
+    'b',
+    `production must ignore param ${JSON.stringify(raw)} and return 'b'`
   );
 }
 
-// 2. Preview / dev / local accepts a|b|c|d (trimmed, case-insensitive, array-safe).
+// 2. Preview / dev / local accepts a|b|c|d|current (trimmed, case-insensitive, array-safe)
+//    and defaults missing or unknown values to 'b'.
 for (const env of ['preview', 'development', undefined]) {
   assert.equal(parseHeroVariant('a', env), 'a');
   assert.equal(parseHeroVariant('b', env), 'b');
   assert.equal(parseHeroVariant('c', env), 'c');
   assert.equal(parseHeroVariant('d', env), 'd');
+  assert.equal(parseHeroVariant('current', env), 'current');
+  assert.equal(parseHeroVariant(' CURRENT ', env), 'current');
   assert.equal(parseHeroVariant(' B ', env), 'b');
   assert.equal(parseHeroVariant(['c', 'a'], env), 'c');
-  assert.equal(parseHeroVariant(undefined, env), 'current');
-  assert.equal(parseHeroVariant(null, env), 'current');
-  assert.equal(parseHeroVariant('', env), 'current');
-  assert.equal(parseHeroVariant('current', env), 'current');
-  assert.equal(parseHeroVariant('z', env), 'current');
-  assert.equal(parseHeroVariant('abc', env), 'current');
+  assert.equal(parseHeroVariant(undefined, env), 'b');
+  assert.equal(parseHeroVariant(null, env), 'b');
+  assert.equal(parseHeroVariant('', env), 'b');
+  assert.equal(parseHeroVariant('z', env), 'b');
+  assert.equal(parseHeroVariant('abc', env), 'b');
 }
 
-// 3. Variant metadata covers current + a..d.
+// 3. Variant metadata covers current + a..d, with B as '/' default and current at '/?hero=current'.
 assert.deepEqual(
   HERO_VARIANT_OPTIONS.map((o) => o.id),
   ['current', 'a', 'b', 'c', 'd']
 );
+const optionB = HERO_VARIANT_OPTIONS.find((o) => o.id === 'b');
+const optionCurrent = HERO_VARIANT_OPTIONS.find((o) => o.id === 'current');
+assert.equal(optionB?.href, '/');
+assert.match(optionB?.summary ?? '', /default/i);
+assert.equal(optionCurrent?.href, '/?hero=current');
+assert.match(optionCurrent?.summary ?? '', /about/i);
 
 // 4. Sold, imageless, and test items are excluded; empty input falls back cleanly.
 const unusableOnly: HeroProductCandidate[] = [
@@ -248,14 +258,40 @@ assert.deepEqual(
   ['tie-dye-tee-adult-small-01', 'onesie-first', 'bracelet-second']
 );
 
-// 6. Static wiring guards: prod safety on app/page.tsx and app/hero-options/page.tsx.
+// 6. Static wiring guards: prod safety on app/page.tsx and app/hero-options/page.tsx,
+//    About hero migration, and Terms of Service copy.
 const homePage = readFileSync('app/page.tsx', 'utf8');
 assert.match(homePage, /parseHeroVariant/, 'home page must parse ?hero via parseHeroVariant');
 assert.match(homePage, /VERCEL_ENV/, 'home page must pass VERCEL_ENV into hero variant gate');
+assert.match(homePage, /<EnhancedHero/, 'home page must fall back to EnhancedHero if photo pool is empty or errors');
 
 const optionsPage = readFileSync('app/hero-options/page.tsx', 'utf8');
 assert.match(optionsPage, /notFound\(\)/, '/hero-options must call notFound() in production');
 assert.match(optionsPage, /VERCEL_ENV/, '/hero-options must check VERCEL_ENV');
 assert.match(optionsPage, /index:\s*false/, '/hero-options must set robots noindex');
 
-console.log('PASS — hero-variant prod guard, type selection, and fallback checks');
+const aboutHero = readFileSync('components/about/about-hero.tsx', 'utf8');
+assert.match(aboutHero, /HeroArtStoryBanner/, 'AboutHero must build from HeroArtStoryBanner');
+assert.match(aboutHero, /headingLevel="h1"/, 'AboutHero must render an h1');
+assert.match(aboutHero, /What we make/, 'AboutHero must keep heading "What we make"');
+assert.match(
+  aboutHero,
+  /We hand-dye every shirt in Northern Kentucky and pick each stone piece ourselves\./,
+  'AboutHero must use the updated description'
+);
+assert.doesNotMatch(
+  aboutHero,
+  /cut and tool every leather piece|botanical-header-large-about/,
+  'AboutHero must not retain the old false sentence or old backdrop'
+);
+
+const terms = readFileSync('content/legal/terms-of-service.mdx', 'utf8');
+assert.doesNotMatch(terms, /Lisa Frank/i, 'terms-of-service must not reference Lisa Frank');
+assert.match(
+  terms,
+  /Original designs and artwork created by Wildenflower are our intellectual property\. You're welcome to admire, wear, and gift them — not to reproduce or resell them\./,
+  'terms-of-service must contain the updated IP sentence'
+);
+assert.match(terms, /Last updated: December 31, 2026/, 'terms-of-service must carry the updated date');
+
+console.log('PASS — hero-variant prod guard, type selection, fallback, About hero, and Terms checks');

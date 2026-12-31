@@ -162,14 +162,14 @@ function HeroVariantB({
         {/* Top fern border */}
         <div
           aria-hidden="true"
-          className="relative h-7 sm:h-10 w-full max-w-[1170px] mx-auto mb-3 sm:mb-5"
+          className="relative h-7 sm:h-[31px] w-full max-w-[388px] mx-auto mb-3 sm:mb-5"
         >
           <Image
             src={FERN_SPIRAL_ART}
             alt=""
             fill
             className="object-contain"
-            sizes="(max-width: 1170px) 100vw, 1170px"
+            sizes="390px"
           />
         </div>
 
@@ -233,14 +233,14 @@ function HeroVariantB({
         {/* Bottom fern border */}
         <div
           aria-hidden="true"
-          className="relative h-8 sm:h-11 w-full max-w-[1170px] mx-auto mt-6 sm:mt-8"
+          className="relative h-7 sm:h-[31px] w-full max-w-[388px] mx-auto mt-6 sm:mt-8"
         >
           <Image
             src={FERN_MUSHROOM_ART}
             alt=""
             fill
             className="object-contain"
-            sizes="(max-width: 1170px) 100vw, 1170px"
+            sizes="390px"
           />
         </div>
       </div>

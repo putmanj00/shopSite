@@ -5,10 +5,17 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
     await page.goto('/');
   });
 
-  test('hero heading is visible', async ({ page }) => {
-    await expect(
-      page.getByRole('heading', { name: /Handmade tie-dye, leather, jewelry and more from Northern Kentucky\./i, level: 1 })
-    ).toBeVisible();
+  test('hero heading and photo row are visible', async ({ page }) => {
+    const heroHeading = page.getByRole('heading', {
+      name: /Hand-dyed tie-dye and stone jewelry from Northern Kentucky\./i,
+      level: 1,
+    });
+    await expect(heroHeading).toBeVisible();
+    const heroSection = page.locator('section', { has: heroHeading });
+    const heroProducts = heroSection.locator('ul li a[href^="/products/"]');
+    const count = await heroProducts.count();
+    expect(count).toBeGreaterThanOrEqual(1);
+    expect(count).toBeLessThanOrEqual(3);
   });
 
   test('main navigation is visible', async ({ page }) => {
@@ -102,5 +109,31 @@ test.describe('Refund policy page', { tag: '@smoke' }, () => {
     await expect(main.getByText(/we'll email you a prepaid label/)).toBeVisible();
     await expect(main.getByText(/Once it has shipped, it can't be cancelled/)).toBeVisible();
     await expect(main.getByText(/don't offer refunds/i)).toHaveCount(0);
+  });
+});
+
+test.describe('About page', { tag: '@smoke' }, () => {
+  test('renders h1, updated intro sentence, and botanical hero illustration', async ({ page }) => {
+    await page.goto('/about');
+    const main = page.locator('main');
+    await expect(main.getByRole('heading', { name: 'What we make', level: 1 })).toBeVisible();
+    await expect(
+      main.getByText('We hand-dye every shirt in Northern Kentucky and pick each stone piece ourselves.')
+    ).toBeVisible();
+    await expect(main.getByText(/cut and tool every leather piece/i)).toHaveCount(0);
+  });
+});
+
+test.describe('Terms of Service page', { tag: '@smoke' }, () => {
+  test('has no Lisa Frank reference and shows updated IP wording', async ({ page }) => {
+    await page.goto('/legal/terms-of-service');
+    const main = page.locator('main');
+    await expect(main.getByText(/Lisa Frank/i)).toHaveCount(0);
+    await expect(
+      main.getByText(
+        "Original designs and artwork created by Wildenflower are our intellectual property. You're welcome to admire, wear, and gift them — not to reproduce or resell them."
+      )
+    ).toBeVisible();
+    await expect(main.getByText(/Last updated: December 31, 2026/)).toBeVisible();
   });
 });

@@ -48,7 +48,7 @@ function FeaturedProductsSkeleton() {
 }
 
 
-// Targeted parallel Storefront pools so preview hero variants reliably see
+// Targeted parallel Storefront pools so the home hero reliably sees
 // in-stock adult tees, kids/long-sleeve pieces, and jewelry even when the
 // store has 150+ products and best-selling order skews toward one type.
 const HERO_POOL_QUERIES: ReadonlyArray<{ query: string; first: number }> = [
@@ -73,7 +73,7 @@ async function getHeroProductPool(): Promise<ShopifyProduct[]> {
     if (result.status === 'fulfilled') {
       pools.push(result.value.products.edges.map((edge) => edge.node));
     } else {
-      console.error('Error loading hero preview pool slice:', result.reason);
+      console.error('Error loading hero pool slice:', result.reason);
     }
   }
   return mergeHeroProductPools(pools).filter(
@@ -96,8 +96,8 @@ export default async function Home({ searchParams }: HomePageProps) {
         { label: 'Tell me when orders open', href: '#launch-notify', variant: 'secondary' },
       ];
 
-  // Never read searchParams in production so prod always renders the current
-  // hero and keeps static/ISR behavior unchanged.
+  // Never read searchParams in production so prod always renders Option B
+  // and keeps static/ISR behavior unchanged.
   const rawHeroParam =
     isHeroPreviewEnabled(process.env.VERCEL_ENV) && searchParams
       ? (await searchParams).hero
@@ -110,7 +110,7 @@ export default async function Home({ searchParams }: HomePageProps) {
       const pool = await getHeroProductPool();
       heroProducts = pickHeroProducts(pool, heroVariant);
     } catch (error) {
-      console.error('Error loading hero preview products:', error);
+      console.error('Error loading hero products:', error);
     }
   }
 

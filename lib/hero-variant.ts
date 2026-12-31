@@ -37,37 +37,42 @@ export interface HeroVariantOptionMeta {
 export const HERO_VARIANT_OPTIONS: readonly HeroVariantOptionMeta[] = [
   {
     id: 'current',
-    label: 'Current hero',
-    href: '/',
-    summary: 'Botanical mushroom and fern illustration beside the headline and buttons (live default).',
+    label: 'Current hero (now on About)',
+    href: '/?hero=current',
+    summary:
+      'Previous illustrated home hero (botanical mushroom and fern art beside the headline and buttons). Now lives on the About page; also the home fallback if the photo pool is empty.',
   },
   {
     id: 'a',
     label: 'Option A — Single spotlight piece',
     href: '/?hero=a',
-    summary: 'One large photo of an in-stock shirt inside a fern border frame with the Northern Kentucky headline.',
+    summary:
+      'One large photo of an in-stock shirt inside a fern border frame with the Northern Kentucky headline.',
   },
   {
     id: 'b',
-    label: 'Option B — Three-photo row',
-    href: '/?hero=b',
-    summary: 'Three-photo row (tee, kids piece or long sleeve, jewelry) under a short headline, framed top and bottom by ferns.',
+    label: 'Option B — Three-photo row (Home default)',
+    href: '/',
+    summary:
+      'Three-photo row (tee, kids piece or long sleeve, jewelry) under a short headline, framed top and bottom by ferns. Home default in all environments.',
   },
   {
     id: 'c',
     label: 'Option C — Split panel',
     href: '/?hero=c',
-    summary: 'Current botanical illustration shrunk to one side as a framed panel, paired with a real product photo on the other.',
+    summary:
+      'Botanical hero illustration shrunk to one side as a framed panel, paired with a real product photo on the other.',
   },
   {
     id: 'd',
     label: 'Option D — Mobile-first swipe strip',
     href: '/?hero=d',
-    summary: 'Compact headline above a horizontal swipe strip of 4 to 6 in-stock pieces with names and prices over a thin fern band.',
+    summary:
+      'Compact headline above a horizontal swipe strip of 4 to 6 in-stock pieces with names and prices over a thin fern band.',
   },
 ] as const;
 
-const VALID_PRODUCT_VARIANTS = new Set<ProductHeroVariant>(['a', 'b', 'c', 'd']);
+const VALID_HERO_VARIANTS = new Set<HeroVariant>(['current', 'a', 'b', 'c', 'd']);
 
 const BRIGHT_COLOR_TAGS = new Set([
   'color:rainbow',
@@ -82,32 +87,33 @@ const BRIGHT_COLOR_TAGS = new Set([
 const KIDS_SIZE_PATTERN = /^size:(?:0-3m|3-6m|6-9m|12m|18m|24m|[2-5]t|youth-.+)$/;
 
 /**
- * Preview hero options and `/hero-options` are disabled in Vercel production so
- * merging never alters the live home page before a default is chosen.
+ * Preview hero options (`?hero=a|c|d|current`) and `/hero-options` are disabled
+ * in Vercel production so the live home page always shows Option B.
  */
 export function isHeroPreviewEnabled(vercelEnv: string | undefined): boolean {
   return vercelEnv !== 'production';
 }
 
 /**
- * Parse the `?hero=` query parameter. Always returns `'current'` in production
- * (`VERCEL_ENV === 'production'`) or for missing/unknown values.
+ * Parse the `?hero=` query parameter. Always returns `'b'` in production
+ * (`VERCEL_ENV === 'production'`) or for missing/unknown values. On preview/dev,
+ * accepts `'a' | 'b' | 'c' | 'd' | 'current'`.
  */
 export function parseHeroVariant(
   param: string | string[] | null | undefined,
   vercelEnv: string | undefined
 ): HeroVariant {
   if (!isHeroPreviewEnabled(vercelEnv)) {
-    return 'current';
+    return 'b';
   }
 
   const raw = Array.isArray(param) ? param[0] : param;
   if (typeof raw !== 'string') {
-    return 'current';
+    return 'b';
   }
 
-  const normalized = raw.trim().toLowerCase() as ProductHeroVariant;
-  return VALID_PRODUCT_VARIANTS.has(normalized) ? normalized : 'current';
+  const normalized = raw.trim().toLowerCase() as HeroVariant;
+  return VALID_HERO_VARIANTS.has(normalized) ? normalized : 'b';
 }
 
 function normalizedTags(product: Pick<HeroProductCandidate, 'tags'>): string[] {

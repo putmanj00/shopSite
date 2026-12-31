@@ -16,19 +16,24 @@ export function HeroArtStoryBanner({
   eyebrow = 'About Wildenflower',
   heading = 'What we make',
   description = 'We hand-dye every shirt in Northern Kentucky and pick each stone piece ourselves.',
+  headingLevel = 'h2',
+  priority = false,
 }: {
   eyebrow?: string;
   heading?: string;
   description?: string;
+  headingLevel?: 'h1' | 'h2';
+  priority?: boolean;
 }) {
+  const HeadingTag = headingLevel;
   return (
     <section className="bg-parchment-deep border-y border-gold/40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 grid items-center gap-8 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <span className="catalog-label text-gold-ink">{eyebrow}</span>
-          <h2 className="mt-4 text-3xl md:text-4xl lg:text-[2.6rem] text-forest leading-tight font-heading">
+          <HeadingTag className="mt-4 text-3xl md:text-4xl lg:text-[2.6rem] text-forest leading-tight font-heading">
             {heading}
-          </h2>
+          </HeadingTag>
           <p className="mt-4 text-base sm:text-lg text-ink-brown leading-relaxed max-w-xl">
             {description}
           </p>
@@ -41,6 +46,8 @@ export function HeroArtStoryBanner({
             src={CURRENT_HERO_ART}
             alt=""
             fill
+            priority={priority}
+            fetchPriority={priority ? 'high' : undefined}
             className="object-contain"
             sizes="(max-width: 1024px) 92vw, 600px"
           />
