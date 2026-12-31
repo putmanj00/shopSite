@@ -53,7 +53,7 @@ Catalog source of truth: `catalog/products.csv` (one row per product) and `catal
 | Onesie | Tie-Dye Onesie No. 13 · 12 Months | `tie-dye-onesie-12-months-13` | $20 | see profile |
 | Youth tee (new) | Tie-Dye Tee No. 01 · Youth Small | `tie-dye-tee-youth-small-01` | James sets | James sets |
 | Toddler tee (new) | Tie-Dye Tee No. 01 · Toddler 2T | `tie-dye-tee-toddler-2t-01` | James sets | James sets |
-| Dress (new) | Tie-Dye Dress No. 01 · Medium / · Age 4 | `tie-dye-dress-medium-01`, `tie-dye-dress-age-4-01` | James sets | James sets |
+| Dress (new) | Tie-Dye Dress No. 01 · Medium / · Age 4 | `tie-dye-dress-medium-01`, `tie-dye-dress-age-4-01` | $50 adult, $35 kids (James, Dec 30, "for now") | James sets |
 | Tapestry (new) | Tie-Dye Tapestry No. 01 | `tie-dye-tapestry-01` | James sets | James sets |
 | Hoodie (coming) | Tie-Dye Hoodie No. 01 · Adult Large | `tie-dye-hoodie-adult-large-01` | James sets | James sets |
 
@@ -95,7 +95,7 @@ On the site, the Tie-Dye size filter shows four grids: Adult, Youth, Toddler, Ba
 
 Dresses (James, Dec 30: "Put the rayon under dresses, and we can treat it similar to children tees"): every dress, rayon or not, is `garment:dress` and is listed from the `RAYON DRESSES` folder with one size folder per size, like the kids' tees. Titles say "Tie-Dye Dress", not "Rayon", because not every dress blank is rayon. Sizes from the supplier sheet "Peaceful People Orders": adult Small to XL plus 1X (Willow's White Rayon Dress, Maya's Premium White Dress, White Sarong Tank Dress, White Convertible Dress/Skirt); Girl's White Tank Fairy Sarong Dress by age 4, 6, 8, 10, 12. Tapestries (Premium White Tapestries with Loops) come 60" x 34", 72" x 40" and 82" x 44"; the tool does not yet tag tapestry sizes, so add the size to the description by hand.
 
-Not settled yet (ask James): prices and packed weights for youth tees, toddler tees, dresses, tapestries and hoodies; whether tapestry sizes should be a filter; the hoodie Drive folder name (the tool accepts `HOODIES`, `ADULT HOODIES`, `YOUTH HOODIES`). The same supplier sheet has White Drawstring Pants (S-L), White Butterfly Poncho Top (S-XL) and a White Boho Shoulder Bag: pants have a filter option (`garment:pants`) but no photo profile; the poncho top and bag have neither.
+Not settled yet (ask James): prices and packed weights for youth tees, toddler tees, tapestries and hoodies; whether tapestry sizes should be a filter; and packed weights for dresses. Hoodies go in `New/Tie-Dye/HOODIES` (James, Dec 30). The same supplier sheet has White Drawstring Pants (S-L), White Butterfly Poncho Top (S-XL) and a White Boho Shoulder Bag: pants have a filter option (`garment:pants`) but no photo profile; the poncho top and bag have neither.
 
 To add a size or garment later: add the option in `lib/category-filters.ts` (and its grid in `lib/filter-ui.ts` for a size), the profile and type folder in `scripts/photos/wf_photos.py` (`PROFILES`, `TYPE_FOLDERS`, `YOUTH_CODES`/`TODDLER_CODES`), then run `npm run test:category-filters`, `npm run test:filter-sidebar` and the photo tool tests; they fail if one side is missing a value or a size sorts wrong. Admin saved views appear on the next `npm run admin:saved-views -- --apply --confirm-store bgh9hd-rq.myshopify.com` once products carry the tags; no placeholder products.
 
