@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import {
   HERO_VARIANT_OPTIONS,
   isHeroPreviewEnabled,
+  mergeHeroProductPools,
   parseHeroVariant,
   pickHeroProducts,
   type HeroProductCandidate,
@@ -208,6 +209,43 @@ assert.ok(pickBOnlyTees.every((p) => p.availableForSale));
 assert.deepEqual(
   catalog.map((p) => p.id),
   snapshot
+);
+
+// 5b. Adult tee late in the pool still wins slot 1 for every variant (a, b, c, d),
+//     even when onesies and jewelry appear earlier in the list.
+const adultTeeLater: HeroProductCandidate[] = [
+  makeProduct('onesie-first', {
+    title: 'Rainbow Onesie',
+    tags: ['garment:onesie', 'size:6-9m', 'color:rainbow'],
+  }),
+  makeProduct('bracelet-second', {
+    title: 'Moss Agate Bracelet',
+    productType: 'Jewelry',
+    tags: ['jewelry-type:bracelet', 'stone:moss-agate'],
+  }),
+  makeProduct('tie-dye-tee-adult-small-01', {
+    title: 'Rainbow Spiral Tee — Small',
+    tags: ['garment:tee', 'size:s', 'color:rainbow'],
+    availableForSale: true,
+  }),
+];
+for (const v of ['a', 'b', 'c', 'd'] as const) {
+  const picked = pickHeroProducts(adultTeeLater, v);
+  assert.equal(
+    picked[0]?.id,
+    'tie-dye-tee-adult-small-01',
+    `variant ${v} must pick the adult tee for slot 1 when a tee is in the pool`
+  );
+}
+
+// 5c. Merging targeted pools deduplicates by id while preserving order.
+const merged = mergeHeroProductPools([
+  [adultTeeLater[2], adultTeeLater[0]],
+  [adultTeeLater[0], adultTeeLater[1]],
+]);
+assert.deepEqual(
+  merged.map((p) => p.id),
+  ['tie-dye-tee-adult-small-01', 'onesie-first', 'bracelet-second']
 );
 
 // 6. Static wiring guards: prod safety on app/page.tsx and app/hero-options/page.tsx.

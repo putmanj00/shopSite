@@ -22,7 +22,7 @@ const FERN_MUSHROOM_ART = '/assets/images/dividers/divider-fern-mushroom.png';
 const REVIEW_HEADING = 'Hand-dyed in Northern Kentucky';
 const REVIEW_SUBHEADING =
   "Find your size, then choose your swirl. We photograph each shirt so you can pick the exact one you'll get.";
-const SHORT_HEADING = 'Handmade tie-dye, leather, jewelry and more from Northern Kentucky.';
+const SHORT_HEADING = 'Hand-dyed tie-dye and stone jewelry from Northern Kentucky.';
 
 function HeroCtaRow({
   ctas,

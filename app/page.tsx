@@ -2,12 +2,15 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { onlineStoreSchema, organizationSchema } from '@/lib/structured-data';
 import { ORDERS_OPEN } from '@/lib/orders-open';
-import { getShopProducts } from '@/lib/shopify-helpers';
+import { getProducts } from '@/lib/shopify-helpers';
+import { isListedInShop, isShowableProduct } from '@/lib/product-filters';
 import {
   isHeroPreviewEnabled,
+  mergeHeroProductPools,
   parseHeroVariant,
   pickHeroProducts,
 } from '@/lib/hero-variant';
+import type { ShopifyProduct } from '@/types/shopify';
 import EnhancedHero from '@/components/homepage/enhanced-hero';
 import HeroPhotoVariant, { type HeroCTA } from '@/components/homepage/hero-photo-variants';
 import { BotanicalDivider } from '@/components/ui/botanical-divider';
@@ -45,6 +48,39 @@ function FeaturedProductsSkeleton() {
 }
 
 
+// Targeted parallel Storefront pools so preview hero variants reliably see
+// in-stock adult tees, kids/long-sleeve pieces, and jewelry even when the
+// store has 150+ products and best-selling order skews toward one type.
+const HERO_POOL_QUERIES: ReadonlyArray<{ query: string; first: number }> = [
+  { query: 'tag:"garment:tee" AND available_for_sale:true', first: 40 },
+  {
+    query:
+      '(tag:"garment:onesie" OR tag:"garment:long-sleeve" OR tag:"garment:long-sleeve-crop-top") AND available_for_sale:true',
+    first: 20,
+  },
+  { query: 'product_type:Jewelry AND available_for_sale:true', first: 20 },
+  { query: 'available_for_sale:true', first: 25 },
+];
+
+async function getHeroProductPool(): Promise<ShopifyProduct[]> {
+  const settled = await Promise.allSettled(
+    HERO_POOL_QUERIES.map(({ query, first }) =>
+      getProducts({ query, first, sortKey: 'BEST_SELLING' })
+    )
+  );
+  const pools: ShopifyProduct[][] = [];
+  for (const result of settled) {
+    if (result.status === 'fulfilled') {
+      pools.push(result.value.products.edges.map((edge) => edge.node));
+    } else {
+      console.error('Error loading hero preview pool slice:', result.reason);
+    }
+  }
+  return mergeHeroProductPools(pools).filter(
+    (product) => isListedInShop(product) && isShowableProduct(product)
+  );
+}
+
 interface HomePageProps {
   searchParams?: Promise<{ hero?: string | string[] }>;
 }
@@ -68,10 +104,10 @@ export default async function Home({ searchParams }: HomePageProps) {
       : undefined;
   const heroVariant = parseHeroVariant(rawHeroParam, process.env.VERCEL_ENV);
 
-  let heroProducts: Awaited<ReturnType<typeof getShopProducts>> = [];
+  let heroProducts: ShopifyProduct[] = [];
   if (heroVariant !== 'current') {
     try {
-      const pool = await getShopProducts({ sortKey: 'BEST_SELLING' }, 60);
+      const pool = await getHeroProductPool();
       heroProducts = pickHeroProducts(pool, heroVariant);
     } catch (error) {
       console.error('Error loading hero preview products:', error);

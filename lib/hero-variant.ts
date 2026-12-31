@@ -269,6 +269,25 @@ function backfillDistinct<T extends HeroProductCandidate>(
 }
 
 /**
+ * Merge multiple product pools (e.g. targeted Storefront tag/type queries)
+ * into a single deduplicated list by `id`, preserving first-seen order.
+ */
+export function mergeHeroProductPools<T extends { id: string }>(
+  pools: ReadonlyArray<readonly T[]>
+): T[] {
+  const seen = new Set<string>();
+  const merged: T[] = [];
+  for (const pool of pools) {
+    for (const product of pool) {
+      if (seen.has(product.id)) continue;
+      seen.add(product.id);
+      merged.push(product);
+    }
+  }
+  return merged;
+}
+
+/**
  * Pick real in-stock products for the requested hero photo variant.
  *
  * - Excludes sold items (`availableForSale !== true`), test products, and items without images.
