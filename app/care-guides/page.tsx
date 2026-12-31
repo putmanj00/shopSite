@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { PageHero } from '@/components/ui/page-hero';
-import { buildBreadcrumbList, SITE_URL } from '@/lib/structured-data';
+import { buildBreadcrumbList, jsonLd, SITE_URL } from '@/lib/structured-data';
 
 const OG_IMAGE = '/assets/images/headers/botanical-header-blog.png';
 const DESCRIPTION =
@@ -40,7 +40,7 @@ export default function CareGuidesPage() {
         <>
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema) }}
             />
             <PageHero
                 backgroundImage="/assets/images/headers/botanical-header-blog.png"

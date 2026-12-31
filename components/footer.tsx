@@ -15,6 +15,7 @@ const supportLinks = [
   { name: 'Contact Us', href: '/contact' },
   { name: 'Shipping & Returns', href: '/shipping-returns' },
   { name: 'FAQ', href: '/faq' },
+  { name: 'Care Guides', href: '/care-guides' },
 ];
 
 const legalLinks = [
