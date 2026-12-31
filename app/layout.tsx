@@ -128,6 +128,10 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  // Bing Webmaster Tools site verification (set the value Bing gives you).
+  ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+    ? { verification: { other: { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } } }
+    : {}),
   other: {
     'mobile-web-app-capable': 'yes',
     'geo.region': 'US-KY',

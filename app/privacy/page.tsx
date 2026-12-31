@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 
 export default function PrivacyPage() {
-    redirect('/legal/privacy-policy');
+    permanentRedirect('/legal/privacy-policy');
 }

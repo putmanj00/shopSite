@@ -2,18 +2,20 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { BotanicalHeader } from '@/components/ui/botanical-header';
-import { onlineStoreSchema } from '@/lib/structured-data';
+import { DEFAULT_OG_IMAGE, onlineStoreSchema } from '@/lib/structured-data';
 import { getStockedCollectionHandles } from '@/lib/shopify-helpers';
 import { filterStockedByHandle } from '@/lib/collection-visibility';
 
 export const metadata: Metadata = {
-  title: 'Visit Wildenflower | Northern Kentucky Handmade Shop',
+  title: 'Northern Kentucky Handmade Shop',
   description:
     'Handmade tie-dye, leather and jewelry from Northern Kentucky, plus crystals and ink drawings.',
+  alternates: { canonical: '/local' },
   openGraph: {
-    title: 'Visit Wildenflower | Northern Kentucky Handmade Shop',
+    title: 'Northern Kentucky Handmade Shop | Wildenflower',
     description:
       'Handmade tie-dye, leather, jewelry and more from Northern Kentucky.',
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 
@@ -83,14 +85,17 @@ export default async function LocalPage() {
               <h2 className="text-2xl font-bold font-heading text-ink-brown mb-4">
                 Find Us
               </h2>
-              {/* TODO: Update with real address, phone, and hours once confirmed */}
               <address className="not-italic text-earth space-y-2">
                 <p className="font-semibold text-forest">Wildenflower</p>
                 <p>Alexandria, Kentucky</p>
                 <p>Northern Kentucky Area</p>
               </address>
               <p className="mt-6 text-sm text-neutral-600">
-                Hours and location details coming soon. Shop online anytime at wildenflower.com.
+                We don&apos;t have a storefront. Shop online anytime, or{' '}
+                <Link href="/booth" className="underline text-forest hover:text-terracotta">
+                  find our booth at a local market
+                </Link>
+                .
               </p>
               <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
                 <Button href="/collections/all" variant="primary">

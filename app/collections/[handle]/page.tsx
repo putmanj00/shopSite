@@ -11,7 +11,7 @@ import ProductCardSkeleton from '@/components/product-card-skeleton';
 import type { Metadata } from 'next';
 import type { ShopifyCollection } from '@/types/shopify';
 import { BotanicalHeader } from '@/components/ui/botanical-header';
-import { buildBreadcrumbList, SITE_URL } from '@/lib/structured-data';
+import { buildBreadcrumbList, DEFAULT_OG_IMAGE, SITE_URL } from '@/lib/structured-data';
 import Link from 'next/link';
 import { splitBySale, isShowableProduct } from '@/lib/product-filters';
 import { trimCollectionForGrid } from '@/lib/product-card-data';
@@ -56,6 +56,7 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
       openGraph: {
         title: 'Shop all',
         description: 'Everything in the shop',
+        images: [DEFAULT_OG_IMAGE],
       },
     };
   }
@@ -82,7 +83,7 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
     openGraph: {
       title: collection.title,
       description: collection.description,
-      images: collection.image ? [{ url: collection.image.url }] : [],
+      images: collection.image ? [{ url: collection.image.url }] : [DEFAULT_OG_IMAGE],
     },
   };
 }

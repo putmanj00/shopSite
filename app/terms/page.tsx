@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 
 export default function TermsPage() {
-    redirect('/legal/terms-of-service');
+    permanentRedirect('/legal/terms-of-service');
 }

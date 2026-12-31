@@ -5,6 +5,7 @@ import { PageHero } from '@/components/ui/page-hero';
 
 export const metadata: Metadata = {
     title: 'Contact Us',
+    alternates: { canonical: '/contact' },
     description: 'Get in touch with the Wildenflower team. We\'re here to help with orders, questions, and everything in between.',
 };
 

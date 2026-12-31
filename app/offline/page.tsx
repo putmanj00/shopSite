@@ -3,6 +3,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Offline',
+  robots: { index: false, follow: false },
   description: 'You appear to be offline. Please check your internet connection.',
 };
 

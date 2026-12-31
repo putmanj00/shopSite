@@ -23,6 +23,7 @@ const VARIANT_FRAGMENT = `
   fragment VariantFragment on ProductVariant {
     id
     title
+    sku
     availableForSale
     price {
       ...MoneyFragment

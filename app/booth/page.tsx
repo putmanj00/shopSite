@@ -3,6 +3,7 @@ import FindUsInTheWild from '@/components/homepage/find-us-in-the-wild';
 
 export const metadata: Metadata = {
   title: 'Markets and events',
+  alternates: { canonical: '/booth' },
   description:
     'Where to find Wildenflower in person: the markets and fairs we bring our booth to.',
 };

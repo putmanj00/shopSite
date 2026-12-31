@@ -44,6 +44,7 @@
     "test:mobile-bottom-nav": "npx tsx scripts/mobile-bottom-nav.test.ts",
     "test:blog-visibility": "npx tsx scripts/blog-visibility.test.ts",
     "test:search-target": "npx tsx scripts/search-target.test.ts",
+    "test:ai-search-seo": "npx tsx scripts/ai-search-seo.test.ts",
     "test:product-card-data": "npx tsx scripts/product-card-data.test.ts",
     "test:signup": "npx tsx scripts/customer-signup.test.ts",
     "test:customer-wishlist": "npx tsx scripts/customer-wishlist.test.ts",

@@ -15,6 +15,7 @@ export interface ShopifyMoney {
 export interface ShopifyProductVariant {
   id: string;
   title: string;
+  sku?: string | null;
   availableForSale: boolean;
   // No quantityAvailable: the Storefront token lacks
   // unauthenticated_read_product_inventory and the queries never request it.

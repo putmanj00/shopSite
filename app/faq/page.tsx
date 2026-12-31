@@ -6,6 +6,7 @@ import { buildFaqPageSchema } from '@/lib/structured-data';
 
 export const metadata: Metadata = {
     title: 'FAQ',
+    alternates: { canonical: '/faq' },
     description: 'Everything you might want to know about Wildenflower — from our handmade products to shipping and returns.',
 };
 
