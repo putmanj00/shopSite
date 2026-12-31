@@ -224,7 +224,7 @@ class KidsAndNewGarmentsTest(TmpTree):
 
     def test_unset_price_refused(self):
         for folder, garment in [('YOUTH T-SHIRTS/YOUTH SMALL', 'youth-tee'), ('TAPESTRIES', 'tapestry'),
-                                ('RAYON DRESSES/MEDIUM', 'dress'), ('RAYON DRESSES/AGE 4', 'dress'), ('HOODIES/ADULT LARGE', 'hoodie')]:
+ ('HOODIES/ADULT LARGE', 'hoodie')]:
             with self.subTest(garment):
                 self.edited(folder)
                 with self.assertRaises(SystemExit):
@@ -246,6 +246,21 @@ class KidsAndNewGarmentsTest(TmpTree):
         self.edited('TAPESTRIES', n=2)
         wf_photos.batch('TAPESTRIES', None, 'catalog', price=60, weight_oz=12)
         self.assertEqual([r['handle'] for r in self.rows(self.prod)[1:]], ['tie-dye-tapestry-01', 'tie-dye-tapestry-02'])
+
+    def test_dress_prices_by_size_kind(self):
+        self.edited('RAYON DRESSES/MEDIUM')
+        self.edited('RAYON DRESSES/AGE 6')
+        wf_photos.catalog('RAYON DRESSES/MEDIUM', weight_oz=10, garment='dress')
+        wf_photos.catalog('RAYON DRESSES/AGE 6', weight_oz=8, garment='dress')
+        adult, kids = self.rows(self.prod)[-2:]
+        self.assertEqual((adult['handle'], adult['price']), ('tie-dye-dress-medium-01', '50'))
+        self.assertEqual((kids['handle'], kids['price']), ('tie-dye-dress-age-6-01', '35'))
+        self.edited('RAYON DRESSES/LARGE')
+        wf_photos.catalog('RAYON DRESSES/LARGE', price=45, weight_oz=10, garment='dress')
+        self.assertEqual(self.rows(self.prod)[-1]['price'], '45', '--price still wins')
+        self.edited('RAYON DRESSES/SMALL')
+        with self.assertRaises(SystemExit):  # weight still unset
+            wf_photos.catalog('RAYON DRESSES/SMALL', garment='dress')
 
     def test_type_folders_map_to_profiles(self):
         for folder, want in [('New/Tie-Dye/ADULT T-SHIRTS/ADULT LARGE', 'tee'),
