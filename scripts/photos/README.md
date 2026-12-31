@@ -35,10 +35,15 @@ one (`size:youth-s` is not `size:s`). Only youth S/M/L/XL, ages 4/6/8/10/12 and 
 run, because the site has no filter for it (add it to `lib/category-filters.ts` and `lib/filter-ui.ts` first). A size
 folder that does not fit the garment (an adult folder under `youth-tee`, a youth one under `tee`) also stops the run.
 
-Youth/toddler tees, dresses, tapestries and hoodies have **no price or weight yet**: `--stage catalog` refuses until
-`--price` and `--weight-oz` are given, and James sets those. Dress and tapestry photos have not been through the
-cut-out yet (no photos in Drive on Dec 30, 2026): check the edited sheets closely on the first batch. Tapestry
-dimensions are not in the description; add them by hand once James has measured.
+Adult tees default to $35 for S–2XL and $40 for 3XL. Youth tees default to $25 and toddler tees to $22.
+Dresses default to $50 for adults and $35 for kids. The shared dress folder cannot identify fabric, so pass
+`--price 65` for rayon dresses. For tapestries use `--price 65` for small (60" × 34"), `--price 85` for medium
+(72" × 40") or `--price 120` for large (82" × 44"). Add dimensions to the description by hand.
+An explicit price applies to the entire run. Keep each tapestry size and rayon dresses in separate runs.
+
+Ask James for the packed `--weight-oz` for youth and toddler tees, dresses, tapestries and hoodies.
+Adult and youth hoodies also require `--price` from James. Cataloging stops before writing if any required
+value is missing. Check the edited sheets closely for the first dress and tapestry batches.
 
 The profile table `PROFILES` in `wf_photos.py` sets handle, title/description wording, `garment:` tag, size kinds,
 price, weight, auto-rotate/trim. Add a garment there (and to `TYPE_FOLDERS`), not in a driver script; its `garment:`
@@ -50,7 +55,8 @@ wf-photos batch "$T" --stage raw      # pull + numbered raw sheets -> ~/wildenfl
 #   look at the raw sheets; fix bad shots in raw/<type>/<size>/overrides.csv (below)
 wf-photos batch "$T" --stage edit     # process + edited sheets
 #   look at the edited sheets; write edited/<type>/<size>/tags.csv (below)
-wf-photos batch "$T" --stage catalog --price <James's price> --weight-oz <packed oz>  # catalog/images/<handle>/ + CSV rows
+# Set PACKED_OZ to the packed weight James provides. Youth tees default to $25.
+wf-photos batch "$T" --stage catalog --weight-oz "${PACKED_OZ:?Set packed weight in ounces}"
 #   catalog:sync (below), then:
 wf-photos batch "$T" --stage upload   # copy to Drive Listed/Tie-Dye/<handle>/
 ```

@@ -131,6 +131,28 @@ class ProfileTest(TmpTree):
                     self.assertEqual(got[k], want[k], k)
                 self.assertTrue(want['tags'].startswith(got['tags']), (got['tags'], want['tags']))
 
+    def test_adult_tee_prices_and_cli_overrides(self):
+        for size, expected in [('SMALL', '35'), ('MEDIUM', '35'), ('LARGE', '35'), ('XL', '35'),
+                               ('2XL', '35'), ('3XL', '40')]:
+            with self.subTest(size):
+                folder = f'ADULT {size}'
+                self.edited(folder)
+                wf_photos.catalog(folder)
+                self.assertEqual(self.rows(self.prod)[-1]['price'], expected)
+        for size in ('SMALL', '3XL'):
+            folder = f'ADULT T-SHIRTS/ADULT {size}'
+            self.edited(folder)
+            with mock.patch.object(sys, 'argv', ['wf-photos', 'catalog', folder, '--price', '37']):
+                wf_photos.main()
+            self.assertEqual(self.rows(self.prod)[-1]['price'], '37')
+
+    def test_batch_prices_each_size_separately(self):
+        for size in ('2XL', '3XL'):
+            os.makedirs(wf_photos.raw_dir(f'ADULT T-SHIRTS/{size}'))
+            self.edited(f'ADULT T-SHIRTS/{size}')
+        wf_photos.batch('ADULT T-SHIRTS', None, 'catalog')
+        self.assertEqual([(r['sizes'], r['price']) for r in self.rows(self.prod)[1:]], [('2XL', '35'), ('3XL', '40')])
+
     def test_tee_numbers_on_and_tags_merge(self):
         self.edited('ADULT SMALL', n=2, tags=[['1', 'design:spiral|color:blue', 'a blue spiral']])
         added = wf_photos.catalog('ADULT SMALL')
@@ -222,30 +244,58 @@ class KidsAndNewGarmentsTest(TmpTree):
                 with self.assertRaises(SystemExit):
                     wf_photos.catalog(folder, price=30, weight_oz=6, garment=wf_photos.garment_for(folder, garment))
 
-    def test_unset_price_refused(self):
-        for folder, garment in [('YOUTH T-SHIRTS/YOUTH SMALL', 'youth-tee'), ('TAPESTRIES', 'tapestry'),
- ('HOODIES/ADULT LARGE', 'hoodie')]:
-            with self.subTest(garment):
-                self.edited(folder)
-                with self.assertRaises(SystemExit):
-                    wf_photos.catalog(folder, garment=garment)
-        self.assertEqual(len(self.rows(self.prod)), 1, 'nothing appended')
+    def test_kids_tee_defaults_with_packed_weight(self):
+        for folder, expected in [('YOUTH T-SHIRTS/YOUTH SMALL', '25'), ('TODDLER T-SHIRTS/2T', '22')]:
+            self.edited(folder)
+            wf_photos.catalog(folder, garment=wf_photos.garment_for(folder), weight_oz=6)
+            self.assertEqual(self.rows(self.prod)[-1]['price'], expected)
 
-    def test_batch_infers_garment_and_takes_price(self):
+    def test_missing_price_or_weight_refused_before_writes(self):
+        for folder in ('YOUTH T-SHIRTS/YOUTH SMALL', 'TODDLER T-SHIRTS/2T', 'RAYON DRESSES/MEDIUM',
+                       'TAPESTRIES', 'HOODIES/ADULT LARGE', 'YOUTH HOODIES/YOUTH SMALL'):
+            self.edited(folder)
+            garment = wf_photos.garment_for(folder)
+            cases = [({}, '--weight-oz')]
+            if garment in ('tapestry', 'hoodie', 'youth-hoodie'):
+                cases = [({}, '--price and --weight-oz'), ({'weight_oz': 6}, '--price'), ({'price': 65}, '--weight-oz')]
+            for args, missing in cases:
+                with self.subTest(folder=folder, args=args):
+                    with self.assertRaisesRegex(SystemExit, missing + '$'):
+                        wf_photos.catalog(folder, garment=garment, **args)
+                    with mock.patch.object(wf_photos, 'catalog') as catalog:
+                        with self.assertRaisesRegex(SystemExit, missing + '$'):
+                            wf_photos.batch(folder, None, 'catalog', **args)
+                        catalog.assert_not_called()
+                    self.assertFalse(os.path.exists(os.path.join(wf_photos.edit_dir(folder), 'cataloged.csv')))
+        self.assertEqual((len(self.rows(self.prod)), len(self.rows(self.alt))), (1, 1))
+        self.assertEqual(os.listdir(os.path.join(self.repo, 'catalog', 'images')), [])
+
+    def test_batch_infers_toddler_tee_price(self):
         for size in ('TODDLER 2T', 'TODDLER 4T'):
             os.makedirs(os.path.join(wf_photos.raw_dir('TODDLER T-SHIRTS'), size))
             self.edited(f'TODDLER T-SHIRTS/{size}')
-        with self.assertRaises(SystemExit):  # no price for toddler tees yet
+        with self.assertRaisesRegex(SystemExit, '--weight-oz'):
             wf_photos.batch('TODDLER T-SHIRTS', None, 'catalog')
-        wf_photos.batch('TODDLER T-SHIRTS', None, 'catalog', price=28, weight_oz=5)
+        wf_photos.batch('TODDLER T-SHIRTS', None, 'catalog', weight_oz=5)
         got = [(r['handle'], r['price'], r['tags']) for r in self.rows(self.prod)[1:]]
-        self.assertEqual(got, [('tie-dye-tee-toddler-2t-01', '28', 'garment:tee|size:2t'),
-                               ('tie-dye-tee-toddler-4t-01', '28', 'garment:tee|size:4t')])
+        self.assertEqual(got, [('tie-dye-tee-toddler-2t-01', '22', 'garment:tee|size:2t'),
+                               ('tie-dye-tee-toddler-4t-01', '22', 'garment:tee|size:4t')])
 
     def test_batch_tapestries_without_size_folders(self):
         self.edited('TAPESTRIES', n=2)
-        wf_photos.batch('TAPESTRIES', None, 'catalog', price=60, weight_oz=12)
+        wf_photos.batch('TAPESTRIES', None, 'catalog', price=65, weight_oz=12)
         self.assertEqual([r['handle'] for r in self.rows(self.prod)[1:]], ['tie-dye-tapestry-01', 'tie-dye-tapestry-02'])
+        self.assertEqual([r['price'] for r in self.rows(self.prod)[1:]], ['65', '65'])
+
+    def test_tapestry_prices_without_size_option_or_tag(self):
+        for price in ('65', '85', '120'):
+            folder = f'{price}/TAPESTRIES'
+            self.edited(folder)
+            argv = ['wf-photos', 'catalog', folder, '--price', price, '--weight-oz', '12']
+            with mock.patch.object(sys, 'argv', argv):
+                wf_photos.main()
+            r = self.rows(self.prod)[-1]
+            self.assertEqual((r['price'], r['sizes'], r['tags']), (price, '', 'garment:tapestry'))
 
     def test_dress_prices_by_size_kind(self):
         self.edited('RAYON DRESSES/MEDIUM')
@@ -256,8 +306,8 @@ class KidsAndNewGarmentsTest(TmpTree):
         self.assertEqual((adult['handle'], adult['price']), ('tie-dye-dress-medium-01', '50'))
         self.assertEqual((kids['handle'], kids['price']), ('tie-dye-dress-age-6-01', '35'))
         self.edited('RAYON DRESSES/LARGE')
-        wf_photos.catalog('RAYON DRESSES/LARGE', price=45, weight_oz=10, garment='dress')
-        self.assertEqual(self.rows(self.prod)[-1]['price'], '45', '--price still wins')
+        wf_photos.catalog('RAYON DRESSES/LARGE', price=65, weight_oz=10, garment='dress')
+        self.assertEqual(self.rows(self.prod)[-1]['price'], '65', '--price still wins')
         self.edited('RAYON DRESSES/SMALL')
         with self.assertRaises(SystemExit):  # weight still unset
             wf_photos.catalog('RAYON DRESSES/SMALL', garment='dress')
