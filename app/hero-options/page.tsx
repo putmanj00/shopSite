@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { HERO_VARIANT_OPTIONS, isHeroPreviewEnabled } from '@/lib/hero-variant';
+import { HERO_VARIANT_OPTIONS, heroOptionsAccess } from '@/lib/hero-variant';
 import {
   HeroArtEmptyState,
   HeroArtFooterBand,
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 
 export default function HeroOptionsPage() {
-  if (!isHeroPreviewEnabled(process.env.VERCEL_ENV)) {
+  if (heroOptionsAccess(process.env.VERCEL_ENV) === 'notFound') {
     notFound();
   }
 

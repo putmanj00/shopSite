@@ -76,7 +76,7 @@ function HeroVariantA({
   const minPrice = product.priceRange.minVariantPrice;
 
   return (
-    <section className="bg-parchment">
+    <section data-testid="hero-variant-a" className="bg-parchment">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 lg:py-12 grid items-center gap-6 lg:gap-12 lg:grid-cols-[5fr_6fr]">
         {/* Photo first on mobile so a real piece is immediately visible in the first screen */}
         <div className="lg:order-2 w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[480px] mx-auto">
@@ -157,7 +157,7 @@ function HeroVariantB({
   ctas: HeroCTA[];
 }) {
   return (
-    <section className="bg-parchment">
+    <section data-testid="hero-variant-b" className="bg-parchment">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-10 lg:py-10">
         {/* Top fern border */}
         <div
@@ -263,7 +263,7 @@ function HeroVariantC({
   const minPrice = product.priceRange.minVariantPrice;
 
   return (
-    <section className="bg-parchment">
+    <section data-testid="hero-variant-c" className="bg-parchment">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-10 lg:py-12 grid items-center gap-6 lg:gap-10 lg:grid-cols-12">
         {/* Product photo side — first on mobile so a real piece leads the first screen */}
         <div className="lg:col-span-6 lg:order-2 w-full max-w-[340px] sm:max-w-[420px] lg:max-w-[500px] mx-auto">
@@ -337,7 +337,7 @@ function HeroVariantD({
   ctas: HeroCTA[];
 }) {
   return (
-    <section className="bg-parchment pt-5 pb-10 lg:py-12">
+    <section data-testid="hero-variant-d" className="bg-parchment pt-5 pb-10 lg:py-12">
       {/* Compact headline */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center lg:text-left mb-4 sm:mb-6">
         <h1 className="text-3xl md:text-4xl lg:text-[2.6rem] text-forest leading-tight font-heading">

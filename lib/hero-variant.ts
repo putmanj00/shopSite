@@ -86,12 +86,22 @@ const BRIGHT_COLOR_TAGS = new Set([
 
 const KIDS_SIZE_PATTERN = /^size:(?:0-3m|3-6m|6-9m|12m|18m|24m|[2-5]t|youth-.+)$/;
 
+export type HeroOptionsAccess = 'render' | 'notFound';
+
 /**
  * Preview hero options (`?hero=a|c|d|current`) and `/hero-options` are disabled
  * in Vercel production so the live home page always shows Option B.
  */
 export function isHeroPreviewEnabled(vercelEnv: string | undefined): boolean {
   return vercelEnv !== 'production';
+}
+
+/**
+ * Route access decision for `/hero-options`. Returns `'notFound'` in Vercel
+ * production (`VERCEL_ENV === 'production'`) and `'render'` everywhere else.
+ */
+export function heroOptionsAccess(vercelEnv: string | undefined): HeroOptionsAccess {
+  return isHeroPreviewEnabled(vercelEnv) ? 'render' : 'notFound';
 }
 
 /**
@@ -320,4 +330,56 @@ export function pickHeroProducts<T extends HeroProductCandidate>(
   const trio = pickCoreTrio(mixed);
   const targetCount = variant === 'b' ? 3 : 6;
   return backfillDistinct(trio, mixed, targetCount);
+}
+
+export type HomeHeroDecision<T extends HeroProductCandidate> =
+  | { kind: 'photo'; variant: ProductHeroVariant; products: T[] }
+  | { kind: 'illustrated' };
+
+/**
+ * Choose between a product-photo hero variant and the illustrated
+ * `EnhancedHero` fallback. Returns `{ kind: 'illustrated' }` when
+ * `variant === 'current'` or when no usable in-stock products exist.
+ */
+export function resolveHomeHero<T extends HeroProductCandidate>(
+  variant: HeroVariant,
+  pool: readonly T[]
+): HomeHeroDecision<T> {
+  if (variant === 'current') {
+    return { kind: 'illustrated' };
+  }
+  const products = pickHeroProducts(pool, variant);
+  if (products.length === 0) {
+    return { kind: 'illustrated' };
+  }
+  return { kind: 'photo', variant, products };
+}
+
+/**
+ * Resolve the home hero from `?hero=`, `VERCEL_ENV`, and a product-pool loader.
+ * Never calls `loadPool` when `variant === 'current'`, and falls back to
+ * `{ kind: 'illustrated' }` when the pool is empty, unusable, or rejects.
+ */
+export async function loadHomeHero<T extends HeroProductCandidate>({
+  param,
+  vercelEnv,
+  loadPool,
+  onError,
+}: {
+  param: string | string[] | null | undefined;
+  vercelEnv: string | undefined;
+  loadPool: () => Promise<readonly T[]>;
+  onError?: (error: unknown) => void;
+}): Promise<HomeHeroDecision<T>> {
+  const variant = parseHeroVariant(param, vercelEnv);
+  if (variant === 'current') {
+    return { kind: 'illustrated' };
+  }
+  try {
+    const pool = await loadPool();
+    return resolveHomeHero(variant, pool);
+  } catch (error) {
+    onError?.(error);
+    return { kind: 'illustrated' };
+  }
 }

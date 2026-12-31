@@ -10,10 +10,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   HERO_VARIANT_OPTIONS,
+  heroOptionsAccess,
   isHeroPreviewEnabled,
+  loadHomeHero,
   mergeHeroProductPools,
   parseHeroVariant,
   pickHeroProducts,
+  resolveHomeHero,
   type HeroProductCandidate,
 } from '../lib/hero-variant';
 
@@ -51,11 +54,16 @@ function makeProduct(
   };
 }
 
-// 1. Production always ignores the ?hero param, returns 'b', and disables preview.
+// 1. Production always ignores the ?hero param, returns 'b', and blocks /hero-options.
 assert.equal(isHeroPreviewEnabled('production'), false);
 assert.equal(isHeroPreviewEnabled('preview'), true);
 assert.equal(isHeroPreviewEnabled('development'), true);
 assert.equal(isHeroPreviewEnabled(undefined), true);
+
+assert.equal(heroOptionsAccess('production'), 'notFound');
+assert.equal(heroOptionsAccess('preview'), 'render');
+assert.equal(heroOptionsAccess('development'), 'render');
+assert.equal(heroOptionsAccess(undefined), 'render');
 
 for (const raw of ['a', 'b', 'c', 'd', 'current', 'A', ['c'], undefined, '', 'z']) {
   assert.equal(
@@ -258,17 +266,95 @@ assert.deepEqual(
   ['tie-dye-tee-adult-small-01', 'onesie-first', 'bracelet-second']
 );
 
-// 6. Static wiring guards: prod safety on app/page.tsx and app/hero-options/page.tsx,
-//    About hero migration, and Terms of Service copy.
-const homePage = readFileSync('app/page.tsx', 'utf8');
-assert.match(homePage, /parseHeroVariant/, 'home page must parse ?hero via parseHeroVariant');
-assert.match(homePage, /VERCEL_ENV/, 'home page must pass VERCEL_ENV into hero variant gate');
-assert.match(homePage, /<EnhancedHero/, 'home page must fall back to EnhancedHero if photo pool is empty or errors');
+// 6. Home hero resolution & empty-pool / error fallback (executed behavior, not text grep).
+assert.deepEqual(resolveHomeHero('current', catalog), { kind: 'illustrated' });
+for (const v of ['a', 'b', 'c', 'd'] as const) {
+  assert.deepEqual(
+    resolveHomeHero(v, []),
+    { kind: 'illustrated' },
+    `empty pool must fall back to EnhancedHero for variant ${v}`
+  );
+  assert.deepEqual(
+    resolveHomeHero(v, unusableOnly),
+    { kind: 'illustrated' },
+    `unusable pool must fall back to EnhancedHero for variant ${v}`
+  );
+}
 
-const optionsPage = readFileSync('app/hero-options/page.tsx', 'utf8');
-assert.match(optionsPage, /notFound\(\)/, '/hero-options must call notFound() in production');
-assert.match(optionsPage, /VERCEL_ENV/, '/hero-options must check VERCEL_ENV');
-assert.match(optionsPage, /index:\s*false/, '/hero-options must set robots noindex');
+const resolvedB = resolveHomeHero('b', catalog);
+assert.equal(resolvedB.kind, 'photo');
+assert.equal(resolvedB.variant, 'b');
+assert.deepEqual(
+  resolvedB.products.map((p) => p.id),
+  ['bright-tee', 'baby-onesie', 'amethyst-bracelet']
+);
+
+async function runAsyncChecks() {
+  // Production ignores ?hero=current / ?hero=a and renders Option B with loaded products.
+  for (const param of ['current', 'a', 'c', 'd', undefined]) {
+    const decision = await loadHomeHero({
+      param,
+      vercelEnv: 'production',
+      loadPool: async () => catalog,
+    });
+    assert.equal(decision.kind, 'photo', `prod must render photo hero for param ${String(param)}`);
+    assert.equal(decision.variant, 'b', `prod must force variant b for param ${String(param)}`);
+    assert.equal(decision.products.length, 3);
+  }
+
+  // Production with an empty pool falls back to EnhancedHero.
+  const prodEmpty = await loadHomeHero({
+    param: undefined,
+    vercelEnv: 'production',
+    loadPool: async () => [],
+  });
+  assert.deepEqual(prodEmpty, { kind: 'illustrated' });
+
+  // Pool loader error is caught, reported, and falls back to EnhancedHero.
+  const errors: unknown[] = [];
+  const boom = new Error('storefront unavailable');
+  const prodError = await loadHomeHero({
+    param: undefined,
+    vercelEnv: 'production',
+    loadPool: async () => {
+      throw boom;
+    },
+    onError: (err) => errors.push(err),
+  });
+  assert.deepEqual(prodError, { kind: 'illustrated' });
+  assert.deepEqual(errors, [boom]);
+
+  // Preview ?hero=current selects EnhancedHero without hitting the product pool.
+  let poolCalls = 0;
+  const previewCurrent = await loadHomeHero({
+    param: 'current',
+    vercelEnv: 'preview',
+    loadPool: async () => {
+      poolCalls += 1;
+      return catalog;
+    },
+  });
+  assert.deepEqual(previewCurrent, { kind: 'illustrated' });
+  assert.equal(poolCalls, 0, 'preview ?hero=current must skip product pool fetch');
+
+  // Preview ?hero=a|c|d selects that photo variant; empty pool falls back to EnhancedHero.
+  for (const v of ['a', 'c', 'd'] as const) {
+    const previewVariant = await loadHomeHero({
+      param: v,
+      vercelEnv: 'preview',
+      loadPool: async () => catalog,
+    });
+    assert.equal(previewVariant.kind, 'photo');
+    assert.equal(previewVariant.variant, v);
+
+    const previewEmpty = await loadHomeHero({
+      param: v,
+      vercelEnv: 'preview',
+      loadPool: async () => [],
+    });
+    assert.deepEqual(previewEmpty, { kind: 'illustrated' });
+  }
+}
 
 const aboutHero = readFileSync('components/about/about-hero.tsx', 'utf8');
 assert.match(aboutHero, /HeroArtStoryBanner/, 'AboutHero must build from HeroArtStoryBanner');
@@ -294,4 +380,13 @@ assert.match(
 );
 assert.match(terms, /Last updated: December 31, 2026/, 'terms-of-service must carry the updated date');
 
-console.log('PASS — hero-variant prod guard, type selection, fallback, About hero, and Terms checks');
+runAsyncChecks()
+  .then(() => {
+    console.log(
+      'PASS — hero-variant prod guard, /hero-options access, type selection, empty/error fallback, About hero, and Terms checks'
+    );
+  })
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });

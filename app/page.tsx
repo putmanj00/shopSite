@@ -6,9 +6,8 @@ import { getProducts } from '@/lib/shopify-helpers';
 import { isListedInShop, isShowableProduct } from '@/lib/product-filters';
 import {
   isHeroPreviewEnabled,
+  loadHomeHero,
   mergeHeroProductPools,
-  parseHeroVariant,
-  pickHeroProducts,
 } from '@/lib/hero-variant';
 import type { ShopifyProduct } from '@/types/shopify';
 import EnhancedHero from '@/components/homepage/enhanced-hero';
@@ -102,17 +101,12 @@ export default async function Home({ searchParams }: HomePageProps) {
     isHeroPreviewEnabled(process.env.VERCEL_ENV) && searchParams
       ? (await searchParams).hero
       : undefined;
-  const heroVariant = parseHeroVariant(rawHeroParam, process.env.VERCEL_ENV);
-
-  let heroProducts: ShopifyProduct[] = [];
-  if (heroVariant !== 'current') {
-    try {
-      const pool = await getHeroProductPool();
-      heroProducts = pickHeroProducts(pool, heroVariant);
-    } catch (error) {
-      console.error('Error loading hero products:', error);
-    }
-  }
+  const hero = await loadHomeHero({
+    param: rawHeroParam,
+    vercelEnv: process.env.VERCEL_ENV,
+    loadPool: getHeroProductPool,
+    onError: (error) => console.error('Error loading hero products:', error),
+  });
 
   return (
     <div className="min-h-screen bg-parchment">
@@ -126,10 +120,10 @@ export default async function Home({ searchParams }: HomePageProps) {
       />
 
       {/* Hero: picture first, text never over the art */}
-      {heroVariant !== 'current' && heroProducts.length > 0 ? (
+      {hero.kind === 'photo' ? (
         <HeroPhotoVariant
-          variant={heroVariant}
-          products={heroProducts}
+          variant={hero.variant}
+          products={hero.products}
           ctas={heroCtas}
         />
       ) : (
