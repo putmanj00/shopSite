@@ -2,10 +2,15 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { blogPosts } from '@/data/blog-posts';
+import { hasPublishedBlogPosts } from '@/lib/blog';
 
 export const metadata: Metadata = {
     title: 'Blog',
     description: 'Stories from Wildenflower. Coming soon.',
+    alternates: { canonical: '/blog' },
+    // An empty "coming soon" page is thin content: keep it out of search
+    // indexes until the first real post exists (flips automatically).
+    ...(hasPublishedBlogPosts() ? {} : { robots: { index: false, follow: true } }),
 };
 
 export default function BlogPage() {

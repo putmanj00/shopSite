@@ -1,5 +1,14 @@
 export const SITE_URL = 'https://www.wildenflower.com';
 
+export const DEFAULT_OG_IMAGE = {
+  url: '/assets/images/logo/logo-OG.png',
+  width: 1200,
+  height: 630,
+  alt: 'Wildenflower logo',
+};
+
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+
 export const SEARCH_TARGET_PATH = '/collections/all';
 export const SEARCH_ACTION_TARGET = `${SITE_URL}${SEARCH_TARGET_PATH}?search={search_term_string}`;
 
@@ -101,13 +110,27 @@ export function buildBreadcrumbList(
 export const onlineStoreSchema = {
   '@context': 'https://schema.org',
   '@type': 'OnlineStore',
+  '@id': ORGANIZATION_ID,
   name: 'Wildenflower',
   description:
     'Handmade tie-dye, leather, jewelry and more from Northern Kentucky.',
   url: SITE_URL,
+  logo: {
+    '@type': 'ImageObject',
+    url: `${SITE_URL}${DEFAULT_OG_IMAGE.url}`,
+    width: DEFAULT_OG_IMAGE.width,
+    height: DEFAULT_OG_IMAGE.height,
+  },
   areaServed: 'Northern Kentucky',
   priceRange: '$$',
   sameAs: ['https://instagram.com/wildenflower/'],
+  // Matches /shipping-returns: all sales final for change of mind (damaged,
+  // wrong or lost items are refunded, which is not a "return").
+  hasMerchantReturnPolicy: {
+    '@type': 'MerchantReturnPolicy',
+    applicableCountry: 'US',
+    returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+  },
   potentialAction: {
     '@type': 'SearchAction',
     target: SEARCH_ACTION_TARGET,
@@ -115,15 +138,67 @@ export const onlineStoreSchema = {
   },
 };
 
-export const organizationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'Wildenflower',
-  url: SITE_URL,
-  description:
-    'Handmade tie-dye, leather, jewelry and more from Northern Kentucky.',
-  sameAs: ['https://instagram.com/wildenflower/'],
-};
+interface ProductSchemaInput {
+  title: string;
+  handle: string;
+  description: string;
+  vendor: string;
+  tags: string[];
+  images: { edges: { node: { url: string } }[] };
+  priceRange: {
+    minVariantPrice: { amount: string; currencyCode: string };
+    maxVariantPrice?: { amount: string; currencyCode: string };
+  };
+  variants?: { edges: { node: { sku?: string | null } }[] };
+}
+
+/**
+ * Product JSON-LD. One price -> a single Offer (Google's merchant-listing
+ * shape); a price range -> AggregateOffer with offerCount. `availability`
+ * follows productOfferAvailability (omitted while orders are closed).
+ */
+export function buildProductSchema(
+  product: ProductSchemaInput,
+  availability: string | undefined,
+  baseUrl: string = SITE_URL
+) {
+  const origin = baseUrl.replace(/\/$/, '');
+  const low = product.priceRange.minVariantPrice;
+  const high = product.priceRange.maxVariantPrice ?? low;
+  const url = `${origin}/products/${product.handle}`;
+  const variantCount = product.variants?.edges.length ?? 1;
+  const sku = product.variants?.edges.find((e) => e.node.sku)?.node.sku || undefined;
+  const common = {
+    url,
+    priceCurrency: low.currencyCode,
+    itemCondition: 'https://schema.org/NewCondition',
+    seller: { '@id': ORGANIZATION_ID },
+    ...(availability ? { availability } : {}),
+  };
+  const offers =
+    Number(high.amount) > Number(low.amount)
+      ? {
+          '@type': 'AggregateOffer',
+          ...common,
+          lowPrice: low.amount,
+          highPrice: high.amount,
+          offerCount: variantCount,
+        }
+      : { '@type': 'Offer', ...common, price: low.amount };
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.title,
+    description: product.description,
+    url,
+    image: product.images.edges.map((edge) => edge.node.url),
+    ...(sku ? { sku } : {}),
+    brand: { '@type': 'Brand', name: product.vendor || 'Wildenflower' },
+    offers,
+    ...(product.tags.length > 0 && { keywords: product.tags.join(', ') }),
+  };
+}
 
 export function buildFaqPageSchema(
   items: { question: string; answer: string }[]

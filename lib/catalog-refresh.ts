@@ -6,6 +6,7 @@ import {
   handleFromPayload,
 } from '@/lib/catalog-revalidate';
 import { getAllCollectionsHandles, getProductHandlesByIds } from '@/lib/shopify-helpers';
+import { submitIndexNow } from '@/lib/indexnow';
 
 /**
  * Purge now; return the warm-up to run after the response (next/server after()).
@@ -29,7 +30,13 @@ export function refreshCatalogCache(
               () => [] as string[]
             ),
       ]);
-      await warmCache(origin, warmPaths(collections, products));
+      const paths = warmPaths(collections, products);
+      await warmCache(origin, paths);
+      // Tell Bing about the changed product pages plus the shop-all listing.
+      await submitIndexNow([
+        '/collections/all',
+        ...paths.filter((p) => p.startsWith('/products/')),
+      ]);
     } catch (error) {
       console.warn(`[catalog-refresh] warm after ${topic} failed:`, error);
     }

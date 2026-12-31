@@ -13,6 +13,7 @@ import { getProductAccordionSections } from '@/lib/product-utils';
 import RecentlyViewedTracker from '@/components/recently-viewed-tracker';
 import {
   buildBreadcrumbList,
+  buildProductSchema,
   productBreadcrumbItems,
   productOfferAvailability,
   SITE_URL,
@@ -99,35 +100,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   // Generate structured data for SEO (one canonical breadcrumb trail shared with <Breadcrumbs>)
-  const price = product.priceRange.minVariantPrice;
   const availability = productOfferAvailability(product.availableForSale, ORDERS_OPEN);
 
   const breadcrumbData = buildBreadcrumbList(
     productBreadcrumbItems(product, SITE_URL).map(({ name, url }) => ({ name, url }))
   );
 
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.title,
-    description: product.description,
-    image: product.images.edges.map((edge) => edge.node.url),
-    brand: {
-      '@type': 'Brand',
-      name: product.vendor,
-    },
-    offers: {
-      '@type': 'AggregateOffer',
-      url: `${SITE_URL}/products/${product.handle}`,
-      priceCurrency: price.currencyCode,
-      highPrice: product.priceRange?.maxVariantPrice?.amount || price.amount,
-      lowPrice: price.amount,
-      ...(availability ? { availability } : {}),
-    },
-    ...(product.tags.length > 0 && {
-      keywords: product.tags.join(', '),
-    }),
-  };
+  const structuredData = buildProductSchema(product, availability, SITE_URL);
 
   return (
     <>

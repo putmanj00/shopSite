@@ -9,6 +9,7 @@ import MissionValues from '@/components/about/mission-values';
 
 export const metadata: Metadata = {
     title: 'Our Story',
+    alternates: { canonical: '/about' },
     description:
         'Meet the family behind Wildenflower. We make tie-dye, leather, ink drawings and most of our jewelry ourselves in Northern Kentucky.',
     openGraph: {

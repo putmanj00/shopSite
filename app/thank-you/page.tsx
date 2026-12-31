@@ -6,6 +6,7 @@ import ProductCardSkeleton from '@/components/product-card-skeleton';
 
 export const metadata: Metadata = {
   title: 'Thank You for Your Order',
+  robots: { index: false, follow: false },
   description: 'Your order has been confirmed. Thank you for shopping with us!',
 };
 

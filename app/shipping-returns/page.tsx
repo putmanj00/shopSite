@@ -7,6 +7,7 @@ import { PageHero } from '@/components/ui/page-hero';
 
 export const metadata: Metadata = {
     title: 'Shipping & Returns',
+    alternates: { canonical: '/shipping-returns' },
     description:
         'How we ship, and when we refund: all sales are final for change of mind, with full refunds for damaged, wrong or lost items.',
 };

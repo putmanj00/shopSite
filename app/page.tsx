@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { onlineStoreSchema, organizationSchema } from '@/lib/structured-data';
+import { onlineStoreSchema } from '@/lib/structured-data';
 import { ORDERS_OPEN } from '@/lib/orders-open';
 import { getProducts } from '@/lib/shopify-helpers';
 import { isListedInShop, isShowableProduct } from '@/lib/product-filters';
@@ -97,10 +97,6 @@ export default async function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(onlineStoreSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
       />
 
       {/* Hero: picture first, text never over the art */}

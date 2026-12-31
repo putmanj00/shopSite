@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { DEFAULT_OG_IMAGE } from '@/lib/structured-data';
 import { notFound } from 'next/navigation';
 import LegalLayout from '@/components/ui/legal-layout';
 
@@ -37,9 +38,11 @@ export async function generateMetadata({
     return {
         title: page.title,
         description: page.description,
+        alternates: { canonical: `/legal/${slug}` },
         openGraph: {
             title: `${page.title} | Wildenflower`,
             description: page.description,
+            images: [DEFAULT_OG_IMAGE],
         },
     };
 }
