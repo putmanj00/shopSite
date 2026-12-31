@@ -88,12 +88,12 @@ export default async function LocalPage() {
               <address className="not-italic text-earth space-y-2">
                 <p className="font-semibold text-forest">Wildenflower</p>
                 <p>Alexandria, Kentucky</p>
-                <p>Northern Kentucky Area</p>
               </address>
               <p className="mt-6 text-sm text-neutral-600">
-                We don&apos;t have a storefront. Shop online anytime, or{' '}
+                This website is our digital storefront, open anytime. We also bring our booth to
+                local markets and events.{' '}
                 <Link href="/booth" className="underline text-forest hover:text-terracotta">
-                  find our booth at a local market
+                  Check our markets page for our next locations
                 </Link>
                 .
               </p>
