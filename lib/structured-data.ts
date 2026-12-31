@@ -180,7 +180,8 @@ export function buildProductSchema(
     url,
     priceCurrency: low.currencyCode,
     itemCondition: 'https://schema.org/NewCondition',
-    seller: { '@id': ORGANIZATION_ID },
+    // Self-contained on product pages (the full store node lives on /).
+    seller: { '@type': 'Organization', '@id': ORGANIZATION_ID, name: 'Wildenflower' },
     ...(availability ? { availability } : {}),
   };
   const offers =

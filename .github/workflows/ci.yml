@@ -58,6 +58,7 @@ jobs:
           npm run test:saved-views
           npm run test:drive-sold-sync
           npm run test:category-filters
+          npm run test:ai-search-seo
           npm run test:filter-sidebar
           npm run test:size-preference
           npm run test:shirt-measurements

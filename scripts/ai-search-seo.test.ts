@@ -42,7 +42,7 @@ assert.equal(single.offers!['@type'], 'Offer');
 assert.equal((single.offers! as { price?: string }).price, '35.0');
 assert.equal(single.offers!.itemCondition, 'https://schema.org/NewCondition');
 assert.equal(single.offers!.availability, 'https://schema.org/InStock');
-assert.deepEqual(single.offers!.seller, { '@id': ORGANIZATION_ID });
+assert.deepEqual(single.offers!.seller, { '@type': 'Organization', '@id': ORGANIZATION_ID, name: 'Wildenflower' });
 assert.equal(single.sku, 'WF-TD-01');
 assert.equal(single.url, 'https://www.wildenflower.com/products/tie-dye-tee-01');
 
