@@ -7,24 +7,52 @@ Phone → Drive → Brain → wood-backdrop photos → `catalog/` → Shopify.
 - Same table, overhead, shirt flat and smoothed. Outlet/feet in frame are fine — the tool removes them —
   but keep feet and the charging cable from **touching** the shirt.
 - **Two photos per shirt, in order: front, then back.** No extra shots in between (pairing is by order).
-- Upload to the shared Drive folder, by type then size: `ADULT T-SHIRTS/ADULT SMALL`, `ONESIES/0-3 MONTHS`, …
-  (pass that path to `pull`, e.g. `wf-photos pull "ADULT T-SHIRTS/ADULT LARGE"`).
+- Upload to the shared Drive folder, by type then size: `New/Tie-Dye/ADULT T-SHIRTS/ADULT SMALL`,
+  `New/Tie-Dye/YOUTH T-SHIRTS/YOUTH SMALL`, `New/Tie-Dye/TODDLER T-SHIRTS/TODDLER 2T`, `New/Tie-Dye/ONESIES/0-3 MONTHS`,
+  … Tapestries go straight into `New/Tie-Dye/TAPESTRIES` (no size folder).
+  (pass that path to `pull`, e.g. `wf-photos pull "New/Tie-Dye/ADULT T-SHIRTS/ADULT LARGE"`).
 
 ## Running it (on Brain)
 
-One garment type per run: `--garment tee|long-sleeve|long-sleeve-crop-top|onesie` (default `tee`). The profile table
-`PROFILES` in `wf_photos.py` sets handle, title/description wording, `garment:` tag, price, weight, auto-rotate/trim.
-Add a garment there, not in a driver script.
+One garment type per run. The garment comes from the Drive type folder name (`TYPE_FOLDERS` in `wf_photos.py`), or
+pass `--garment`:
+
+| Drive type folder (`New/Tie-Dye/…`) | `--garment` | Size subfolders | Tags | Title / handle |
+| --- | --- | --- | --- | --- |
+| `ADULT T-SHIRTS` | `tee` | `ADULT SMALL` … `ADULT 3XL` | `garment:tee`, `size:s` … `size:3xl` | Tie-Dye Tee No. 09 · Adult Large, `tie-dye-tee-adult-large-09` |
+| `YOUTH T-SHIRTS` | `youth-tee` | `YOUTH SMALL`, `YOUTH MEDIUM`, `YOUTH LARGE`, `YOUTH XL` | `garment:tee`, `size:youth-s` … `size:youth-xl` | Tie-Dye Tee No. 01 · Youth Small, `tie-dye-tee-youth-small-01` |
+| `TODDLER T-SHIRTS` | `toddler-tee` | `TODDLER 2T` … `TODDLER 5T` | `garment:tee`, `size:2t` … `size:5t` | Tie-Dye Tee No. 01 · Toddler 2T, `tie-dye-tee-toddler-2t-01` |
+| `ADULT LONG SLEEVE` | `long-sleeve` | `SMALL` … `3XL` | `garment:long-sleeve`, `size:s` … | Tie-Dye Long Sleeve No. 05 · Adult Large |
+| `LONG SLEEVE CROP TOP` | `long-sleeve-crop-top` | `SMALL` … | `garment:long-sleeve-crop-top`, `size:s` … | Tie-Dye Long Sleeve Crop Top No. 01 · Large |
+| `ONESIES` | `onesie` | `0-3 MONTHS` … `24 MONTHS` | `garment:onesie`, `size:0-3m` … | Tie-Dye Onesie No. 13 · 12 Months |
+| `RAYON DRESSES` / `DRESSES` | `dress` | adult `SMALL` … `XL`, `1X`; girls' `AGE 4` … `AGE 12` | `garment:dress`, `size:m`, `size:1x` / `size:youth-4` … | Tie-Dye Dress No. 01 · Medium, `tie-dye-dress-medium-01`; Tie-Dye Dress No. 01 · Age 4, `tie-dye-dress-age-4-01` |
+| `TAPESTRIES` | `tapestry` | none (photos straight in the folder) | `garment:tapestry` (no size tag) | Tie-Dye Tapestry No. 01, `tie-dye-tapestry-01` |
+| `HOODIES` / `ADULT HOODIES` | `hoodie` | `ADULT SMALL` … | `garment:hoodie`, `size:s` … | Tie-Dye Hoodie No. 01 · Adult Large |
+| `YOUTH HOODIES` | `youth-hoodie` | `YOUTH SMALL` … | `garment:hoodie`, `size:youth-s` … | Tie-Dye Hoodie No. 01 · Youth Small |
+
+Youth and toddler tees stay `garment:tee`: the size tag says whose tee it is, and kids' size tags never equal an adult
+one (`size:youth-s` is not `size:s`). Only youth S/M/L/XL, ages 4/6/8/10/12 and toddler 2T–5T are accepted; another kids' size stops the
+run, because the site has no filter for it (add it to `lib/category-filters.ts` and `lib/filter-ui.ts` first). A size
+folder that does not fit the garment (an adult folder under `youth-tee`, a youth one under `tee`) also stops the run.
+
+Youth/toddler tees, dresses, tapestries and hoodies have **no price or weight yet**: `--stage catalog` refuses until
+`--price` and `--weight-oz` are given, and James sets those. Dress and tapestry photos have not been through the
+cut-out yet (no photos in Drive on Dec 30, 2026): check the edited sheets closely on the first batch. Tapestry
+dimensions are not in the description; add them by hand once James has measured.
+
+The profile table `PROFILES` in `wf_photos.py` sets handle, title/description wording, `garment:` tag, size kinds,
+price, weight, auto-rotate/trim. Add a garment there (and to `TYPE_FOLDERS`), not in a driver script; its `garment:`
+value must be a Type option in `lib/category-filters.ts` (`npm run test:category-filters` checks).
 
 ```sh
-T="ADULT LONG SLEEVE "   # Drive type folder; size subfolders (SMALL, 2XL, 0-3 MONTHS, ...) give the size
-wf-photos batch "$T" --garment long-sleeve --stage raw      # pull + numbered raw sheets -> ~/wildenflower-photos/review/
+T="New/Tie-Dye/YOUTH T-SHIRTS"   # Drive type folder; size subfolders (YOUTH SMALL, 2XL, 0-3 MONTHS, ...) give the size
+wf-photos batch "$T" --stage raw      # pull + numbered raw sheets -> ~/wildenflower-photos/review/ (garment from the folder)
 #   look at the raw sheets; fix bad shots in raw/<type>/<size>/overrides.csv (below)
-wf-photos batch "$T" --garment long-sleeve --stage edit     # process + edited sheets
+wf-photos batch "$T" --stage edit     # process + edited sheets
 #   look at the edited sheets; write edited/<type>/<size>/tags.csv (below)
-wf-photos batch "$T" --garment long-sleeve --stage catalog  # catalog/images/<handle>/ + appended CSV rows
+wf-photos batch "$T" --stage catalog --price <James's price> --weight-oz <packed oz>  # catalog/images/<handle>/ + CSV rows
 #   catalog:sync (below), then:
-wf-photos batch "$T" --garment long-sleeve --stage upload   # copy to Drive Listed/Tie-Dye/<handle>/
+wf-photos batch "$T" --stage upload   # copy to Drive Listed/Tie-Dye/<handle>/
 ```
 
 The whole listing flow, Drive folder layout and the Sold sync: `docs/listing-runbook.md`.

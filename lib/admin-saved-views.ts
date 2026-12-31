@@ -21,6 +21,8 @@
  *   - https://shopify.dev/docs/api/usage/search-syntax
  */
 
+import { APPAREL_SIZE_ORDER } from './category-filters';
+
 export type AdminFetch = <T>(args: {
   query: string;
   variables?: Record<string, unknown>;
@@ -37,29 +39,12 @@ export const SIZE_TAG_PREFIX = 'size:';
 export const DEFAULT_FAMILY_PREFIX = 'Tie-dye';
 export const GARMENT_FAMILY_PREFIX: Record<string, string> = {};
 
-/** Canonical display/creation order for known sizes; unknown sizes sort alphabetically after. */
-const KNOWN_SIZE_ORDER: readonly string[] = [
-  '0-3m',
-  '3-6m',
-  '6-9m',
-  '12m',
-  '18m',
-  '24m',
-  '2t',
-  '3t',
-  'youth-s',
-  'youth-m',
-  'youth-l',
-  'youth-xl',
-  'xs',
-  's',
-  'm',
-  'l',
-  'xl',
-  '2xl',
-  '3xl',
-  '4xl',
-];
+/**
+ * Display/creation order for known sizes: the shop's size filter order
+ * (lib/category-filters.ts APPAREL_SIZE_ORDER), so a size added there sorts
+ * right here too. Unknown sizes sort alphabetically after.
+ */
+const KNOWN_SIZE_ORDER: readonly string[] = APPAREL_SIZE_ORDER;
 
 const SIZE_RANK = new Map<string, number>(KNOWN_SIZE_ORDER.map((s, i) => [s, i]));
 

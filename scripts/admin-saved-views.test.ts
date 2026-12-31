@@ -24,6 +24,7 @@ import {
   buildViewName,
   buildViewQuery,
   deriveDesiredViews,
+  normalizeQuery,
   planSavedViews,
   runSavedViewsCli,
   syncSavedViews,
@@ -342,6 +343,37 @@ async function test(name: string, fn: () => Promise<void> | void) {
       views.some(v => v.name === 'Tie-dye Hoodie l' || v.name === 'Tie-dye Tee 3xl'),
       false
     );
+  });
+
+  await test('kids sizes get their own views, sorted baby → toddler → youth → adult', () => {
+    const products: ProductTagNode[] = [
+      { id: 'a1', tags: ['garment:tee', 'size:s'] },
+      { id: 'y1', tags: ['garment:tee', 'size:youth-s'] },
+      { id: 'y2', tags: ['garment:tee', 'size:youth-xl'] },
+      { id: 't5', tags: ['garment:tee', 'size:5t'] },
+      { id: 't2', tags: ['garment:tee', 'size:2t'] },
+      { id: 't4', tags: ['garment:tee', 'size:4t'] },
+      { id: 'a2', tags: ['garment:tee', 'size:3xl'] },
+      { id: 'd1', tags: ['garment:dress', 'size:youth-m'] },
+      { id: 'd2', tags: ['garment:dress', 'size:m'] },
+    ];
+    const views = deriveDesiredViews(products);
+    assert.deepEqual(
+      views.filter(v => v.garment === 'tee' && v.size).map(v => v.size),
+      ['2t', '4t', '5t', 'youth-s', 'youth-xl', 's', '3xl']
+    );
+    assert.deepEqual(
+      views.filter(v => v.garment === 'dress').map(v => [v.name, v.query]),
+      [
+        ['Tie-dye Dress', "tag:'garment:dress'"],
+        ['Tie-dye Dress youth-m', "tag:'garment:dress' AND tag:'size:youth-m'"],
+        ['Tie-dye Dress m', "tag:'garment:dress' AND tag:'size:m'"],
+      ]
+    );
+    // Adult S and youth S are separate views with separate queries.
+    const s = views.find(v => v.size === 's')!;
+    const ys = views.find(v => v.size === 'youth-s')!;
+    assert.notEqual(normalizeQuery(s.query), normalizeQuery(ys.query));
   });
 
   await test('skips views existing by name or by normalized query under a different name', () => {

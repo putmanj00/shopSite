@@ -238,6 +238,40 @@ const OK = { userErrors: [] };
     assert.equal(toCatalogRow({ ...REC, price: '$40.50' }).row.price, 40.5);
   });
 
+  await test('photo-tool rows for youth/toddler tees, dresses and tapestries sync as one-size drafts', () => {
+    // Shapes written by scripts/photos/wf_photos.py catalog (see its KidsAndNewGarmentsTest).
+    const cases: [Record<string, string>, string, string[]][] = [
+      [{ handle: 'tie-dye-tee-youth-small-01', title: 'Tie-Dye Tee No. 01 · Youth Small', sizes: 'Youth S',
+         tags: 'garment:tee|size:youth-s|design:spiral' }, 'Size', ['Youth S']],
+      [{ handle: 'tie-dye-tee-toddler-4t-01', title: 'Tie-Dye Tee No. 01 · Toddler 4T', sizes: '4T',
+         tags: 'garment:tee|size:4t' }, 'Size', ['4T']],
+      [{ handle: 'tie-dye-dress-medium-01', title: 'Tie-Dye Dress No. 01 · Medium', sizes: 'M',
+         tags: 'garment:dress|size:m' }, 'Size', ['M']],
+      [{ handle: 'tie-dye-dress-age-4-01', title: 'Tie-Dye Dress No. 01 · Age 4', sizes: 'Age 4',
+         tags: 'garment:dress|size:youth-4' }, 'Size', ['Age 4']],
+      [{ handle: 'tie-dye-tapestry-01', title: 'Tie-Dye Tapestry No. 01', sizes: '',
+         tags: 'garment:tapestry' }, 'Title', ['Default Title']],
+    ];
+    for (const [over, optionName, values] of cases) {
+      const r = row({ ...over, inventory: '1', edition: 'one_of_one' });
+      assert.deepEqual(validateRow(r, IMAGES, ALTS).filter(i => i.severity === 'error'), [], over.handle);
+      const plan = planProduct(r, IMAGES, ALTS, null, CTX, { activate: false });
+      assert.equal(plan.action, 'create', over.handle);
+      const input = plan.productSet!.input as {
+        status: string;
+        tags: string[];
+        productOptions: { name: string; values: { name: string }[] }[];
+      };
+      assert.equal(input.status, 'DRAFT', `${over.handle} is created as a draft`);
+      assert.deepEqual(input.tags, over.tags.split('|'), `${over.handle} tags pass through unchanged`);
+      assert.deepEqual(
+        input.productOptions.map(o => [o.name, o.values.map(v => v.name)]),
+        [[optionName, values]],
+        over.handle
+      );
+    }
+  });
+
   await test('validateRow: valid row has no errors; lint warnings pass through', () => {
     assert.deepEqual(validateRow(row(), IMAGES, ALTS), []);
     const short = validateRow(row({ description: 'Nice hoodie, hand dyed.' }), IMAGES, ALTS);

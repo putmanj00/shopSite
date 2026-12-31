@@ -5,7 +5,7 @@
  *  - filter sections start collapsed so every heading fits above the fold;
  *  - active selection counts stay visible on collapsed headers;
  *  - no nested option-list scroll container inside FilterPanel;
- *  - apparel sizes group into compact Adult / Youth / Infant & Toddler grids,
+ *  - apparel sizes group into compact Adult / Youth / Toddler / Baby grids,
  *    while non-apparel sizes (Artwork) stay standard checkboxes;
  *  - active filter chips render human-readable labels and never expose raw tags;
  *  - collection filter order leads with the most useful shopping dimension.
@@ -102,29 +102,46 @@ check('FilterPanel shares FilterAccordionSection, starts collapsed, and has no s
   assert.match(html, /Tags<span[^>]*>2<\/span>/, 'Tags badge stays visible while collapsed');
 });
 
-check('groupApparelSizes buckets Adult, Youth, and Infant & Toddler sizes and omits empty groups', () => {
+check('groupApparelSizes buckets Adult, Youth, Toddler and Baby sizes in size order and omits empty groups', () => {
   const tieDyeSizes = getCategoryFilters('tie-dye')!.filters.find((f) => f.id === 'size')!.options!;
   const groups = groupApparelSizes(tieDyeSizes);
-  assert.ok(groups, 'tie-dye sizes should bucket into apparel groups');
+  assert.ok(groups, 'every tie-dye size must belong to a group (one unknown size drops the whole grid)');
   assert.deepEqual(
     groups.map((g) => g.label),
-    ['Adult', 'Youth', 'Infant & Toddler'],
+    ['Adult', 'Youth', 'Toddler', 'Baby'],
   );
-  assert.deepEqual(
-    groups[0].options.map((o) => o.shortLabel),
-    ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'],
+  const short = (id: string) => groups.find((g) => g.id === id)!.options.map((o) => o.shortLabel);
+  const values = (id: string) => groups.find((g) => g.id === id)!.options.map((o) => o.value);
+  assert.deepEqual(short('adult'), ['XS', 'S', 'M', 'L', 'XL', '1X', '2XL', '3XL']);
+  assert.deepEqual(values('youth'), ['youth-4', 'youth-6', 'youth-8', 'youth-10', 'youth-12',
+    'youth-s', 'youth-m', 'youth-l', 'youth-xl']);
+  assert.deepEqual(short('youth'), ['Age 4', 'Age 6', 'Age 8', 'Age 10', 'Age 12', 'S', 'M', 'L', 'XL']);
+  assert.deepEqual(values('toddler'), ['2t', '3t', '4t', '5t']);
+  assert.deepEqual(short('toddler'), ['2T', '3T', '4T', '5T']);
+  assert.deepEqual(short('baby'), ['0–3m', '3–6m', '6–9m', '12m', '18m', '24m']);
+  assert.equal(
+    groups.reduce((n, g) => n + g.options.length, 0),
+    tieDyeSizes.length,
+    'no tie-dye size is dropped from the grid',
   );
-  assert.deepEqual(
-    groups[1].options.map((o) => o.shortLabel),
-    ['S', 'M', 'L', 'XL'],
-  );
-  assert.equal(groups[2].options[0].shortLabel, '0–3m');
 
   const partial = groupApparelSizes([
     { value: 'm', label: 'Medium' },
     { value: 'l', label: 'Large' },
   ]);
-  assert.deepEqual(partial?.map((g) => g.id), ['adult'], 'empty youth/infant buckets are omitted');
+  assert.deepEqual(partial?.map((g) => g.id), ['adult'], 'empty youth/toddler/baby buckets are omitted');
+
+  // Youth S and adult S are different filter values: picking one never picks the other.
+  const kids = groupApparelSizes([
+    { value: 'youth-s', label: 'Youth S' },
+    { value: '4t', label: '4T' },
+    { value: 's', label: 'Small' },
+  ]);
+  assert.deepEqual(kids?.map((g) => [g.id, g.options.map((o) => o.value)]), [
+    ['adult', ['s']],
+    ['youth', ['youth-s']],
+    ['toddler', ['4t']],
+  ]);
 
   const artSizes = getCategoryFilters('artwork')!.filters.find((f) => f.id === 'size')!.options!;
   assert.equal(groupApparelSizes(artSizes), null, 'artwork sizes stay normal checkboxes');

@@ -32,3 +32,11 @@ export function teeSizeFromTags(tags: string[]): string | null {
   const size = lower.find((t) => t.startsWith('size:'))?.slice(5);
   return size && size in TEE_MEASUREMENTS ? size : null;
 }
+
+/**
+ * True when the product's size tag is a kids' size (youth, toddler or baby).
+ * The PDP size guide is an adult chart, so it is hidden for these.
+ */
+export function hasKidsSize(tags: string[]): boolean {
+  return tags.some((t) => /^size:(youth-[a-z0-9]+|\d+t|\d+(-\d+)?m)$/.test(t.toLowerCase().trim()));
+}

@@ -6,7 +6,7 @@ export interface ApparelSizeOption extends FilterOption {
 }
 
 export interface ApparelSizeGroup {
-  id: 'adult' | 'youth' | 'infant-toddler';
+  id: 'adult' | 'youth' | 'toddler' | 'baby';
   label: string;
   columns: 3 | 4;
   options: ApparelSizeOption[];
@@ -18,30 +18,42 @@ const ADULT_SIZES: Record<string, string> = {
   m: 'M',
   l: 'L',
   xl: 'XL',
+  '1x': '1X',
   '2xl': '2XL',
   '3xl': '3XL',
 };
 
 const YOUTH_SIZES: Record<string, string> = {
+  'youth-4': 'Age 4',
+  'youth-6': 'Age 6',
+  'youth-8': 'Age 8',
+  'youth-10': 'Age 10',
+  'youth-12': 'Age 12',
   'youth-s': 'S',
   'youth-m': 'M',
   'youth-l': 'L',
   'youth-xl': 'XL',
 };
 
-const INFANT_TODDLER_SIZES: Record<string, string> = {
+const TODDLER_SIZES: Record<string, string> = {
+  '2t': '2T',
+  '3t': '3T',
+  '4t': '4T',
+  '5t': '5T',
+};
+
+const BABY_SIZES: Record<string, string> = {
   '0-3m': '0–3m',
   '3-6m': '3–6m',
   '6-9m': '6–9m',
   '12m': '12m',
   '18m': '18m',
   '24m': '24m',
-  '2t': '2T',
-  '3t': '3T',
 };
 
 /**
- * Bucket apparel size options into Adult, Youth, and Infant & Toddler grids.
+ * Bucket apparel size options into Adult, Youth, Toddler and Baby grids, each in
+ * the option order given (lib/category-filters.ts APPAREL_SIZE_ORDER).
  * Returns null if any option is not a recognized apparel size (e.g. Artwork's
  * dimension-based "small"/"medium"/"large"), so non-apparel collections fall
  * back to standard checkboxes.
@@ -51,7 +63,8 @@ export function groupApparelSizes(options: FilterOption[]): ApparelSizeGroup[] |
 
   const adult: ApparelSizeOption[] = [];
   const youth: ApparelSizeOption[] = [];
-  const infant: ApparelSizeOption[] = [];
+  const toddler: ApparelSizeOption[] = [];
+  const baby: ApparelSizeOption[] = [];
 
   for (const option of options) {
     const key = option.value.toLowerCase();
@@ -59,8 +72,10 @@ export function groupApparelSizes(options: FilterOption[]): ApparelSizeGroup[] |
       adult.push({ ...option, shortLabel: ADULT_SIZES[key] });
     } else if (key in YOUTH_SIZES) {
       youth.push({ ...option, shortLabel: YOUTH_SIZES[key] });
-    } else if (key in INFANT_TODDLER_SIZES) {
-      infant.push({ ...option, shortLabel: INFANT_TODDLER_SIZES[key] });
+    } else if (key in TODDLER_SIZES) {
+      toddler.push({ ...option, shortLabel: TODDLER_SIZES[key] });
+    } else if (key in BABY_SIZES) {
+      baby.push({ ...option, shortLabel: BABY_SIZES[key] });
     } else {
       return null;
     }
@@ -73,8 +88,11 @@ export function groupApparelSizes(options: FilterOption[]): ApparelSizeGroup[] |
   if (youth.length > 0) {
     groups.push({ id: 'youth', label: 'Youth', columns: 4, options: youth });
   }
-  if (infant.length > 0) {
-    groups.push({ id: 'infant-toddler', label: 'Infant & Toddler', columns: 3, options: infant });
+  if (toddler.length > 0) {
+    groups.push({ id: 'toddler', label: 'Toddler', columns: 4, options: toddler });
+  }
+  if (baby.length > 0) {
+    groups.push({ id: 'baby', label: 'Baby', columns: 3, options: baby });
   }
   return groups.length > 0 ? groups : null;
 }
