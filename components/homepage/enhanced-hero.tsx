@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { ORDERS_OPEN } from '@/lib/orders-open';
 
 interface CTA {
   label: string;
@@ -21,13 +22,20 @@ interface EnhancedHeroProps {
  * the art right. The art is a cut-out (paper removed), so picture and text
  * share one parchment background with no visible edge.
  */
+const DEFAULT_CTAS: CTA[] = ORDERS_OPEN
+  ? [
+      { label: 'Shop now', href: '/collections/all', variant: 'primary' },
+      { label: 'Our Story', href: '/about', variant: 'secondary' },
+    ]
+  : [
+      { label: 'Browse the collection', href: '/collections/all', variant: 'primary' },
+      { label: 'Tell me when orders open', href: '#launch-notify', variant: 'secondary' },
+    ];
+
 export default function EnhancedHero({
   heading = 'Handmade tie-dye, leather, jewelry and more from Northern Kentucky.',
   subheading,
-  ctas = [
-    { label: 'Shop now', href: '/collections/all', variant: 'primary' },
-    { label: 'Our Story', href: '/about', variant: 'secondary' },
-  ],
+  ctas = DEFAULT_CTAS,
   image = '/assets/images/headers/botanical-hero2-cutout.webp',
 }: EnhancedHeroProps) {
   return (

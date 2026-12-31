@@ -8,6 +8,7 @@ import {
   getProducts,
 } from '@/lib/shopify-helpers';
 import { splitBySale, isShowableProduct } from '@/lib/product-filters';
+import { trimCollectionForGrid } from '@/lib/product-card-data';
 import CollectionContent from '@/components/collection-content';
 import ProductCardSkeleton from '@/components/product-card-skeleton';
 import type { ShopifyCollection } from '@/types/shopify';
@@ -91,12 +92,12 @@ export default async function SoldPage({ params, searchParams }: SoldPageProps) 
   const heading = handle ? `Sold pieces: ${source.title}` : 'Sold pieces';
   const path = handle ? `/sold/${handle}` : '/sold';
 
-  const soldCollection: ShopifyCollection = {
+  const soldCollection: ShopifyCollection = trimCollectionForGrid({
     ...source,
     id: `sold-${source.handle}`,
     title: heading,
     products: { ...source.products, edges: sold.map(node => ({ node })) },
-  };
+  });
   const crumbs = [
     { name: 'Home', href: '/' },
     { name: 'Shop all', href: '/collections/all' },

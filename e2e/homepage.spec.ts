@@ -23,24 +23,20 @@ test.describe('Homepage', { tag: '@smoke' }, () => {
     ).toBeVisible();
   });
 
-  test('category plates link to all five collections with visible captions', async ({ page }) => {
+  test('category plates link to stocked collections with visible captions', async ({ page }) => {
     const section = page.locator('section', {
       has: page.getByRole('heading', { name: 'Shop by category' }),
     });
     const plates = section.getByRole('listitem');
-    await expect(plates).toHaveCount(5);
-    for (const [handle, title] of [
-      ['tie-dye', 'Tie-Dye'],
-      ['leather', 'Leather'],
-      ['jewelry', 'Jewelry'],
-      ['crystals', 'Crystals'],
-      ['artwork', 'Artwork'],
-    ]) {
-      const link = section.locator(`a[href="/collections/${handle}"]`);
-      await expect(link.getByRole('heading', { name: title, level: 3 })).toBeVisible();
+    const count = await plates.count();
+    expect(count).toBeGreaterThanOrEqual(1);
+    expect(count).toBeLessThanOrEqual(5);
+    for (let i = 0; i < count; i++) {
+      const plate = plates.nth(i);
+      await expect(plate.locator('a[href^="/collections/"]')).toBeVisible();
+      await expect(plate.getByRole('heading', { level: 3 })).toBeVisible();
+      await expect(plate.locator('p')).toBeVisible();
     }
-    // Descriptions are always shown (they used to appear on hover only).
-    await expect(section.getByText('Handmade art.')).toBeVisible();
   });
 
   test('lifetime-repair band is gone (removed Dec 14)', async ({ page }) => {

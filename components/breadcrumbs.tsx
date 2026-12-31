@@ -1,73 +1,45 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import type { ShopifyProduct } from '@/types/shopify';
+import { productBreadcrumbItems } from '@/lib/structured-data';
 
 interface BreadcrumbsProps {
   product: ShopifyProduct;
 }
 
+/**
+ * Visible product breadcrumbs, aligned 1-to-1 with the single canonical
+ * BreadcrumbList JSON-LD emitted by app/products/[handle]/page.tsx.
+ */
 export default function Breadcrumbs({ product }: BreadcrumbsProps) {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.wildenflower.com';
-
-  // Build breadcrumb items for schema
-  const breadcrumbItems = [
-    { name: 'Home', url: baseUrl },
-  ];
-
-  if (product.productType) {
-    breadcrumbItems.push({
-      name: product.productType,
-      url: `${baseUrl}/collections/all?type=${encodeURIComponent(product.productType)}`,
-    });
-  }
-
-  breadcrumbItems.push({
-    name: product.title,
-    url: `${baseUrl}/products/${product.handle}`,
-  });
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: breadcrumbItems.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: item.url,
-    })),
-  };
+  const items = productBreadcrumbItems(product);
 
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <nav className="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
-        <Link
-          href="/"
-          className="text-ink-brown hover:text-ink-brown transition-colors"
-        >
-          Home
-        </Link>
-        <span className="text-ink-brown" aria-hidden="true">/</span>
-
-        {product.productType && (
-          <>
-            <Link
-              href={`/collections/all?type=${encodeURIComponent(product.productType)}`}
-              className="text-ink-brown hover:text-ink-brown transition-colors"
-            >
-              {product.productType}
-            </Link>
-            <span className="text-ink-brown" aria-hidden="true">/</span>
-          </>
-        )}
-
-        <span className="text-ink-brown font-medium line-clamp-1">
-          {product.title}
-        </span>
-      </nav>
-    </>
+    <nav className="flex flex-wrap items-center gap-2 text-sm" aria-label="Breadcrumb">
+      {items.map((item, index) => {
+        const isCurrent = index === items.length - 1;
+        return (
+          <Fragment key={item.href}>
+            {index > 0 && (
+              <span className="text-ink-brown" aria-hidden="true">
+                /
+              </span>
+            )}
+            {isCurrent ? (
+              <span className="text-ink-brown font-medium line-clamp-1" aria-current="page">
+                {item.name}
+              </span>
+            ) : (
+              <Link
+                href={item.href}
+                className="text-ink-brown hover:text-terracotta transition-colors"
+              >
+                {item.name}
+              </Link>
+            )}
+          </Fragment>
+        );
+      })}
+    </nav>
   );
 }
-

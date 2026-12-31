@@ -14,6 +14,7 @@ import { BotanicalHeader } from '@/components/ui/botanical-header';
 import { buildBreadcrumbList, SITE_URL } from '@/lib/structured-data';
 import Link from 'next/link';
 import { splitBySale, isShowableProduct } from '@/lib/product-filters';
+import { trimCollectionForGrid } from '@/lib/product-card-data';
 
 interface CollectionPageProps {
   params: Promise<{
@@ -129,12 +130,13 @@ export default async function CollectionPage({ params, searchParams }: Collectio
   }
 
   // Sold one-of-a-kind pieces move to /sold; everything else stays listed.
+  // Trim serialized props to what the grid/card renders so /collections/all stays lean.
   const { shop, sold } = splitBySale(collection.products.edges.map(({ node }) => node));
   const soldCount = sold.filter(isShowableProduct).length;
-  const forSaleCollection: ShopifyCollection = {
+  const forSaleCollection: ShopifyCollection = trimCollectionForGrid({
     ...collection,
     products: { ...collection.products, edges: shop.map(node => ({ node })) },
-  };
+  });
   const soldHref = handle === 'all' ? '/sold' : `/sold/${handle}`;
 
   const breadcrumbData = buildBreadcrumbList([

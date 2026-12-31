@@ -99,18 +99,85 @@ const PRODUCT_FRAGMENT = `
   }
 `;
 
-// Query to get all products
+// Slim variant + product fragments for collection grids and shelves: only the
+// fields ProductCard, CollectionContent, QuickView and Wishlist actually use.
+// Omits descriptionHtml, extra gallery images, variant images, maxVariantPrice,
+// updatedAt and unused metafields so /collections/all HTML payload stays lean.
+const CARD_VARIANT_FRAGMENT = `
+  fragment CardVariantFragment on ProductVariant {
+    id
+    title
+    availableForSale
+    price {
+      ...MoneyFragment
+    }
+    compareAtPrice {
+      ...MoneyFragment
+    }
+    selectedOptions {
+      name
+      value
+    }
+  }
+`;
+
+const PRODUCT_CARD_FRAGMENT = `
+  fragment ProductCardFragment on Product {
+    id
+    handle
+    title
+    description
+    availableForSale
+    priceRange {
+      minVariantPrice {
+        ...MoneyFragment
+      }
+    }
+    compareAtPriceRange {
+      minVariantPrice {
+        ...MoneyFragment
+      }
+    }
+    images(first: 1) {
+      edges {
+        node {
+          url
+          altText
+        }
+      }
+    }
+    variants(first: 20) {
+      edges {
+        node {
+          ...CardVariantFragment
+        }
+      }
+    }
+    tags
+    productType
+    vendor
+    createdAt
+    metafields(identifiers: [
+      { namespace: "custom", key: "technique" }
+      { namespace: "custom", key: "edition" }
+    ]) {
+      key
+      value
+    }
+  }
+`;
+
+// Query to get all products (listing cards / shelves)
 export const GET_PRODUCTS_QUERY = `
   ${MONEY_FRAGMENT}
-  ${IMAGE_FRAGMENT}
-  ${VARIANT_FRAGMENT}
-  ${PRODUCT_FRAGMENT}
+  ${CARD_VARIANT_FRAGMENT}
+  ${PRODUCT_CARD_FRAGMENT}
 
   query getProducts($first: Int = 20, $after: String, $query: String, $sortKey: ProductSortKeys) {
     products(first: $first, after: $after, query: $query, sortKey: $sortKey) {
       edges {
         node {
-          ...ProductFragment
+          ...ProductCardFragment
         }
       }
       pageInfo {
@@ -208,12 +275,11 @@ export const GET_COLLECTIONS_QUERY = `
   }
 `;
 
-// Query to get a single collection by handle with products
+// Query to get a single collection by handle with products (listing cards)
 export const GET_COLLECTION_BY_HANDLE_QUERY = `
   ${MONEY_FRAGMENT}
-  ${IMAGE_FRAGMENT}
-  ${VARIANT_FRAGMENT}
-  ${PRODUCT_FRAGMENT}
+  ${CARD_VARIANT_FRAGMENT}
+  ${PRODUCT_CARD_FRAGMENT}
 
   query getCollectionByHandle($handle: String!, $first: Int = 20, $after: String, $sortKey: ProductCollectionSortKeys) {
     collection(handle: $handle) {
@@ -221,14 +287,14 @@ export const GET_COLLECTION_BY_HANDLE_QUERY = `
       handle
       title
       description
-      descriptionHtml
       image {
-        ...ImageFragment
+        url
+        altText
       }
       products(first: $first, after: $after, sortKey: $sortKey) {
         edges {
           node {
-            ...ProductFragment
+            ...ProductCardFragment
           }
         }
         pageInfo {
@@ -612,6 +678,36 @@ export const GET_ALL_COLLECTIONS_HANDLES = `
       edges {
         node {
           handle
+        }
+      }
+    }
+  }
+`;
+
+// Minimal stock check per collection so empty collections can be hidden from
+// navigation, category cards, and sitemap while keeping their URLs alive.
+// simple: checks only the first 20 products per collection, so a collection whose first 20 are all sold reads as empty; upgrade to a per-collection availableForSale filter or a larger page if that happens.
+export const GET_COLLECTIONS_WITH_STOCK_QUERY = `
+  query getCollectionsWithStock($first: Int = 50) {
+    collections(first: $first) {
+      edges {
+        node {
+          handle
+          products(first: 20) {
+            edges {
+              node {
+                title
+                availableForSale
+                images(first: 1) {
+                  edges {
+                    node {
+                      url
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }

@@ -109,11 +109,12 @@ export default function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label="Shopping cart"
+        aria-hidden={!isOpen || undefined}
         inert={!isOpen}
         className={`
           fixed top-0 right-0 h-full w-full max-w-md bg-parchment z-50
-          transform transition-transform duration-300 ease-in-out
-          ${isOpen ? 'translate-x-0 shadow-2xl' : 'translate-x-full'}
+          transform transition-[transform,visibility] duration-300 ease-in-out
+          ${isOpen ? 'translate-x-0 visible shadow-2xl' : 'translate-x-full invisible pointer-events-none'}
         `}
       >
         <div className="flex flex-col h-full">

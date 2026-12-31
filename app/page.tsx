@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { onlineStoreSchema, organizationSchema } from '@/lib/structured-data';
+import { ORDERS_OPEN } from '@/lib/orders-open';
 import EnhancedHero from '@/components/homepage/enhanced-hero';
 import { BotanicalDivider } from '@/components/ui/botanical-divider';
 import CategoryCards from '@/components/homepage/category-cards';
@@ -52,10 +53,17 @@ export default function Home() {
       {/* Hero: picture first, text never over the art */}
       <EnhancedHero
         heading="Handmade tie-dye, leather, jewelry and more from Northern Kentucky."
-        ctas={[
-          { label: 'Shop now', href: '/collections/all', variant: 'primary' },
-          { label: 'Our Story', href: '/about', variant: 'secondary' },
-        ]}
+        ctas={
+          ORDERS_OPEN
+            ? [
+                { label: 'Shop now', href: '/collections/all', variant: 'primary' },
+                { label: 'Our Story', href: '/about', variant: 'secondary' },
+              ]
+            : [
+                { label: 'Browse the collection', href: '/collections/all', variant: 'primary' },
+                { label: 'Tell me when orders open', href: '#launch-notify', variant: 'secondary' },
+              ]
+        }
       />
 
       {/* Category Cards */}

@@ -96,9 +96,9 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
 
   return (
     <header ref={headerRef} className="site-header sticky top-0 z-30 bg-forest border-b border-gold">
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <MobileDrawer navItems={navItems} />
             {/* Logo */}
             <Link href="/" className="flex items-center gap-1.5 sm:gap-2" aria-label="Wildenflower home">
@@ -118,8 +118,12 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             </Link>
           </div>
 
-          {/* Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-8" aria-label="Primary navigation">
+          <nav
+            className="flex flex-1 items-center justify-end lg:justify-between"
+            aria-label="Main navigation"
+          >
+            {/* Desktop Primary Links */}
+            <div className="hidden lg:flex items-center gap-8 mx-auto">
             {/* Home */}
             <Link
               href="/"
@@ -199,9 +203,9 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
             >
               About
             </Link>
-          </nav>
+            </div>
 
-          <div className="flex items-center gap-1 sm:gap-4">
+            <div className="flex items-center gap-1 sm:gap-4 shrink-0">
             {/* Shop all — visible in the header on every page, at every width (fix 8) */}
             <Link
               href="/collections/all"
@@ -221,6 +225,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
@@ -242,6 +247,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
@@ -269,6 +275,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
+                  aria-hidden="true"
                 >
                   <path
                     strokeLinecap="round"
@@ -298,6 +305,7 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
+                aria-hidden="true"
               >
                 <path
                   strokeLinecap="round"
@@ -314,9 +322,10 @@ export default function Header({ navItems }: { navItems: NavItem[] }) {
                 </span>
               )}
             </button>
-          </div>
+            </div>
+          </nav>
         </div>
-      </nav>
+      </div>
     </header>
   );
 }

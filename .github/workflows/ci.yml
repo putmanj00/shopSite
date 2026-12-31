@@ -61,6 +61,13 @@ jobs:
           npm run test:filter-sidebar
           npm run test:size-preference
           npm run test:shirt-measurements
+          npm run test:size-guides
+          npm run test:product-mix
+          npm run test:collection-visibility
+          npm run test:mobile-bottom-nav
+          npm run test:blog-visibility
+          npm run test:search-target
+          npm run test:product-card-data
           npm run test:sage-text
           npm run test:orders-open
           npm run test:signup

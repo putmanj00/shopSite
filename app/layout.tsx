@@ -17,7 +17,8 @@ import Analytics from "@/components/analytics";
 import { CookieBanner } from "@/components/ui/cookie-banner";
 import { CurrencyProvider } from "@/lib/currency-context";
 import GeolocationHandler from "@/components/geolocation-handler";
-import { getNavMenu } from "@/lib/shopify-helpers";
+import { getNavMenu, getStockedCollectionHandles } from "@/lib/shopify-helpers";
+import { getMobileBottomNavThirdSlot } from "@/lib/events";
 
 // Display font: IM Fell English, a revival of the 1670s Fell types used in early
 // natural-history books (the field-journal frame). One weight, so headings must not
@@ -148,7 +149,9 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const navItems = await getNavMenu('main-menu');
+  const stockedHandles = await getStockedCollectionHandles();
+  const navItems = await getNavMenu('main-menu', stockedHandles);
+  const bottomNavThirdSlot = getMobileBottomNavThirdSlot();
   return (
     <html lang="en" className={`${fell.variable} ${literata.variable} ${literataItalic.variable} antialiased`}>
       <body>
@@ -159,13 +162,13 @@ export default async function RootLayout({
           <MarketRibbon />
           <Header navItems={navItems} />
           <WishlistSync />
-          <CartDrawer />
-          <QuickViewModal />
           <main id="main-content" tabIndex={-1}>
             {children}
           </main>
-          <Footer />
-          <MobileBottomNav />
+          <Footer stockedHandles={stockedHandles} />
+          <MobileBottomNav thirdSlot={bottomNavThirdSlot} />
+          <CartDrawer />
+          <QuickViewModal />
           <ServiceWorkerRegister />
           <CookieBanner />
           <Analytics />

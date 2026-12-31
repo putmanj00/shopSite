@@ -16,7 +16,7 @@ import ProductProvenance from '@/components/product-provenance';
 import AddToCartButton from '@/components/add-to-cart-button';
 import WishlistButton from '@/components/wishlist-button';
 import SizeGuideModal from '@/components/size-guide-modal';
-import { hasKidsSize } from '@/lib/shirt-measurements';
+import { selectSizeGuide } from '@/lib/size-guides';
 import SocialShareButtons from '@/components/social-share-buttons';
 import StickyAddToCart from '@/components/sticky-add-to-cart';
 
@@ -48,19 +48,13 @@ export default function ProductInfo({ product }: ProductInfoProps) {
   const productSold = oneOfOne && variants.every(v => !v.availableForSale);
   const facets = productFacets(product.tags, product.productType);
 
-  // Determine if this product type should show size guide
-  const productType = product.productType?.toLowerCase() || '';
-  // The size guide is an adult chart: never on youth, toddler or baby sizes.
-  const showSizeGuideButton =
-    !hasKidsSize(product.tags) && (
-    productType.includes('apparel') ||
-    productType.includes('clothing') ||
-    productType.includes('tie-dye') ||
-    productType.includes('shirt') ||
-    productType.includes('hoodie') ||
-    productType.includes('jewelry') ||
-    productType.includes('ring') ||
-    productType.includes('bracelet'));
+  // Choose the garment- and age-specific size guide (null for tapestries / unsized items).
+  const sizeGuide = selectSizeGuide({
+    tags: product.tags,
+    productType: product.productType,
+    title: product.title,
+  });
+  const showSizeGuideButton = sizeGuide !== null;
 
   const price = selectedVariant.price;
   const compareAtPrice = selectedVariant.compareAtPrice;
@@ -210,11 +204,13 @@ export default function ProductInfo({ product }: ProductInfoProps) {
       </div>
 
       {/* Size Guide Modal */}
-      <SizeGuideModal
-        isOpen={showSizeGuide}
-        onClose={() => setShowSizeGuide(false)}
-        productType={product.productType}
-      />
+      {sizeGuide && (
+        <SizeGuideModal
+          isOpen={showSizeGuide}
+          onClose={() => setShowSizeGuide(false)}
+          guide={sizeGuide}
+        />
+      )}
 
       {/* Sticky Add to Cart (Mobile) */}
       <StickyAddToCart

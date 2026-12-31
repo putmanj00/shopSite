@@ -37,7 +37,46 @@ export function numericShopifyId(raw: unknown): string | null {
 }
 
 export const NEWSLETTER_TAG = 'newsletter';
+export const LAUNCH_NOTIFY_TAG = 'launch-notify';
 export const backInStockTag = (variantNumericId: string) => `back-in-stock:${variantNumericId}`;
+
+export type SignupKind = 'newsletter' | 'launch';
+
+export interface SignupKindConfig {
+  kind: SignupKind;
+  tag: string;
+  subscribe: boolean;
+  successMessage: string;
+}
+
+/**
+ * Validate a client-supplied signup kind against the fixed server-side allowlist.
+ * Omitted/blank defaults to 'newsletter' for backwards compatibility; arbitrary
+ * values (or tag strings) are rejected with null so clients can never inject tags.
+ */
+export function parseSignupKind(raw: unknown): SignupKind | null {
+  if (raw === undefined || raw === null || raw === '') return 'newsletter';
+  if (raw === 'newsletter' || raw === 'launch') return raw;
+  return null;
+}
+
+/** Fixed tag + marketing consent mapping per signup kind. */
+export function signupConfigForKind(kind: SignupKind): SignupKindConfig {
+  if (kind === 'launch') {
+    return {
+      kind: 'launch',
+      tag: LAUNCH_NOTIFY_TAG,
+      subscribe: false,
+      successMessage: "You're on the list — we'll send one email when orders open.",
+    };
+  }
+  return {
+    kind: 'newsletter',
+    tag: NEWSLETTER_TAG,
+    subscribe: true,
+    successMessage: "You're on the list — we'll be in touch.",
+  };
+}
 
 export const CUSTOMER_LOOKUP = /* GraphQL */ `
   query CustomerByEmail($email: String!) {

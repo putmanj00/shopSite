@@ -1,31 +1,10 @@
 import Link from 'next/link';
-import eventsData from '@/data/events.json';
-
-interface WildenflowerEvent {
-  id: string;
-  name: string;
-  date: string; // ISO "YYYY-MM-DD"
-  venue: string;
-  url: string | null;
-}
+import { getUpcomingEvents } from '@/lib/events';
 
 // The ribbon carries the NEXT physical market — never a discount, never a hand-typed
 // date. It is bound to the site's real schedule (data/events.json). With no upcoming
 // market it renders nothing: a months-old "last market" line was one more stacked bar
 // of chrome above the header, and /booth already lists past markets.
-
-function startOfToday(): Date {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return today;
-}
-
-function nextMarket(events: WildenflowerEvent[], today: Date): WildenflowerEvent | null {
-  const upcoming = events
-    .filter((e) => new Date(e.date + 'T00:00:00') >= today)
-    .sort((a, b) => a.date.localeCompare(b.date));
-  return upcoming[0] ?? null;
-}
 
 function formatEventDate(isoDate: string): string {
   return new Intl.DateTimeFormat('en-US', {
@@ -36,9 +15,7 @@ function formatEventDate(isoDate: string): string {
 }
 
 export default function MarketRibbon() {
-  const events = eventsData as WildenflowerEvent[];
-  const today = startOfToday();
-  const next = nextMarket(events, today);
+  const next = getUpcomingEvents()[0] ?? null;
   if (!next) return null;
 
   return (

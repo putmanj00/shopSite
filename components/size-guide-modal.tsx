@@ -1,26 +1,39 @@
 'use client';
 
 import { useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
+import {
+  selectSizeGuide,
+  type GarmentMeasurementRow,
+  type MeasureStep,
+  type RingSizeRow,
+  type SizeGuideSelection,
+} from '@/lib/size-guides';
 
 interface SizeGuideModalProps {
   isOpen: boolean;
   onClose: () => void;
+  guide?: SizeGuideSelection | null;
   productType?: string;
+  tags?: string[];
+  title?: string;
 }
 
 /**
- * Size guide modal with measurement information
- * WCAG 2.1 AA compliant with focus trap and keyboard navigation
+ * Garment- and age-specific size guide modal.
+ * WCAG 2.1 AA compliant with focus trap and keyboard navigation.
  */
 export default function SizeGuideModal({
   isOpen,
   onClose,
+  guide: providedGuide,
   productType,
+  tags,
+  title,
 }: SizeGuideModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<Element | null>(null);
 
-  // Handle escape key
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -30,7 +43,6 @@ export default function SizeGuideModal({
     [onClose]
   );
 
-  // Focus trap
   const handleTabKey = useCallback((event: KeyboardEvent) => {
     if (event.key !== 'Tab' || !modalRef.current) return;
 
@@ -60,7 +72,6 @@ export default function SizeGuideModal({
       document.addEventListener('keydown', handleKeyDown);
       document.addEventListener('keydown', handleTabKey);
 
-      // Focus the close button
       setTimeout(() => {
         const closeButton = modalRef.current?.querySelector('button');
         closeButton?.focus();
@@ -81,10 +92,12 @@ export default function SizeGuideModal({
 
   if (!isOpen) return null;
 
-  // Determine which size guide to show based on product type
-  const type = productType?.toLowerCase() || '';
-  const isApparel = type.includes('apparel') || type.includes('clothing') || type.includes('tie-dye') || type.includes('shirt') || type.includes('hoodie');
-  const isJewelry = type.includes('jewelry') || type.includes('ring') || type.includes('bracelet');
+  const guide =
+    providedGuide !== undefined
+      ? providedGuide
+      : selectSizeGuide({ tags, productType, title });
+
+  if (!guide) return null;
 
   return (
     <div
@@ -107,13 +120,11 @@ export default function SizeGuideModal({
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gold/30">
-          <h2
-            id="size-guide-title"
-            className="text-xl font-semibold text-ink-brown"
-          >
-            Size Guide
+          <h2 id="size-guide-title" className="text-xl font-semibold text-ink-brown">
+            {guide.title}
           </h2>
           <button
+            type="button"
             onClick={onClose}
             className="p-2 -mr-2 rounded-lg hover:bg-parchment transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2"
             aria-label="Close size guide"
@@ -136,30 +147,81 @@ export default function SizeGuideModal({
         </div>
 
         {/* Body */}
-        <div className="overflow-y-auto max-h-[calc(90vh-80px)] p-6">
-          {isApparel ? (
-            <ApparelSizeGuide />
-          ) : isJewelry ? (
-            <JewelrySizeGuide />
-          ) : (
-            <GeneralSizeGuide />
+        <div className="overflow-y-auto max-h-[calc(90vh-80px)] p-6 space-y-6">
+          {guide.kind === 'adult-tee' && (
+            <div>
+              <h3 className="text-lg font-semibold text-ink-brown mb-3">
+                Laid-Flat Measurements (Inches)
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-parchment">
+                      <th scope="col" className="px-4 py-3 text-left font-semibold text-ink-brown">
+                        Size
+                      </th>
+                      <th scope="col" className="px-4 py-3 text-left font-semibold text-ink-brown">
+                        Chest (laid flat)
+                      </th>
+                      <th scope="col" className="px-4 py-3 text-left font-semibold text-ink-brown">
+                        Body Length
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gold/20">
+                    {Object.entries(guide.measurements).map(([key, row], idx) => {
+                      const isCurrent = key === guide.activeSizeKey;
+                      return (
+                        <tr
+                          key={key}
+                          className={
+                            isCurrent
+                              ? 'bg-primary-50 font-semibold text-ink-brown'
+                              : idx % 2 === 1
+                                ? 'bg-parchment/40'
+                                : ''
+                          }
+                        >
+                          <th scope="row" className="px-4 py-3 text-left font-medium text-ink-brown">
+                            {row.label}
+                          </th>
+                          <td className="px-4 py-3 text-earth">{row.chestWidth} in</td>
+                          <td className="px-4 py-3 text-earth">{row.bodyLength} in</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2 text-xs text-neutral-600">
+                Measured laid flat in inches, ±{guide.toleranceIn} in. Shirt: {guide.blank}.
+              </p>
+            </div>
+          )}
+
+          {guide.kind === 'garment-measure' && (
+            <GarmentMeasurementTable rows={guide.measurements} />
+          )}
+
+          {guide.kind === 'ring' && <RingSizeTable rows={guide.ringSizes} />}
+
+          {guide.kind === 'jewelry' && (
+            <div className="space-y-6">
+              <RingSizeTable rows={guide.ringSizes} />
+              <GarmentMeasurementTable rows={guide.braceletMeasurements} />
+            </div>
           )}
 
           {/* How to Measure */}
-          <div className="mt-8 p-4 bg-parchment rounded-lg">
-            <h3 className="text-sm font-semibold text-ink-brown mb-2">
-              How to Measure
-            </h3>
-            <p className="text-sm text-earth">
-              For the most accurate fit, take measurements over undergarments.
-              Use a flexible measuring tape and keep it snug but not tight.
-              If you&apos;re between sizes, we recommend sizing up for a more comfortable fit.
-            </p>
-          </div>
+          <MeasureStepsBlock steps={guide.measureSteps} fitLine={guide.fitLine} />
 
           {/* Contact */}
-          <p className="mt-4 text-sm text-earth text-center">
-            Need help? <a href="/contact" className="text-forest hover:text-forest/80 font-medium">Contact us</a> for personalized sizing assistance.
+          <p className="text-sm text-earth text-center">
+            Need help with measurements?{' '}
+            <Link href="/contact" onClick={onClose} className="text-primary-700 underline font-medium">
+              Contact us
+            </Link>{' '}
+            before ordering.
           </p>
         </div>
       </div>
@@ -167,30 +229,91 @@ export default function SizeGuideModal({
   );
 }
 
-function ApparelSizeGuide() {
+function GarmentMeasurementTable({
+  rows,
+}: {
+  rows: Record<string, GarmentMeasurementRow>;
+}) {
+  const entries = Object.entries(rows);
+  if (entries.length === 0) return null;
+
+  const hasSleeve = entries.some(([, r]) => r.sleeveLength !== undefined);
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="bg-parchment">
+            <th scope="col" className="px-4 py-3 text-left font-semibold text-ink-brown">
+              Size
+            </th>
+            <th scope="col" className="px-4 py-3 text-left font-semibold text-ink-brown">
+              Width (in)
+            </th>
+            <th scope="col" className="px-4 py-3 text-left font-semibold text-ink-brown">
+              Length (in)
+            </th>
+            {hasSleeve && (
+              <th scope="col" className="px-4 py-3 text-left font-semibold text-ink-brown">
+                Sleeve (in)
+              </th>
+            )}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gold/20">
+          {entries.map(([key, row], idx) => (
+            <tr key={key} className={idx % 2 === 1 ? 'bg-parchment/40' : ''}>
+              <th scope="row" className="px-4 py-3 text-left font-medium text-ink-brown">
+                {row.label}
+              </th>
+              <td className="px-4 py-3 text-earth">
+                {row.chestWidth !== undefined ? `${row.chestWidth} in` : '—'}
+              </td>
+              <td className="px-4 py-3 text-earth">
+                {row.bodyLength !== undefined ? `${row.bodyLength} in` : '—'}
+              </td>
+              {hasSleeve && (
+                <td className="px-4 py-3 text-earth">
+                  {row.sleeveLength !== undefined ? `${row.sleeveLength} in` : '—'}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function RingSizeTable({ rows }: { rows: readonly RingSizeRow[] }) {
   return (
     <div>
-      <h3 className="text-lg font-semibold text-ink-brown mb-4">Apparel Size Chart</h3>
-
-      {/* Size Table */}
+      <h3 className="text-lg font-semibold text-ink-brown mb-3">US Ring Sizes</h3>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-parchment">
-              <th className="px-4 py-3 text-left font-semibold text-ink-brown">Size</th>
-              <th className="px-4 py-3 text-left font-semibold text-ink-brown">Chest (in)</th>
-              <th className="px-4 py-3 text-left font-semibold text-ink-brown">Waist (in)</th>
-              <th className="px-4 py-3 text-left font-semibold text-ink-brown">Length (in)</th>
+              <th scope="col" className="px-4 py-3 text-left font-semibold text-ink-brown">
+                US Size
+              </th>
+              <th scope="col" className="px-4 py-3 text-left font-semibold text-ink-brown">
+                Inner Diameter (mm)
+              </th>
+              <th scope="col" className="px-4 py-3 text-left font-semibold text-ink-brown">
+                Circumference (mm)
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gold/20">
-            <tr><td className="px-4 py-3 text-earth">XS</td><td className="px-4 py-3 text-earth">32-34</td><td className="px-4 py-3 text-earth">26-28</td><td className="px-4 py-3 text-earth">27</td></tr>
-            <tr className="bg-parchment/40"><td className="px-4 py-3 text-earth">S</td><td className="px-4 py-3 text-earth">35-37</td><td className="px-4 py-3 text-earth">29-31</td><td className="px-4 py-3 text-earth">28</td></tr>
-            <tr><td className="px-4 py-3 text-earth">M</td><td className="px-4 py-3 text-earth">38-40</td><td className="px-4 py-3 text-earth">32-34</td><td className="px-4 py-3 text-earth">29</td></tr>
-            <tr className="bg-parchment/40"><td className="px-4 py-3 text-earth">L</td><td className="px-4 py-3 text-earth">41-43</td><td className="px-4 py-3 text-earth">35-37</td><td className="px-4 py-3 text-earth">30</td></tr>
-            <tr><td className="px-4 py-3 text-earth">XL</td><td className="px-4 py-3 text-earth">44-46</td><td className="px-4 py-3 text-earth">38-40</td><td className="px-4 py-3 text-earth">31</td></tr>
-            <tr className="bg-parchment/40"><td className="px-4 py-3 text-earth">2XL</td><td className="px-4 py-3 text-earth">47-49</td><td className="px-4 py-3 text-earth">41-43</td><td className="px-4 py-3 text-earth">32</td></tr>
-            <tr><td className="px-4 py-3 text-earth">3XL</td><td className="px-4 py-3 text-earth">50-52</td><td className="px-4 py-3 text-earth">44-46</td><td className="px-4 py-3 text-earth">33</td></tr>
+            {rows.map((row, idx) => (
+              <tr key={row.usSize} className={idx % 2 === 1 ? 'bg-parchment/40' : ''}>
+                <th scope="row" className="px-4 py-3 text-left font-medium text-ink-brown">
+                  {row.usSize}
+                </th>
+                <td className="px-4 py-3 text-earth">{row.diameterMm}</td>
+                <td className="px-4 py-3 text-earth">{row.circumferenceMm}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -198,79 +321,25 @@ function ApparelSizeGuide() {
   );
 }
 
-function JewelrySizeGuide() {
+function MeasureStepsBlock({
+  steps,
+  fitLine,
+}: {
+  steps: MeasureStep[];
+  fitLine: string;
+}) {
   return (
-    <div className="space-y-8">
-      {/* Ring Size Guide */}
-      <div>
-        <h3 className="text-lg font-semibold text-ink-brown mb-4">Ring Size Chart</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-parchment">
-                <th className="px-4 py-3 text-left font-semibold text-ink-brown">US Size</th>
-                <th className="px-4 py-3 text-left font-semibold text-ink-brown">Inner Diameter (mm)</th>
-                <th className="px-4 py-3 text-left font-semibold text-ink-brown">Circumference (mm)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gold/20">
-              <tr><td className="px-4 py-3 text-earth">5</td><td className="px-4 py-3 text-earth">15.7</td><td className="px-4 py-3 text-earth">49.3</td></tr>
-              <tr className="bg-parchment/40"><td className="px-4 py-3 text-earth">6</td><td className="px-4 py-3 text-earth">16.5</td><td className="px-4 py-3 text-earth">51.9</td></tr>
-              <tr><td className="px-4 py-3 text-earth">7</td><td className="px-4 py-3 text-earth">17.3</td><td className="px-4 py-3 text-earth">54.4</td></tr>
-              <tr className="bg-parchment/40"><td className="px-4 py-3 text-earth">8</td><td className="px-4 py-3 text-earth">18.1</td><td className="px-4 py-3 text-earth">56.9</td></tr>
-              <tr><td className="px-4 py-3 text-earth">9</td><td className="px-4 py-3 text-earth">19.0</td><td className="px-4 py-3 text-earth">59.5</td></tr>
-              <tr className="bg-parchment/40"><td className="px-4 py-3 text-earth">10</td><td className="px-4 py-3 text-earth">19.8</td><td className="px-4 py-3 text-earth">62.1</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Bracelet Size Guide */}
-      <div>
-        <h3 className="text-lg font-semibold text-ink-brown mb-4">Bracelet Size Chart</h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-parchment">
-                <th className="px-4 py-3 text-left font-semibold text-ink-brown">Size</th>
-                <th className="px-4 py-3 text-left font-semibold text-ink-brown">Wrist (in)</th>
-                <th className="px-4 py-3 text-left font-semibold text-ink-brown">Bracelet Length (in)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gold/20">
-              <tr><td className="px-4 py-3 text-earth">XS</td><td className="px-4 py-3 text-earth">5.5-6.0</td><td className="px-4 py-3 text-earth">6.5</td></tr>
-              <tr className="bg-parchment/40"><td className="px-4 py-3 text-earth">S</td><td className="px-4 py-3 text-earth">6.0-6.5</td><td className="px-4 py-3 text-earth">7.0</td></tr>
-              <tr><td className="px-4 py-3 text-earth">M</td><td className="px-4 py-3 text-earth">6.5-7.0</td><td className="px-4 py-3 text-earth">7.5</td></tr>
-              <tr className="bg-parchment/40"><td className="px-4 py-3 text-earth">L</td><td className="px-4 py-3 text-earth">7.0-7.5</td><td className="px-4 py-3 text-earth">8.0</td></tr>
-              <tr><td className="px-4 py-3 text-earth">XL</td><td className="px-4 py-3 text-earth">7.5-8.0</td><td className="px-4 py-3 text-earth">8.5</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function GeneralSizeGuide() {
-  return (
-    <div className="text-center py-8">
-      <svg
-        className="mx-auto h-12 w-12 text-sage mb-4"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
-        />
-      </svg>
-      <p className="text-earth">
-        Size information varies by product. Please check the product description for specific measurements,
-        or contact us for sizing assistance.
+    <div className="p-4 bg-parchment rounded-lg space-y-3">
+      <h3 className="text-sm font-semibold text-ink-brown">What to Measure</h3>
+      <ul className="space-y-2 text-sm text-earth">
+        {steps.map((step) => (
+          <li key={step.label}>
+            <strong className="font-semibold text-ink-brown">{step.label}:</strong> {step.detail}
+          </li>
+        ))}
+      </ul>
+      <p className="pt-2 border-t border-gold/30 text-sm font-medium text-ink-brown">
+        {fitLine}
       </p>
     </div>
   );

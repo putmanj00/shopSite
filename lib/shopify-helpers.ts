@@ -14,9 +14,15 @@ import {
   GET_COLLECTION_BY_HANDLE_QUERY,
   GET_ALL_PRODUCTS_HANDLES,
   GET_ALL_COLLECTIONS_HANDLES,
+  GET_COLLECTIONS_WITH_STOCK_QUERY,
   SEARCH_PRODUCTS_QUERY,
   GET_MENU_QUERY,
 } from './shopify-queries';
+import {
+  filterStockedNavItems,
+  getStockedHandlesFromCollections,
+  type CollectionStockEntry,
+} from './collection-visibility';
 import type {
   ProductsQueryResponse,
   SearchQueryResponse,
@@ -399,12 +405,77 @@ const VALID_HANDLES = new Set([
   'tie-dye', 'leather', 'jewelry', 'crystals', 'artwork',
 ]);
 
+interface CollectionsWithStockResponse {
+  collections: {
+    edges: Array<{
+      node: {
+        handle: string;
+        products: {
+          edges: Array<{
+            node: {
+              title: string;
+              availableForSale: boolean;
+              images: { edges: Array<{ node: { url: string } }> };
+            };
+          }>;
+        };
+      };
+    }>;
+  };
+}
+
 /**
- * Fetch the Shopify navigation menu and return NavItem[].
- * Falls back to FALLBACK_NAV_ITEMS if the menu is missing, the API fails,
- * or fewer than 5 valid category items are returned.
+ * Fetch collections with lightweight product stock entries. Returns null on
+ * Storefront error so callers can gracefully fall back instead of blanking UI.
  */
-export async function getNavMenu(handle: string): Promise<NavItem[]> {
+export async function getCollectionsWithStock(
+  first = 50
+): Promise<CollectionStockEntry[] | null> {
+  try {
+    const data = await shopifyFetch<CollectionsWithStockResponse>({
+      query: GET_COLLECTIONS_WITH_STOCK_QUERY,
+      variables: { first },
+    });
+    return data.collections.edges.map(({ node }) => ({
+      handle: node.handle,
+      products: node.products.edges.map(({ node: p }) => ({
+        title: p.title,
+        availableForSale: p.availableForSale,
+        images: {
+          edges: p.images.edges.map(({ node: img }) => ({
+            node: { url: img.url, altText: null },
+          })),
+        },
+      })),
+    }));
+  } catch (error) {
+    console.error('Failed to fetch collection stock:', error);
+    return null;
+  }
+}
+
+/**
+ * Set of collection handles that have at least one available, showable product,
+ * or null if the Storefront query failed.
+ */
+export async function getStockedCollectionHandles(): Promise<Set<string> | null> {
+  const collections = await getCollectionsWithStock();
+  return collections ? getStockedHandlesFromCollections(collections) : null;
+}
+
+/**
+ * Fetch the Shopify navigation menu and return NavItem[], hiding collections
+ * with zero available products. Falls back to FALLBACK_NAV_ITEMS (also filtered
+ * by stock when available) if the menu is missing, the API fails, or fewer
+ * than 5 valid category items are returned.
+ */
+export async function getNavMenu(
+  handle: string,
+  stockedHandles?: ReadonlySet<string> | null
+): Promise<NavItem[]> {
+  const resolvedStock =
+    stockedHandles !== undefined ? stockedHandles : await getStockedCollectionHandles();
+
   try {
     const data = await shopifyFetch<{
       menu: {
@@ -417,7 +488,7 @@ export async function getNavMenu(handle: string): Promise<NavItem[]> {
 
     if (!data.menu) {
       console.warn(`Shopify menu "${handle}" not found — using fallback nav`);
-      return FALLBACK_NAV_ITEMS;
+      return filterStockedNavItems(FALLBACK_NAV_ITEMS, resolvedStock);
     }
 
     const items = data.menu.items
@@ -439,12 +510,12 @@ export async function getNavMenu(handle: string): Promise<NavItem[]> {
       console.warn(
         `Shopify menu "${handle}" has ${items.length}/5 expected categories — using fallback nav`
       );
-      return FALLBACK_NAV_ITEMS;
+      return filterStockedNavItems(FALLBACK_NAV_ITEMS, resolvedStock);
     }
 
-    return items;
+    return filterStockedNavItems(items, resolvedStock);
   } catch (error) {
     console.error('Failed to fetch Shopify nav menu:', error);
-    return FALLBACK_NAV_ITEMS;
+    return filterStockedNavItems(FALLBACK_NAV_ITEMS, resolvedStock);
   }
 }
