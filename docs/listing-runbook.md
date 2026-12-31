@@ -36,7 +36,7 @@ Catalog source of truth: `catalog/products.csv` (one row per product) and `catal
 2. Pull and make raw contact sheets: `wf-photos batch "New/Tie-Dye/ADULT T-SHIRTS" --stage raw`. The garment is read from the type folder name (section 3a); `--garment` overrides it (`tee`, `youth-tee`, `toddler-tee`, `long-sleeve`, `long-sleeve-crop-top`, `onesie`, `dress`, `tapestry`, `hoodie`, `youth-hoodie`). Look at the sheets in `~/wildenflower-photos/review/`. Fix bad shots in `raw/<folder>/overrides.csv`.
 3. Edit: `--stage edit`. This cuts the shirt out, puts it on the wood backdrop at 2000x2500 and makes the close-up. Look at the edited sheets. Shirts shot sideways often come out sideways (the auto-rotate guess is wrong on some phone shots): set `rotate` per photo in `overrides.csv` and run the edit stage again (masks are cached, so it is quick).
 4. Tag: write `edited/<folder>/tags.csv` with `item,tags,design`, e.g. `01,design:spiral|color:blue|color:purple,a purple and blue spiral`. Tag values the site knows are in `lib/category-filters.ts`; use only those (a new design value is a site change and needs a PR).
-5. Catalog: `--stage catalog`. It numbers on from the highest handle for that garment and size and appends rows to `products.csv` and `alt.csv`. Garments with no price yet (youth and toddler tees, dresses, tapestries, hoodies) need `--price` and `--weight-oz`; the tool refuses without them. Ask James for both; never guess.
+5. Run `--stage catalog` to continue numbering for each garment and size and append rows to `products.csv` and `alt.csv`. The tool prices tees and standard dresses automatically (section 3). Pass `--price 65` for rayon dresses. For tapestries pass `--price 65` (small), `--price 85` (medium) or `--price 120` (large). A price override applies to the whole run. Ask James for the packed `--weight-oz` for youth and toddler tees, dresses, tapestries and hoodies, plus `--price` for adult and youth hoodies. The tool stops before writing if a required value is missing.
 6. Sync to Shopify as drafts: `cd ~/shopSite; set -a; . ~/.config/wildenflower-admin.env; set +a; npm run catalog:sync` (dry run, read it), then `npm run catalog:sync -- --apply --confirm-store bgh9hd-rq.myshopify.com`. New products come in as DRAFT. Add `--only <handle>` per product when working outside `~/shopSite` (a worktree has only the new items' images). A draft that already exists keeps its DRAFT status: the sync sets status only on create or with `--activate`.
 7. Copy the edited photos to `Listed/Tie-Dye/<handle>/`: `--stage upload` (copies `catalog/images/<handle>/` for every handle in `edited/<folder>/cataloged.csv`; copy only).
 8. Commit the CSV rows on a branch and open a PR (Conventional Commit message, e.g. `feat(catalog): add tee no. 09-10 adult large`).
@@ -47,14 +47,14 @@ Catalog source of truth: `catalog/products.csv` (one row per product) and `catal
 
 | Item | Title | Handle | Price | Weight |
 | --- | --- | --- | --- | --- |
-| Adult tee | Tie-Dye Tee No. 09 · Adult Large | `tie-dye-tee-adult-large-09` | $35 | 8 oz |
+| Adult tee | Tie-Dye Tee No. 09 · Adult Large | `tie-dye-tee-adult-large-09` | $35 (S–2XL), $40 (3XL) | 8 oz |
 | Adult long sleeve | Tie-Dye Long Sleeve No. 05 · Adult Large | `tie-dye-long-sleeve-adult-large-05` | $45 | 10 oz |
 | Long sleeve crop top | Tie-Dye Long Sleeve Crop Top No. 01 · Large | `tie-dye-long-sleeve-crop-top-large-01` | $45 | see profile |
 | Onesie | Tie-Dye Onesie No. 13 · 12 Months | `tie-dye-onesie-12-months-13` | $20 | see profile |
-| Youth tee (new) | Tie-Dye Tee No. 01 · Youth Small | `tie-dye-tee-youth-small-01` | James sets | James sets |
-| Toddler tee (new) | Tie-Dye Tee No. 01 · Toddler 2T | `tie-dye-tee-toddler-2t-01` | James sets | James sets |
-| Dress (new) | Tie-Dye Dress No. 01 · Medium / · Age 4 | `tie-dye-dress-medium-01`, `tie-dye-dress-age-4-01` | $50 adult, $35 kids (James, Dec 30, "for now") | James sets |
-| Tapestry (new) | Tie-Dye Tapestry No. 01 | `tie-dye-tapestry-01` | James sets | James sets |
+| Youth tee (new) | Tie-Dye Tee No. 01 · Youth Small | `tie-dye-tee-youth-small-01` | $25 | James sets |
+| Toddler tee (new) | Tie-Dye Tee No. 01 · Toddler 2T | `tie-dye-tee-toddler-2t-01` | $22 | James sets |
+| Dress (new) | Tie-Dye Dress No. 01 · Medium / · Age 4 | `tie-dye-dress-medium-01`, `tie-dye-dress-age-4-01` | $50 adult, $35 kids, $65 rayon | James sets |
+| Tapestry (new) | Tie-Dye Tapestry No. 01 | `tie-dye-tapestry-01` | $65 small (60" x 34"), $85 medium (72" x 40"), $120 large (82" x 44") | James sets |
 | Hoodie (coming) | Tie-Dye Hoodie No. 01 · Adult Large | `tie-dye-hoodie-adult-large-01` | James sets | James sets |
 
 - Numbers count up per garment and size (No. 01, 02 ...). Sold numbers are never reused.
@@ -95,7 +95,11 @@ On the site, the Tie-Dye size filter shows four grids: Adult, Youth, Toddler, Ba
 
 Dresses (James, Dec 30: "Put the rayon under dresses, and we can treat it similar to children tees"): every dress, rayon or not, is `garment:dress` and is listed from the `RAYON DRESSES` folder with one size folder per size, like the kids' tees. Titles say "Tie-Dye Dress", not "Rayon", because not every dress blank is rayon. Sizes from the supplier sheet "Peaceful People Orders": adult Small to XL plus 1X (Willow's White Rayon Dress, Maya's Premium White Dress, White Sarong Tank Dress, White Convertible Dress/Skirt); Girl's White Tank Fairy Sarong Dress by age 4, 6, 8, 10, 12. Tapestries (Premium White Tapestries with Loops) come 60" x 34", 72" x 40" and 82" x 44"; the tool does not yet tag tapestry sizes, so add the size to the description by hand.
 
-Not settled yet (ask James): prices and packed weights for youth tees, toddler tees, tapestries and hoodies; whether tapestry sizes should be a filter; and packed weights for dresses. Hoodies go in `New/Tie-Dye/HOODIES` (James, Dec 30). The same supplier sheet has White Drawstring Pants (S-L), White Butterfly Poncho Top (S-XL) and a White Boho Shoulder Bag: pants have a filter option (`garment:pants`) but no photo profile; the poncho top and bag have neither.
+James approved the prices in section 3 on Dec 31. Youth and toddler tees and standard dresses use their profile prices. The shared dress folder cannot identify rayon, so pass `--price 65` for rayon dresses. Run each tapestry size separately with `--price 65`, `--price 85` or `--price 120` for small, medium or large respectively.
+
+**Not settled yet** — Ask James for packed weights (`--weight-oz`) for youth and toddler tees, dresses, tapestries and hoodies, and prices (`--price`) for adult and youth hoodies. Tapestry size filtering remains open.
+
+Hoodies go in `New/Tie-Dye/HOODIES` (James, Dec 30). The same supplier sheet has White Drawstring Pants (S-L), White Butterfly Poncho Top (S-XL) and a White Boho Shoulder Bag: pants have a filter option (`garment:pants`) but no photo profile; the poncho top and bag have neither.
 
 To add a size or garment later: add the option in `lib/category-filters.ts` (and its grid in `lib/filter-ui.ts` for a size), the profile and type folder in `scripts/photos/wf_photos.py` (`PROFILES`, `TYPE_FOLDERS`, `YOUTH_CODES`/`TODDLER_CODES`), then run `npm run test:category-filters`, `npm run test:filter-sidebar` and the photo tool tests; they fail if one side is missing a value or a size sorts wrong. Admin saved views appear on the next `npm run admin:saved-views -- --apply --confirm-store bgh9hd-rq.myshopify.com` once products carry the tags; no placeholder products.
 

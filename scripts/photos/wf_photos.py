@@ -65,21 +65,22 @@ TODDLER_CODES = ('2T', '3T', '4T', '5T')
 # "2T", "0-3 Months"; lower-cased in desc) and {W} = the same word as written. short = noun in alt text.
 # tag = the garment:<tag> value (default: the profile key), so youth and toddler tees stay garment:tee.
 # sizes = size kinds the garment comes in; () = no size (one piece, no Size option, no size: tag).
-# price/weight_oz None = not set yet: catalog refuses until --price/--weight-oz is given (James sets prices).
-# price_by_kind: price per size kind (adult/youth/...), used before price when --price is not given.
+# Catalog requires --price or --weight-oz for any value still None after applying defaults.
+# price_by_size: exact size override (e.g. 3XL), used first unless --price is given.
+# price_by_kind: price per size kind (adult/youth/...), used next, before the base price.
 # auto_rotate: sleeve-width heuristic (works for tees only). trim: default trim_tails on every photo.
 # Per-photo rotate/trim go in raw/<folder>/overrides.csv instead (see README).
 _EVERY = 'Every {piece} is folded, tied and dyed by hand, so no two come out alike.'
 PROFILES = {
     'tee': dict(stem='tie-dye-tee-adult', noun='Tie-Dye Tee', short='tee', size_label='Adult {w}',
                 desc='One-of-a-kind hand-dyed tee, adult {w}. ' + _EVERY.format(piece='shirt'),
-                price=35, weight_oz=8, auto_rotate=True, trim=True, sizes=('adult',)),
+                price=35, price_by_size={'3XL': 40}, weight_oz=8, auto_rotate=True, trim=True, sizes=('adult',)),
     'youth-tee': dict(stem='tie-dye-tee', noun='Tie-Dye Tee', short='youth tee', size_label='{W}', tag='tee',
                       desc='One-of-a-kind hand-dyed tee, {w}. ' + _EVERY.format(piece='shirt'),
-                      price=None, weight_oz=None, auto_rotate=True, trim=True, sizes=('youth',)),
+                      price=25, weight_oz=None, auto_rotate=True, trim=True, sizes=('youth',)),
     'toddler-tee': dict(stem='tie-dye-tee-toddler', noun='Tie-Dye Tee', short='toddler tee', size_label='Toddler {W}',
                         tag='tee', desc='One-of-a-kind hand-dyed toddler tee, size {W}. ' + _EVERY.format(piece='shirt'),
-                        price=None, weight_oz=None, auto_rotate=True, trim=True, sizes=('toddler',)),
+                        price=22, weight_oz=None, auto_rotate=True, trim=True, sizes=('toddler',)),
     'long-sleeve': dict(stem='tie-dye-long-sleeve-adult', noun='Tie-Dye Long Sleeve', short='long sleeve',
                         size_label='Adult {w}',
                         desc='One-of-a-kind hand-dyed long-sleeve tee, adult {w}. ' + _EVERY.format(piece='piece'),
@@ -95,10 +96,14 @@ PROFILES = {
     # blank is rayon, so the copy says dress. Sized like kids' tees: adult S-1X, girls' by age (YOUTH-4 ...).
     'dress': dict(stem='tie-dye-dress', noun='Tie-Dye Dress', short='dress', size_label='{W}',
                   desc='One-of-a-kind hand-dyed dress, size {W}. ' + _EVERY.format(piece='dress'),
-                  # James, Dec 30 ("use these prices for the dresses for now"): adult $50, kids $35.
+                  # James approved Dec 31: adult $50, kids $35, rayon $65.
+                  # simple: One dress profile cannot identify rayon. Pass --price 65 for rayon.
+                  # Split out a profile or folder if rayon batches become frequent.
                   price=None, price_by_kind={'adult': 50, 'youth': 35}, weight_oz=None, auto_rotate=False, trim=False, sizes=('adult', 'youth')),
     'tapestry': dict(stem='tie-dye-tapestry', noun='Tie-Dye Tapestry', short='tapestry', size_label=None,
                      desc='One-of-a-kind hand-dyed tapestry. ' + _EVERY.format(piece='tapestry'),
+                     # Small (60" x 34") --price 65, medium (72" x 40") --price 85, large (82" x 44") --price 120.
+                     # simple: Pass --price per size. Add size folders and tags if James wants size filtering.
                      price=None, weight_oz=None, auto_rotate=False, trim=False, sizes=()),
     'hoodie': dict(stem='tie-dye-hoodie-adult', noun='Tie-Dye Hoodie', short='hoodie', size_label='Adult {w}',
                    desc='One-of-a-kind hand-dyed hoodie, adult {w}. ' + _EVERY.format(piece='piece'),
@@ -493,6 +498,23 @@ def append_rows(path, fields, rows):
         csv.DictWriter(fh, fieldnames=fields).writerows(rows)
 
 
+def catalog_values(garment, size, price, weight_oz):
+    """Resolve and validate a folder's price and packed weight before catalog writes."""
+    prof = PROFILES[garment]
+    if price is None and size is not None:
+        price = prof.get('price_by_size', {}).get(size)
+        if price is None:
+            price = prof.get('price_by_kind', {}).get(size_kind(size))
+    if price is None:
+        price = prof['price']
+    if weight_oz is None:
+        weight_oz = prof['weight_oz']
+    missing = [flag for flag, value in (('--price', price), ('--weight-oz', weight_oz)) if value is None]
+    if missing:
+        sys.exit(f'{garment} requires {" and ".join(missing)}')
+    return price, weight_oz
+
+
 def catalog(folder, size=None, price=None, weight_oz=None, collections='tie-dye', per_shirt=2, garment='tee'):
     """Copy edited/<folder> into catalog/images/<handle>/ and append products.csv + alt.csv rows.
     Numbers on from the highest existing handle for that garment+size. Writes edited/<folder>/cataloged.csv
@@ -506,11 +528,7 @@ def catalog(folder, size=None, price=None, weight_oz=None, collections='tie-dye'
     if not shirts:
         sys.exit(f'nothing in {out} (run process first)')
     size, word = resolve_size(folder, garment, size)
-    if price is None:
-        price = prof.get('price_by_kind', {}).get(size_kind(size) if size else None, prof['price'])
-    weight_oz = prof['weight_oz'] if weight_oz is None else weight_oz
-    if price is None or weight_oz is None:
-        sys.exit(f'no price/weight set for {garment} yet; pass --price and --weight-oz (James sets prices)')
+    price, weight_oz = catalog_values(garment, size, price, weight_oz)
     tags = load_tags(folder)
     prod_csv, alt_csv = os.path.join(REPO, 'catalog', 'products.csv'), os.path.join(REPO, 'catalog', 'alt.csv')
     with open(prod_csv, newline='') as fh:
@@ -592,13 +610,9 @@ def batch(type_folder, garment, stage, collections='tie-dye', per_shirt=2, price
     if not PROFILES[garment]['sizes']:
         folders = [type_folder]  # one-piece garments (tapestries): every photo in the type folder
     for f in folders:
-        resolve_size(f, garment)  # fail before any slow work if a folder name has no (or the wrong) size
-    prof = PROFILES[garment]
-    by_kind = prof.get('price_by_kind', {})
-    priced = all((resolve_size(f, garment)[0] and size_kind(resolve_size(f, garment)[0]) in by_kind)
-                 for f in folders) if by_kind else False
-    if stage == 'catalog' and price is None and prof['price'] is None and not priced:
-        sys.exit(f'no price/weight set for {garment} yet; pass --price and --weight-oz (James sets prices)')
+        size, _ = resolve_size(f, garment)
+        if stage == 'catalog':
+            catalog_values(garment, size, price, weight_oz)  # check every folder before writing the first
     for f in folders:
         if stage == 'raw':
             pull(f)
