@@ -75,8 +75,9 @@ async function* gridPages(page: Page, path: string) {
     const grid = page.getByRole('list', { name: 'Products' });
     await expect(grid.getByRole('listitem').first()).toBeVisible();
     yield grid;
-    const next = page.getByRole('button', { name: 'Go to next page' });
-    if (!(await next.isVisible()) || (await next.isDisabled())) return;
+    // Pager is real links; on the last page "Next" is a plain disabled span.
+    const next = page.getByRole('link', { name: 'Go to next page' });
+    if (!(await next.isVisible())) return;
   }
 }
 
@@ -99,14 +100,26 @@ async function findCard(page: Page, path: string, handle: string) {
   throw new Error(`no card for ${handle} on ${path}`);
 }
 
-/** The served HTML (cached copy) must carry OutOfStock; one stale copy may settle. */
-async function expectServedOutOfStock(request: APIRequestContext, handle: string) {
+/**
+ * The served HTML (cached copy) must reflect the sale; one stale copy may settle.
+ * A sold small run carries OutOfStock in its Product JSON-LD. A sold
+ * one-of-a-kind hides its price, so its JSON-LD has no offer at all.
+ */
+async function expectServedOutOfStock(
+  request: APIRequestContext,
+  handle: string,
+  kind: 'small-run' | 'one-of-one' = 'small-run'
+) {
   await expect
     .poll(
       async () => {
         const html = await (await request.get(`/products/${handle}`)).text();
-        // The PDP's Product JSON-LD carries the availableForSale it was rendered with.
         if (html.includes('schema.org/InStock')) return 'served as InStock';
+        if (kind === 'one-of-one') {
+          if (!html.includes('"@type":"Product"')) return 'no Product JSON-LD in HTML';
+          if (/"offers":/.test(html) || /product:price:amount/.test(html)) return 'sold piece still has an offer or price';
+          return 'ok';
+        }
         if (!html.includes('schema.org/OutOfStock')) return 'no availability in HTML';
         return 'ok';
       },
@@ -173,7 +186,7 @@ test.describe('sold products follow the one-of-a-kind rule', { tag: '@smoke' }, 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sold pieces');
 
     for (const handle of sample) {
-      await expectServedOutOfStock(request, handle);
+      await expectServedOutOfStock(request, handle, 'one-of-one');
       await expectPdpSoldOneOfOne(page, handle);
     }
   });

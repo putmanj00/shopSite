@@ -504,6 +504,15 @@ export function nextCollectionQuery(current: string, updates: Record<string, str
   return params.toString();
 }
 
+/**
+ * Crawlable href for a collection page number: keeps the shopper's filters,
+ * drops `page` on page 1 so it matches the clean canonical URL.
+ */
+export function collectionPageHref(pathname: string, current: string, page: number): string {
+  const query = nextCollectionQuery(current, { page: page > 1 ? String(page) : '' });
+  return query ? `${pathname}?${query}` : pathname;
+}
+
 export interface ProductFacet {
   /** Filter group label, e.g. "Color". */
   group: string;

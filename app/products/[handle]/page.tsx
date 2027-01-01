@@ -11,14 +11,9 @@ import JudgemeReviews from '@/components/reviews/judgeme-reviews';
 import ProductAccordion from '@/components/product-accordion';
 import { getProductAccordionSections } from '@/lib/product-utils';
 import RecentlyViewedTracker from '@/components/recently-viewed-tracker';
-import {
-  buildBreadcrumbList,
-  buildProductSchema,
-  productBreadcrumbItems,
-  productOfferAvailability,
-  SITE_URL,
-} from '@/lib/structured-data';
+import { buildBreadcrumbList, buildProductSchema, jsonLd, productBreadcrumbItems, productOfferAvailability, SITE_URL } from '@/lib/structured-data';
 import { ORDERS_OPEN } from '@/lib/orders-open';
+import { isSoldOneOfOne } from '@/lib/product-entry';
 
 interface ProductPageProps {
   params: Promise<{
@@ -57,6 +52,7 @@ export async function generateMetadata({
 
   const firstImage = product.images.edges[0]?.node;
   const price = product.priceRange.minVariantPrice;
+  const sold = isSoldOneOfOne(product);
 
   return {
     title: product.title,
@@ -73,10 +69,14 @@ export async function generateMetadata({
       description: product.description,
       images: firstImage ? [firstImage.url] : [],
     },
-    other: {
-      'product:price:amount': price.amount,
-      'product:price:currency': price.currencyCode,
-    },
+    ...(sold
+      ? {}
+      : {
+          other: {
+            'product:price:amount': price.amount,
+            'product:price:currency': price.currencyCode,
+          },
+        }),
   };
 }
 
@@ -106,18 +106,20 @@ export default async function ProductPage({ params }: ProductPageProps) {
     productBreadcrumbItems(product, SITE_URL).map(({ name, url }) => ({ name, url }))
   );
 
-  const structuredData = buildProductSchema(product, availability, SITE_URL);
+  const structuredData = buildProductSchema(product, availability, SITE_URL, {
+    sold: isSoldOneOfOne(product),
+  });
 
   return (
     <>
       {/* Structured Data for SEO */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbData) }}
       />
 
       {/* Track recently viewed product */}

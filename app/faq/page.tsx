@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { FaqPageContent } from '@/components/faq/faq-page-content';
 import { faqItems } from '@/data/faq-data';
-import { buildFaqPageSchema } from '@/lib/structured-data';
+import { buildFaqPageSchema, jsonLd } from '@/lib/structured-data';
 
 export const metadata: Metadata = {
     title: 'FAQ',
@@ -19,7 +19,7 @@ export default function FAQPage() {
         <>
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+                dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema) }}
             />
 
             {/* Hero */}

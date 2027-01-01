@@ -733,13 +733,17 @@ export const GET_MENU_QUERY = `
 `;
 
 export const GET_PRODUCTS_FOR_SITEMAP = `
-  query getProductsForSitemap($first: Int!) {
-    products(first: $first) {
+  query getProductsForSitemap($first: Int!, $after: String) {
+    products(first: $first, after: $after) {
       edges {
         node {
           handle
           updatedAt
         }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
       }
     }
   }
